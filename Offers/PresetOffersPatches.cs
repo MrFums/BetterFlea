@@ -760,6 +760,14 @@ internal static partial class PresetOfferGate
             && !(blacklist.EnableQuestList && SPTarkov.Server.Core.Extensions.TemplateItemExtensions.IsQuestItem(item.Value));
     }
 
+    // Whether anyone may list this item on the flea: the Bans tab, BSG's bans while they're on, quest items, and what
+    // Better Flea keeps off even with BSG's bans lifted (dev and test items). No allowFleaBannedParts exception.
+    internal static bool CanSellOnFlea(MongoId tpl)
+    {
+        var item = _itemHelper!.GetItem(tpl);
+        return _ragfairServerHelper!.IsItemValidRagfairItem(item) && item.Value?.Properties?.CanSellOnRagfair != false;
+    }
+
     // A part a gun needs (its slot is required) still goes on when nothing that fits can be on the flea, or the gun
     // couldn't fire: Eco's Kochevnik only takes flea-banned grips. Bans from the Bans tab still count.
     internal static bool CanGoOnBuild(MongoId tpl, Slot? slot) =>
@@ -970,6 +978,8 @@ internal static partial class PresetOfferGate
             ("budget", settings.Budget, WeightOf(settings.Budget)),
             ("ground", settings.Ground, WeightOf(settings.Ground))
         };
+        // With the Wipe Cycle: early in the wipe few people have modded guns to sell, late on many do.
+        tiers = tiers.Select(tier => (tier.Name, tier.Tier, tier.Weight * BetterFlea.Prices.WipeEconomy.BuildTierFactor(tier.Name))).ToArray();
         var total = tiers.Sum(tier => tier.Weight);
         if (total <= 0)
         {
@@ -2032,6 +2042,7 @@ public class OfferPricingPatch : AbstractPatch
     [PatchPrefix]
     public static void Prefix(CreateFleaOfferDetails details)
     {
+        RegularSellers.Reset();
         if (BetterFlea.Selling.Undercuts.Creating)
         {
             return;
@@ -2054,7 +2065,8 @@ public class OfferPricingPatch : AbstractPatch
             PresetOfferGate.PriceLoadedAmmo(details);
             PresetOfferGate.MaybeLoadLooseMagazine(details);
             PresetOfferGate.ScatterPlainGunPrice(details);
-            if (!BetterFlea.Prices.EmptyFuelPricing.Apply(details) && !PresetOfferGate.MaybeForgotScope(details) && !PresetOfferGate.MaybeDeal(details))
+            if (!BetterFlea.Prices.EmptyFuelPricing.Apply(details) && !PresetOfferGate.MaybeForgotScope(details) && !PresetOfferGate.MaybeDeal(details)
+                && !RegularSellers.PriceAs(details))
             {
                 BetterFlea.Prices.SellerPricing.Apply(details);
             }
@@ -2069,6 +2081,7 @@ public class OfferPricingPatch : AbstractPatch
         OfferQuantityGate.MatchCondition(details);
         OfferQuantityGate.StockGunStack(details);
         OfferQuantityGate.HelmetStack(details);
+        BetterFlea.Selling.ListingLimits.CapOffer(details);
         if (details.Creator == OfferCreator.FakePlayer && details.Items is { } offerItems)
         {
             ArmorOffers.FlipHinges(offerItems);

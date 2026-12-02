@@ -407,7 +407,7 @@ internal static class OrderBook
         var price = Math.Clamp(Math.Sqrt(Math.Max(1, normal) / 20000), 0.15, 8);
         var rarity = RarityFactor(_itemHelper!.GetItem(tpl).Value?.Properties?.RarityPvE);
         var uses = BetterFlea.Prices.WipeEconomy.Uses(tpl) + Crafts.Value.GetValueOrDefault(tpl);
-        return price * rarity / (1 + 0.2 * Math.Min(uses, 20));
+        return price * rarity / (1 + 0.2 * Math.Min(uses, 20)) / SaleDelayGate.BuyerRush(tpl);
     }
 
     // How many hideout crafts take each item.

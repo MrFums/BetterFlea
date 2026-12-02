@@ -15,6 +15,10 @@ public record PlayerSellingConfig
     [JsonPropertyName("notifications")]
     public bool Notifications { get; set; } = true;
 
+    // Live's per-item listing limits (graphics cards, LEDX, keycards, cases...): ListingLimits.
+    [JsonPropertyName("listingLimits")]
+    public bool ListingLimits { get; set; } = true;
+
     [JsonPropertyName("saleDelay")]
     public SaleDelayConfig SaleDelay { get; set; } = new();
 

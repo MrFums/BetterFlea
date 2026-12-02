@@ -30,7 +30,7 @@ wins that feature.
 | `RagfairOfferHelper.PassesSearchFilterCriteria` | Postfix | Hides player offers from players under the flea's level, badges or not |
 | `RagfairController.GetOffers` | Postfix | Item unlock levels: marks locked offers on the page, for that player only |
 | `RagfairController.GetItemMinAvgMaxFleaPriceValues` | Postfix | The average the game shows when you list becomes Better Flea's normal price |
-| `RagfairController.AddPlayerOffer` | Prefix, postfix | Selling rules (off, found in raid, bans, locks, levels) and the listing's context for sale speed and undercuts |
+| `RagfairController.AddPlayerOffer` | Prefix, postfix | Selling rules (off, found in raid, bans, locks, levels, listing limits) and the listing's context for sale speed and undercuts |
 | `RagfairSellHelper.CalculateSellChance` | Prefix | Sale chance by price against normal |
 | `RagfairSellHelper.RollForSale` | Prefix, postfix | When buyers come, and how many each takes |
 | `RagfairOfferHelper.IncreaseProfileRagfairRating` | Prefix, postfix | Flea rep gain multiplier, and sends the new rating to the game (SPT never does, so it only showed after logging in again) |
@@ -55,6 +55,7 @@ wins that feature.
 | BSG blacklist switch | `ragfair.json` `dynamic.blacklist.enableBsgList` in memory | The BSG's banned items setting |
 | Flea unlock level | `globals` `RagFair.minUserLevel` | Flea access, only while it isn't 15. Put back once it is, so another mod's level stays |
 | Offer slots | `globals` `RagFair.maxActiveOfferCount` | Flea access, only while the multiplier or extra slots are changed. Put back the same way |
+| Listing limits | `globals` `RagFair.ItemRestrictions` | Emptied only while Listing limits like live is off, so the game doesn't check them either. Put back when it's on again. Better Flea also checks them on the server in its `RagfairController.AddPlayerOffer` prefix |
 
 ## HTTP routes
 
@@ -67,7 +68,7 @@ wins that feature.
 |---|---|
 | `Item.CanSellOnRagfair`, `CompoundItem.CanSellOnRagfair`, `AmmoBox.CanSellOnRagfair` (getters) | The game, and mods that ask it, see the server's bans, locks and levels |
 | `RagFair.CanBeSelectedAtRagfair` | Greys items out in the add-offer screen with Better Flea's reason |
-| `RagFair.AddOffer` | Stops a listing the server would refuse with a small warning, quick-sell mods included |
+| `RagFair.AddOffer` | Stops a listing the server would refuse with a small warning, quick-sell mods included. Keeps a quick-sell mod's stack to what fits under the listing limits |
 | `ClientBackendSession.ApplyProfileChanges` | After a purchase, asks the server again (something may now be locked) |
 | `ItemView.SetQuestItemViewPanel`, `QuestItemViewPanel.Show` | The flea-banned and bought-from-trader icons |
 | `ItemSpecificationPanel.RecreateAttributeBars` | The unlock level line in the inspect window |

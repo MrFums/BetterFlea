@@ -228,6 +228,38 @@ Editions with more slots (`countForSpecialEditions`, usually one more) are chang
 Your flea rating on the flea screen changes as soon as an offer sells, whatever these settings. SPT adds the rep but
 never tells the game, so without Better Flea it only shows after logging in again.
 
+## Listing limits
+
+Live caps how many of some items one player can have up (`listingLimits`, Selling tab, on). The limits come from the
+game's own data (`globals.json`, `RagFair.ItemRestrictions`), the same 52 entries as live 1.x:
+
+- **5 at once, 5 in one offer:** graphics cards, LEDX, Labs keycards, the military electronics (VPX, Virtex, RFID
+  reader, COFDM transmitter, circuit boards, gyrotachometer, power filter, phased array, thermal module, battery), the
+  Tetriz, intelligence folders, defibrillators, ophthalmoscopes, Roler watches, the OFZ shell, moonshine, flash drives,
+  tape cassettes, GreenBat and Cyclon batteries, three tools (ratchet wrench, pipe grip wrench, cable cutter) and every
+  piece of jewellery (gold chains, skulls and the like, each kind counted on its own).
+- **1 at once:** every case, every keycard other than the Labs one, the marked keys and a dozen other keys, the
+  TerraGroup "Blue Folders" materials, and three melee weapons.
+
+It works the way the game's add-offer window does: the item's own entry, or the nearest one up its type; the offer
+itself against the per-offer number, and the offer plus everything of that exact item you already have up against the
+at-once number. The window already stopped you; now the server does too, so a quick-sell mod (Flogger) gets the game's
+own message instead of going round it. Other sellers' offers keep to the same per-offer number, as every live seller is
+a player.
+
+Quick-sell mods (Flogger) list a whole stack in one offer. With the client plugin, such a listing keeps to what fits:
+the first items up to the limit go up at the price per item, the rest stay in your stash, and you see the game's limit
+message and how many were listed. A pack (sell in one piece) is all or nothing, as its price is for the whole pack.
+
+Off: no limits at all. The game reads the limits when it starts, so players restart their game to see the change.
+
+## Your sales
+
+The Stocks tab's **Your sales** shows every flea sale one player made: pick your name. Each sale shows what it sold
+for, how that compares with Better Flea's normal price for it at the time (its condition and parts included), and how
+long it took from listing to sale, with totals: what you've sold today and overall, your usual wait, and how often you
+sold over or under normal. Sales are saved as they happen (`data/player-sales.json`, the last 2,000 on the server).
+
 ## Fees
 
 SPT charges the game's own listing fee: see [The flea fee](03-how-prices-work.md#the-flea-fee). It grows fast when you

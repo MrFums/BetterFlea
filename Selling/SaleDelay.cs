@@ -699,8 +699,13 @@ internal static class SaleDelayGate
             _ => 1
         };
         var dearer = Math.Max(1, (normal ?? _normalUsed ?? 100000) / 20000);
-        return Math.Min(high, low * Math.Sqrt(dearer) * rare);
+        return Math.Min(high, low * Math.Sqrt(dearer) * rare) / BuyerRush(tpl ?? _listedTpl);
     }
+
+    // How much faster than usual buyers come for an item: market news (a shortage brings them, a glut keeps them away)
+    // and what the players on the server need. 1 = as usual.
+    internal static double BuyerRush(MongoId? tpl) =>
+        tpl is { } id ? Math.Clamp(BetterFlea.Prices.MarketEvents.Speed(id) * BetterFlea.Prices.WipeEconomy.NeedSpeed(id), 0.25, 4) : 1;
 
     // One such wait: PriceWait give or take, most between about half and twice it (Spread 0.5), so a marked key at
     // the normal price usually takes 15 minutes to an hour and seldom sells straight away.

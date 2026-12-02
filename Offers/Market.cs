@@ -32,7 +32,8 @@ public class OfferLifecycleLoad(
     ItemHelper itemHelper,
     RagfairPriceService ragfairPriceService,
     RagfairOfferService ragfairOfferService,
-    RagfairOfferHolder ragfairOfferHolder) : IOnLoad
+    RagfairOfferHolder ragfairOfferHolder,
+    TemplateTable templateTable) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -42,6 +43,7 @@ public class OfferLifecycleLoad(
         }
 
         OfferLifecycle.Bind(configManager, itemHelper, ragfairPriceService, ragfairOfferService, ragfairOfferHolder);
+        RegularSellers.Bind(configManager, itemHelper, templateTable);
         new OfferListedTimePatch().Enable();
         return Task.CompletedTask;
     }
@@ -455,8 +457,13 @@ public class OfferListedTimePatch : AbstractPatch
     {
         if (details.Creator == OfferCreator.FakePlayer && __result is not null)
         {
+            BarterOffers.ValueDogtags(__result);
+            BetterFlea.Prices.MarketEvents.Priced(__result);
             OfferLifecycle.SetListedTime(__result, justListed: ListingCountGate.NoCap);
-            OfferLifecycle.SetSeller(__result);
+            if (!RegularSellers.Dress(__result))
+            {
+                OfferLifecycle.SetSeller(__result);
+            }
             OfferLifecycle.DealGoesSoon(__result);
         }
     }
@@ -570,6 +577,17 @@ internal static class BarterOffers
 
         var low = Math.Clamp(Settings.ValueMin, 0.1, 3);
         var target = price * (low + Random.Shared.NextDouble() * Math.Max(0, Settings.ValueMax - low));
+        if (price >= Settings.DogtagMinRoubles && Random.Shared.NextDouble() < Math.Clamp(Settings.DogtagChance, 0, 1)
+            && DogtagScheme(target) is { } tags)
+        {
+            if (Interlocked.Increment(ref _logged) <= 10)
+            {
+                var root0 = offerItems.FirstOrDefault()?.Template;
+                DebugLog.Summary(() => $"Barter offer: {_itemHelper!.GetItem(root0 ?? default).Value?.Name} ({price:0} RUB) for {tags[0].Count:0} dogtag(s), level {tags[0].Level}+, {tags[0].Side}");
+            }
+
+            return tags;
+        }
         var kinds = Random.Shared.NextDouble() < 0.65 ? 1 : 2;
         var root = offerItems.FirstOrDefault()?.Template;
         var scheme = new List<BarterScheme>();
@@ -605,6 +623,72 @@ internal static class BarterOffers
         }
 
         return scheme;
+    }
+
+    // PMC dogtags, as live sellers ask for them: a few dogtags of a level or higher, of either side (USEC's id) or one.
+    // Mostly level 15 and up. What a dogtag is worth grows with its level; the count makes up the offer's value.
+    public static readonly MongoId BearTag = new("59f32bb586f774757e1e8442");
+    public static readonly MongoId UsecTag = new("59f32c3b86f77472a31742f0");
+
+    private static readonly (int Level, double Weight)[] TagLevels =
+        [(1, 0.06), (5, 0.06), (10, 0.1), (15, 0.24), (20, 0.18), (25, 0.1), (30, 0.1), (40, 0.1), (50, 0.06)];
+
+    public static bool IsTag(MongoId tpl) => tpl == BearTag || tpl == UsecTag;
+
+    // Roubles one dogtag of at least this level is worth to a buyer (one side only a little more).
+    public static double TagValue(int level, DogtagExchangeSide? side) =>
+        (8000 + 1600 * Math.Max(1, level)) * (side is DogtagExchangeSide.Bear or DogtagExchangeSide.Usec ? 1.15 : 1);
+
+    private static List<BarterScheme>? DogtagScheme(double target)
+    {
+        var dice = Random.Shared.NextDouble();
+        var side = dice < 0.6 ? DogtagExchangeSide.Any : dice < 0.8 ? DogtagExchangeSide.Bear : DogtagExchangeSide.Usec;
+        var pick = Random.Shared.NextDouble() * TagLevels.Sum(entry => entry.Weight);
+        var index = 0;
+        for (; index < TagLevels.Length - 1; index++)
+        {
+            pick -= TagLevels[index].Weight;
+            if (pick < 0)
+            {
+                break;
+            }
+        }
+
+        // Too dear for even one tag at that level: a lower level. More than ten: a higher one.
+        while (index > 0 && target < TagValue(TagLevels[index].Level, side) * 0.75)
+        {
+            index--;
+        }
+
+        while (index < TagLevels.Length - 1 && target / TagValue(TagLevels[index].Level, side) > 10)
+        {
+            index++;
+        }
+
+        var level = TagLevels[index].Level;
+        var count = Math.Round(target / TagValue(level, side));
+        if (count < 1 || count > 15)
+        {
+            return null;
+        }
+
+        return [new BarterScheme { Template = side == DogtagExchangeSide.Bear ? BearTag : UsecTag, Count = count, Level = level, Side = side }];
+    }
+
+    // A dogtag barter's rouble value, for sorting and the deal checks (SPT values a dogtag at its handbook price only).
+    public static void ValueDogtags(RagfairOffer offer)
+    {
+        if (offer.Requirements is not { } requirements || !requirements.Any(requirement => IsTag(requirement.TemplateId)))
+        {
+            return;
+        }
+
+        // At the offer's normal price: no deal and no rip-off, the dogtags make up the value.
+        var normal = offer.Items is { Count: > 0 } items ? BetterFlea.Selling.SaleDelayGate.NormalPrice(items) : null;
+        var worth = normal is > 0 ? normal.Value
+            : requirements.Sum(requirement => IsTag(requirement.TemplateId) ? (requirement.Count ?? 1) * TagValue(requirement.Level ?? 1, requirement.Side) : 0);
+        offer.RequirementsCost = Math.Round(worth);
+        offer.SummaryCost = Math.Round(worth);
     }
 
     public static bool MaybeInsteadOfMoney(CreateFleaOfferDetails details)

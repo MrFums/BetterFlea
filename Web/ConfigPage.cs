@@ -55,6 +55,7 @@ public class LiveSettings(
             ArmorOffers.ApplyPlateRemoval(ragfairConfig);
             BetterFleaLoad.ApplyFoundInRaidOnly(configManager, globalTable);
             BetterFlea.Selling.FleaAccess.Apply(configManager, globalTable);
+            BetterFlea.Selling.ListingLimits.Apply(configManager, globalTable);
             ListingCountGate.ForgetCaches();
             OnDemandOffers.SettingsChanged();
             OfferLifecycle.SettingsChanged();
@@ -150,6 +151,24 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
                     int.TryParse(context.Request.Query["hours"].ToString(), out var watchHours);
                     await SendJson(context, MarketStats.Watch(watchHours, context.Request.Query["rarity"].ToString(),
                         context.Request.Query["category"].ToString(), context.Request.Query["sort"].ToString(), ItemName, MarketCategory, MarketRarity), cancellationToken);
+                    break;
+                case Root + "/api/events":
+                    await SendJson(context, MarketEvents.Report(ItemName), cancellationToken);
+                    break;
+                case Root + "/api/event-start" when HttpMethods.IsPost(context.Request.Method):
+                    double.TryParse(context.Request.Query["hours"].ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var eventHours);
+                    var startError = MarketEvents.StartNow(context.Request.Query["id"].ToString(), eventHours, context.Request.Query["calibre"].ToString(),
+                        context.Request.Query["ramped"].ToString() == "1");
+                    context.Response.StatusCode = startError is null ? 200 : 400;
+                    await SendJson(context, startError is null ? MarketEvents.Report(ItemName) : new JsonObject { ["error"] = startError }, cancellationToken);
+                    break;
+                case Root + "/api/event-stop" when HttpMethods.IsPost(context.Request.Method):
+                    var stopError = MarketEvents.Stop(context.Request.Query["id"].ToString());
+                    context.Response.StatusCode = stopError is null ? 200 : 400;
+                    await SendJson(context, stopError is null ? MarketEvents.Report(ItemName) : new JsonObject { ["error"] = stopError }, cancellationToken);
+                    break;
+                case Root + "/api/sales":
+                    await SendJson(context, MarketStats.Sales(context.Request.Query["player"].ToString(), ItemName), cancellationToken);
                     break;
                 case Root + "/api/index-changes":
                     await SendJson(context, IndexChanges(), cancellationToken);
@@ -306,7 +325,14 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
             ["nextChangeAt"] = WipeEconomy.NextChangeAt,
             ["previewLevel"] = at,
             ["market"] = Math.Round(WipeEconomy.MarketFactor(at), 3),
-            ["movers"] = movers
+            ["movers"] = movers,
+            // What the players on the server need right now (hideout next stages, quests on), the most wanted first.
+            ["needs"] = new JsonArray(WipeEconomy.Needs.OrderByDescending(entry => entry.Value).Take(12).Select(entry => (JsonNode)new JsonObject
+            {
+                ["name"] = ItemName(entry.Key), ["players"] = Math.Round(entry.Value, 1),
+                ["percent"] = Math.Round((WipeEconomy.NeedFactor(entry.Key) - 1) * 100, 1)
+            }).ToArray()),
+            ["needsCount"] = WipeEconomy.Needs.Count
         };
 
         if (MongoId.IsValidMongoId(id))
@@ -680,7 +706,8 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
     private static readonly HashSet<string> OpenPaths = new(StringComparer.Ordinal)
     {
         Root, Root + "/icon.png", Root + "/api/status", Root + "/api/notes", Root + "/api/overview", Root + "/api/items", Root + "/api/economy", Root + "/api/offers", Root + "/api/chart",
-        Root + "/api/index-changes", Root + "/api/market", Root + "/api/market-watch", Root + "/api/auth", Root + "/api/setup", Root + "/api/login", Root + "/api/logout"
+        Root + "/api/index-changes", Root + "/api/market", Root + "/api/market-watch", Root + "/api/sales", Root + "/api/events", Root + "/api/auth",
+        Root + "/api/setup", Root + "/api/login", Root + "/api/logout"
     };
 
     private static async Task<bool> Allowed(HttpContext context, string path)

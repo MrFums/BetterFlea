@@ -416,6 +416,48 @@ internal static class UsedListingsGate
         return full > 0 && max > 0 ? ArmorQualityPatch.Quality(full, max, current) : 1.0;
     }
 
+    // SPT's ragfair.json prices a few items as new whatever their condition (ignoreQualityPriceVarianceBlacklist), from
+    // when its flea never listed them used. Better Flea rolls used meds, food, keys, repair kits and armour, so one of
+    // those on that list cost the same at any amount left: a Surv12 at 1/9 as much as a full one, a half-eaten sugar, a
+    // wrecked Gzhel-K. Those come off the list, so their condition counts for generated offers, players' listings and
+    // the Price Index price alike. Anything else another mod puts on it stays.
+    public static void PriceUsedItemsByCondition(Dictionary<MongoId, TemplateItem> items)
+    {
+        var list = _ragfairConfig?.Dynamic.IgnoreQualityPriceVarianceBlacklist;
+        if (list is null || _itemHelper is null)
+        {
+            return;
+        }
+
+        var removed = new List<string>();
+        foreach (var tpl in list.ToList())
+        {
+            if (items.TryGetValue(tpl, out var template) && template.Properties is { } props && RollsUsed(tpl, props))
+            {
+                list.Remove(tpl);
+                removed.Add(template.Name ?? tpl.ToString());
+            }
+        }
+
+        if (removed.Count > 0)
+        {
+            DebugLog.Summary(() => $"Condition pricing: {string.Join(", ", removed)} now priced by condition (was on SPT's ignoreQualityPriceVarianceBlacklist).");
+        }
+    }
+
+    private static readonly MongoId FoodDrink = new("543be6674bdc2df1348b4569");
+
+    // What RollCondition or ArmorOffers.RollCondition can list used. Armour too: a worn Gzhel-K's plates were priced by
+    // condition, but its shell and built-in soft armour as new, so a wrecked one cost about what a new one does.
+    private static bool RollsUsed(MongoId tpl, TemplateItemProperties props) =>
+        props.MaxHpResource > 0 || props.MaximumNumberOfUsage > 0 || props.MaxRepairResource > 0 || props.MaxDurability > 0
+        || props.MaxResource > 0 && (_itemHelper!.IsOfBaseclass(tpl, FoodDrink) || _itemHelper.IsOfBaseclass(tpl, FleaCategories.Fuel))
+        || ArmorOffers.IsCarrier(tpl) || HasBuiltInInserts(props);
+
+    private static bool HasBuiltInInserts(TemplateItemProperties props) =>
+        props.Slots?.SelectMany(slot => slot.Properties?.Filters ?? []).SelectMany(filter => filter.Filter ?? [])
+            .Any(part => _itemHelper!.IsOfBaseclass(part, BaseClasses.BUILT_IN_INSERTS)) == true;
+
     internal static bool IgnoresCondition(MongoId tpl) =>
         _ragfairConfig?.Dynamic.IgnoreQualityPriceVarianceBlacklist.Contains(tpl) == true;
 

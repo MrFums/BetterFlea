@@ -241,6 +241,15 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `barterOffers.valueMin`, `valueMax` | 0.85 to 0.97 | What the asked-for items are worth against the normal price. |
 | `barterOffers.firOnly` | off | Other players' barter offers only take found in raid items as payment. Money always pays. |
 | `barterOffers.firOnlyTraderBarters` | off | Needs `firOnly`. Trader barters only take found in raid items too, on the flea and on the trader's own screen. |
+| `barterOffers.dogtagChance` | 0.25 | Share of barter offers that want PMC dogtags of a level or higher instead of items (mostly level 15 and up), as on live. 0 = never. |
+| `barterOffers.dogtagMinRoubles` | 25000 | Only offers worth at least this ask for dogtags. |
+| `regularSellers.enabled` | on | Sellers who stay around: regulars with high ratings, each dealing in one or two kinds of item and pricing them their own way. See [How the market works](12-market.md#regular-sellers). |
+| `regularSellers.count`, `chance` | 30, 0.08 | How many regulars, and the share of the offers of what they deal in that are theirs. |
+| `marketEvents.enabled` | on | Market news: now and then part of the market moves for a few hours. See [How the market works](12-market.md#market-news). |
+| `marketEvents.chancePerHour`, `maxActive` | 0.1, 2 | Chance per hour a new event starts (about one every ten hours), and the most at once. |
+| `marketEvents.minHours`, `maxHours` | 3 to 10 | How long an event lasts. |
+| `marketEvents.strength` | 1 | Size of the price swings: 0.5 = half, 2 = double. |
+| `marketEvents.disabled` | none | Events that never happen, by id. The page has a switch for each. |
 | `sellerRating` | 2 to 300 | Ratings next to generated sellers. Everyday players up to 100, regulars 20 to 300, flippers mostly regulars, a few new sellers at -2 to 1. |
 | `sellerBadges` | EoD 0.25, Unheard 0.2, special 0.001 | Edition badges next to sellers' names. Each seller keeps its badge and rating on every offer. |
 | `packs.chancePercent` | 3 | Several of an item you must buy together. |
@@ -346,6 +355,7 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `purchaseLock.enabled` | off | Items bought from a trader (Fence too) can never be sold on the flea. Parts on a bought gun too. Stackable items aren't locked. Purchases are remembered while it's off, so turning it on mid-wipe locks what was bought before. |
 | `purchaseLock.includeFleaPurchases` | off | Lock items bought from other players on the flea too. |
 | `notifications` | on | Off: no pop-ups and no Messenger messages about the flip penalty or a trader item that can't be listed. Needs the 2.5.1 plugin. |
+| `listingLimits` | on | Live's per-item listing limits, from the game's own data: at most 5 graphics cards, LEDX, Labs keycards and some other valuables listed at once, 1 case, keycard or rare key. The server checks them as the game's add-offer window does, so quick-sell mods can't go round them. Other sellers' offers keep to them too. Off: no limits anywhere; players restart their game to see it. See [Selling](07-selling.md#listing-limits). |
 
 ---
 
@@ -364,7 +374,7 @@ them.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `betterFleaPricing.enabled` | on | Every base-game item starts from Better Flea's own fixed price instead of SPT's. Built from a year of real flea prices; doesn't move. [How it's built](../Research/price-index.md) |
+| `betterFleaPricing.enabled` | on | Every base-game item starts from Better Flea's own fixed price instead of SPT's. Built from years of real flea prices; doesn't move. [How it's built](../Research/price-index.md) |
 | `betterFleaPricing.estimateModdedItems` | on | Modded items get a price on the same scale, from similar base-game items. |
 | `betterFleaPricing.contentBackport` | on | The base-game items WTT ContentBackport adds get Better Flea's price too. |
 | `betterFleaPricing.liveTraderPrices` | on | Traders pay what they do live (since patch 1.1): Prapor 40%, Therapist 51%, Ragman 50%, Ref 40-50% by loyalty level. Off = SPT 4.1's own, which are the 0.16.9 numbers (Therapist 63%). A trader another mod changed keeps that mod's prices. [Details](03-how-prices-work.md#what-traders-pay) |
@@ -379,6 +389,9 @@ them.
 | `wipeCycle.endLevel` | 60 | About where a wipe "ends". |
 | `wipeCycle.prestige` | add | A prestiged player counts as late wipe (`add`) or a fresh wipe (`reset`). |
 | `wipeCycle.level` | 0 | For testing: pretend the players are this level. 0 = the highest level online. |
+| `wipeCycle.playerNeeds` | on | What the players on the server still need for their next hideout upgrades and their quests costs more (+10% a player, up to +25%) and sells faster. Counts anyone who played in the last day. |
+| `wipeCycle.scarceEarly` | on | Early in the wipe, fewer offers of late-wipe gear (class 5 and 6 armour, the best ammo and guns, dear stims, graphics cards), filling up by about level 35. |
+| `wipeCycle.buildsFollowWipe` | on | Early in the wipe guns are mostly stock and stripped with few modded builds; more modded ones later. |
 | `recordPriceHistory` | on | Check every item's price every 15 minutes and keep a week of it in `data/price-history.bin` for the Lookup tab's price chart. Saved once an hour, about 10 MB on a big install. Off: nothing recorded or saved; history already saved stays and shows again once it's on. The Low memory flea style turns it off. |
 | `priceOverrides` | none | **Your prices**: your own base price for an item, in roubles. Replaces Better Flea's, the live or SPT's; multipliers, drift and the Wipe Cycle still go on top. Mainly for a modded item its mod prices oddly. Search to add, or paste a list of ids and prices. |
 

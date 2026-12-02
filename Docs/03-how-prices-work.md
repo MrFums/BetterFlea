@@ -119,7 +119,7 @@ steps:
 
 ### The price index
 
-Better Flea ships one fixed price for every base-game item, built from a year of real flea price history (PvP, with
+Better Flea ships one fixed price for every base-game item, built from years of real flea price history (PvP, with
 PvE where PvP has none; keys get a value between the two), with bait listings, thin markets and junk worked out. It
 doesn't move from day to day; drift and demand do that on top. Think of it as a more reliable handbook. It's built
 once by a script and shipped inside the mod, so your server never needs the internet for it.

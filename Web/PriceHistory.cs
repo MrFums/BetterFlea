@@ -41,7 +41,9 @@ public class PriceHistory(TemplateTable templates, PresetHelper presetHelper, Co
         public float Last;
     }
 
-    public sealed record PlayerSale(string Player, string Name, string Tpl, double Price, int Amount, long ListedAt, long SoldAt);
+    // Price and Normal are for one: Normal is what one was worth (Better Flea's normal price, its condition and parts
+    // included) when it sold. Null for sales from before 2.7.0.
+    public sealed record PlayerSale(string Player, string Name, string Tpl, double Price, int Amount, long ListedAt, long SoldAt, double? Normal = null);
 
     private static readonly Dictionary<MongoId, Series> All = new();
     private static readonly object Gate = new();
@@ -191,17 +193,71 @@ public class PriceHistory(TemplateTable templates, PresetHelper presetHelper, Co
 
         var units = offer.SellInOnePiece == true ? Math.Max(1, offer.Quantity) : Math.Max(1, amount);
         Sold(root.Template, units);
+        double? normal = null;
+        try
+        {
+            normal = BetterFlea.Selling.SaleDelayGate.NormalPrice(OneOf(offer.Items)) is > 0 and var value ? Math.Round(value) : null;
+        }
+        catch (Exception)
+        {
+        }
+
         lock (Gate)
         {
             _sales.Add(new PlayerSale(player, name, root.Template.ToString(), Math.Round(offer.RequirementsCost ?? 0), units,
-                offer.StartTime ?? 0, DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+                offer.StartTime ?? 0, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), normal));
             if (_sales.Count > KeepSales)
             {
                 _sales.RemoveRange(0, _sales.Count - KeepSales);
             }
         }
 
+        // Sales are few and a player wants to see theirs after a restart: saved straight away (a small file), the
+        // price history itself once an hour.
+        List<PlayerSale> copy;
+        lock (Gate)
+        {
+            copy = _sales.ToList();
+        }
+
+        DataFiles.Write(SalesFile, copy);
         Interlocked.Exchange(ref _dirty, 1);
+    }
+
+    // An offer's first item with everything in it: an offer of several (four LEDX) holds each as its own root.
+    private static List<Item> OneOf(List<Item> items)
+    {
+        var root = items[0];
+        var keep = new HashSet<string> { root.Id.ToString() };
+        var one = new List<Item> { root };
+        foreach (var item in items.Skip(1))
+        {
+            if (item.ParentId is { } parent && keep.Contains(parent.ToString()))
+            {
+                keep.Add(item.Id.ToString());
+                one.Add(item);
+            }
+        }
+
+        return one;
+    }
+
+    // Every player who has sold something lately, by name, most sales first.
+    public static List<(string Name, int Sales)> Sellers()
+    {
+        lock (Gate)
+        {
+            return _sales.GroupBy(sale => sale.Name).Select(group => (group.Key, group.Count())).OrderByDescending(entry => entry.Item2).ToList();
+        }
+    }
+
+    // One player's sales by name, newest first.
+    public static List<PlayerSale> SalesBy(string name)
+    {
+        lock (Gate)
+        {
+            return _sales.Where(sale => string.Equals(sale.Name, name, StringComparison.OrdinalIgnoreCase)).OrderByDescending(sale => sale.SoldAt).ToList();
+        }
     }
 
     // The item's candles, oldest first: (hour start in unix seconds, open, high, low, close, volume).

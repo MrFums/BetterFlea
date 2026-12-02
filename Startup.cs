@@ -25,8 +25,10 @@ public class BetterFleaLoad(
     FleaPriceMultipliers fleaPriceMultipliers,
     ModSupport modSupport,
     GlobalTable globalTable,
+    TemplateTable templates,
     NotifierHelper notifierHelper,
-    NotificationSendHelper notificationSendHelper) : IOnLoad
+    NotificationSendHelper notificationSendHelper,
+    ItemHelper itemHelper) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -40,6 +42,7 @@ public class BetterFleaLoad(
         Step("mod check", modSupport.Check);
         Step("flea bans", categoryFilter.Apply);
         Step("flea price multipliers", fleaPriceMultipliers.Apply);
+        Step("condition pricing", () => UsedListingsGate.PriceUsedItemsByCondition(templates.Items));
         Step("found in raid only", () => ApplyFoundInRaidOnly(configManager, globalTable));
         Step("flea access", () =>
         {
@@ -47,6 +50,7 @@ public class BetterFleaLoad(
             FleaAccess.Bind(notifierHelper, notificationSendHelper);
             new RepGainPatch().Enable();
         });
+        Step("listing limits", () => ListingLimits.Apply(configManager, globalTable, itemHelper));
         return Task.CompletedTask;
     }
 

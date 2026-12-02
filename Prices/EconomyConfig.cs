@@ -107,4 +107,18 @@ public record WipeCycleConfig
     // For testing: pretend the players are this level. 0 = the highest level of the players online.
     [JsonPropertyName("level")]
     public int Level { get; set; }
+
+    // What the players on the server still need for their next hideout upgrades and the quests they're on is dearer
+    // and sells faster (WipeEconomy.PlayerNeeds).
+    [JsonPropertyName("playerNeeds")]
+    public bool PlayerNeeds { get; set; } = true;
+
+    // Early in the wipe there are fewer offers of late-wipe gear (class 5 and 6 armour, the best ammo, the best guns,
+    // dear stims, graphics cards); they fill up as the wipe goes on.
+    [JsonPropertyName("scarceEarly")]
+    public bool ScarceEarly { get; set; } = true;
+
+    // Early in the wipe guns are mostly stock and stripped, with few modded and meta builds; late on, more modded.
+    [JsonPropertyName("buildsFollowWipe")]
+    public bool BuildsFollowWipe { get; set; } = true;
 }

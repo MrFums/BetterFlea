@@ -177,6 +177,9 @@ internal static class WipeEconomy
     // How many hideout stages and quests want the item. Known even with the Wipe Cycle off.
     public static int Uses(MongoId tpl) => _demand.TryGetValue(tpl, out var demand) ? demand.Uses.Count : 0;
 
+    // The item's armour class (its own or its best plate's), 0 for none. Known even with the Wipe Cycle off.
+    public static int ArmourClassOf(MongoId tpl) => _demand.TryGetValue(tpl, out var demand) ? demand.Armour : 0;
+
     // The level prices follow now, the level they're heading for, and when it can next change.
     public static int Level => _level;
     public static int Target => _target;
@@ -206,6 +209,7 @@ internal static class WipeEconomy
         // Built even when off, so it can be switched on from the settings page.
         LoadCurves();
         _demand = Build(templates, hideout, traders, handbook, itemHelper);
+        BuildNeeds(templates, hideout);
         foreach (var item in templates.Items.Values.Where(item => item.Type == "Item" && !ItemCurves.ContainsKey(item.Id)))
         {
             GroupOf[item.Id] = CurveGroups.FirstOrDefault(group => itemHelper.IsOfBaseclass(item.Id, group.Base)).Name ?? "other";
@@ -267,11 +271,169 @@ internal static class WipeEconomy
 
                 _factors = new Dictionary<MongoId, double>();
             }
+
+            if (force || now - _needsAt >= NeedsEverySeconds)
+            {
+                _needsAt = now;
+                UpdateNeeds();
+            }
         }
         catch (Exception ex)
         {
             DebugLog.Summary(() => $"Wipe Cycle: update failed: {ex.Message}");
         }
+    }
+
+    // ---------- Progression: what the players on the server need, scarce late-wipe gear, builds by wipe ----------
+
+    private const long NeedsEverySeconds = 300;
+    private static long _needsAt;
+
+    // Hideout stage (area, level) -> the items it takes; quest -> the items it takes (item, found in raid only).
+    private static Dictionary<(int Area, int Stage), List<MongoId>> _stageItems = new();
+    private static Dictionary<MongoId, List<(MongoId Tpl, bool Fir)>> _questItems = new();
+
+    // Items any hideout stage takes (for market events too).
+    public static IReadOnlySet<MongoId> HideoutItems { get; private set; } = new HashSet<MongoId>();
+
+    // Item -> how many players on the server need it now (hideout next stages count 1, a found-in-raid quest item 0.5:
+    // a flea copy can't be handed in, but people keep theirs).
+    private static Dictionary<MongoId, double> _needs = new();
+
+    public static IReadOnlyDictionary<MongoId, double> Needs => _needs;
+
+    private static void BuildNeeds(TemplateTable templates, HideoutTable hideout)
+    {
+        var stages = new Dictionary<(int, int), List<MongoId>>();
+        foreach (var area in hideout.Areas.Where(area => area.Type is not null && area.Stages is not null))
+        {
+            foreach (var (name, stage) in area.Stages!)
+            {
+                if (int.TryParse(name, out var number))
+                {
+                    stages[((int)area.Type!.Value, number)] = (stage.Requirements ?? [])
+                        .Where(requirement => requirement.Type == "Item" && !Currencies.Contains(requirement.TemplateId))
+                        .Select(requirement => requirement.TemplateId).Distinct().ToList();
+                }
+            }
+        }
+
+        var quests = new Dictionary<MongoId, List<(MongoId, bool)>>();
+        foreach (var (questId, quest) in templates.Quests)
+        {
+            var items = new List<(MongoId, bool)>();
+            foreach (var condition in quest.Conditions?.AvailableForFinish ?? [])
+            {
+                if (condition.ConditionType == "HandoverItem" && Targets(condition.Target) is { Count: > 0 and <= 4 } targets)
+                {
+                    items.AddRange(targets.Select(tpl => (tpl, condition.OnlyFoundInRaid == true)));
+                }
+            }
+
+            if (items.Count > 0)
+            {
+                quests[questId] = items;
+            }
+        }
+
+        _stageItems = stages;
+        _questItems = quests;
+        HideoutItems = stages.Values.SelectMany(list => list).ToHashSet();
+    }
+
+    private static void UpdateNeeds()
+    {
+        var needs = new Dictionary<MongoId, double>();
+        if (On && Settings.PlayerNeeds && _saveServer is not null)
+        {
+            // Anyone who played in the last day: a small server's players aren't all on at once.
+            var active = (_activity?.GetActiveProfileIdsWithinMinutes(24 * 60) ?? []).Where(MongoId.IsValidMongoId).Select(id => new MongoId(id));
+            foreach (var id in active)
+            {
+                var pmc = _saveServer.GetProfiles().GetValueOrDefault(id)?.CharacterData?.PmcData;
+                if (pmc is null)
+                {
+                    continue;
+                }
+
+                var mine = new Dictionary<MongoId, double>();
+                foreach (var area in pmc.Hideout?.Areas ?? [])
+                {
+                    if (_stageItems.TryGetValue(((int)area.Type, (area.Level ?? 0) + 1), out var items))
+                    {
+                        foreach (var tpl in items)
+                        {
+                            mine[tpl] = 1;
+                        }
+                    }
+                }
+
+                foreach (var quest in pmc.Quests ?? [])
+                {
+                    if (quest.Status is QuestStatusEnum.Started or QuestStatusEnum.AvailableForFinish && _questItems.TryGetValue(quest.QId, out var items))
+                    {
+                        foreach (var (tpl, fir) in items)
+                        {
+                            mine[tpl] = Math.Max(mine.GetValueOrDefault(tpl), fir ? 0.5 : 1);
+                        }
+                    }
+                }
+
+                foreach (var (tpl, weight) in mine)
+                {
+                    needs[tpl] = needs.GetValueOrDefault(tpl) + weight;
+                }
+            }
+        }
+
+        _needs = needs;
+    }
+
+    // Price for what players need: +10% for each player who needs it, up to +25%.
+    public static double NeedFactor(MongoId tpl) =>
+        On && Settings.PlayerNeeds && _needs.TryGetValue(tpl, out var need) ? 1 + Math.Min(0.25, 0.1 * need * Settings.Strength) : 1;
+
+    // How much faster it sells: a quarter faster for each player who needs it, up to twice as fast.
+    public static double NeedSpeed(MongoId tpl) =>
+        On && Settings.PlayerNeeds && _needs.TryGetValue(tpl, out var need) ? 1 + Math.Min(1, 0.25 * need) : 1;
+
+    private static double WipeX => _level * 60.0 / Math.Max(10, Settings.EndLevel);
+
+    // Share of an item's usual offers early in the wipe: late-wipe gear is scarce until people have it to sell.
+    public static double OfferShare(MongoId tpl)
+    {
+        if (!On || _level == 0 || !Settings.ScarceEarly || !_demand.TryGetValue(tpl, out var demand))
+        {
+            return 1;
+        }
+
+        var lateness = Math.Max(Math.Max(
+                demand.Armour >= 5 ? (demand.Armour - 4) / 2.0 : 0,
+                demand.AmmoPen is { } pen ? Math.Clamp((pen - 40) / 20, 0, 1) : 0),
+            Math.Max(demand.Gun is { } gun ? Math.Clamp((gun - 0.6) / 0.35, 0, 1) : 0, demand.LateConsumable));
+        var early = 1 - Smooth((WipeX - 3) / 30);
+        return Math.Clamp(1 - 0.65 * lateness * early * Math.Min(1, Settings.Strength), 0.3, 1);
+    }
+
+    // A gun build tier's weight early (few modded guns to sell) to late (many).
+    public static double BuildTierFactor(string tier)
+    {
+        if (!On || _level == 0 || !Settings.BuildsFollowWipe)
+        {
+            return 1;
+        }
+
+        var late = Smooth((WipeX - 5) / 35);
+        return tier switch
+        {
+            "modded" => 0.3 + 0.9 * late,
+            "budget" => 0.6 + 0.5 * late,
+            "stripped" => 1.4 - 0.4 * late,
+            "stock" => 1.3 - 0.3 * late,
+            "ground" => 1.2 - 0.2 * late,
+            "broken" or "gutted" => 1.2 - 0.2 * late,
+            _ => 1
+        };
     }
 
     // Price multiplier for a new offer of this item right now.

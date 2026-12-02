@@ -38,7 +38,9 @@
     "valueMin": 0.85,                // what the asked-for items are worth, as a share of the normal price (random between)
     "valueMax": 0.97,
     "firOnly": false,                // true = a player's barter offer only takes found in raid items as payment. Money always pays
-    "firOnlyTraderBarters": false    // with firOnly on, true = trader barters too, on the Flea Market and on the trader's own screen
+    "firOnlyTraderBarters": false,   // with firOnly on, true = trader barters too, on the Flea Market and on the trader's own screen
+    "dogtagChance": 0.25,            // share of barter offers that want PMC dogtags of a level or higher instead (mostly level 15 and up), as on live. 0 = never
+    "dogtagMinRoubles": 25000        // only offers worth at least this ask for dogtags
   },
 
   // The flea rating shown next to a generated seller (SPT's own is -2 to 20). Everyday players are min up to
@@ -65,6 +67,28 @@
     "edgeOfDarknessChance": 0.25,
     "unheardChance": 0.20,
     "specialChance": 0.001           // a Developer, Sherpa or Emissary badge. 0.001 = 1 in 1000
+  },
+
+  // Sellers who stay around: regulars with high flea ratings, each dealing in one or two kinds of item (keys, ammo,
+  // meds...) and pricing them their own way: some always a little cheap, some fair, some always a bit dear. They keep
+  // their name, rating and badge for good (data/regular-sellers.json).
+  "regularSellers": {
+    "enabled": true,
+    "count": 30,                     // how many regulars there are
+    "chance": 0.08                   // chance an offer of something a regular deals in is theirs. 0.08 = 8%
+  },
+
+  // Market news: now and then a part of the market moves for a few hours. A Bitcoin crash floods the flea with
+  // graphics cards, a fuel crisis sends fuel up, an ammo shortage hits one calibre. Prices ease in and out, there are
+  // more or fewer offers, and your own listings of those items sell faster or slower. Shown on the settings page.
+  "marketEvents": {
+    "enabled": true,
+    "chancePerHour": 0.1,            // chance per hour a new event starts. 0.1 = about one every ten hours
+    "maxActive": 2,                  // most events at once
+    "minHours": 3,                   // shortest event
+    "maxHours": 10,                  // longest event
+    "strength": 1,                   // size of the price swings. 0.5 = half, 2 = double
+    "disabled": []                   // events that never happen, by id: "gpu-crash", "gpu-rush", "med-shortage", "stim-dump", "ammo-shortage", "fuel-crisis", "key-hype", "hideout-rush", "valuables-dump", "electronics-flood", "gunsmith-weekend", "armour-panic", "food-shortage", "flea-sale", "inflation"
   },
 
   // Packs: several of an item you have to buy all together. Most are scams, a little dearer than buying them one by one

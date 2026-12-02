@@ -75,6 +75,58 @@ internal static class MarketStats
         return new JsonObject { ["items"] = new JsonArray(sorted.Take(12).Select(entry => Row(entry, name)).ToArray()) };
     }
 
+    // Your sales (Stocks tab): one player's flea sales by name, with how each went against the normal price and how
+    // long it took to sell. Names only: the session id in PlayerSale.Player is a login and never leaves the server.
+    public static JsonObject Sales(string? player, Func<MongoId, string> name)
+    {
+        var sellers = PriceHistory.Sellers();
+        var picked = !string.IsNullOrWhiteSpace(player) && sellers.Any(entry => string.Equals(entry.Name, player, StringComparison.OrdinalIgnoreCase))
+            ? sellers.First(entry => string.Equals(entry.Name, player, StringComparison.OrdinalIgnoreCase)).Name
+            : null;
+        var result = new JsonObject
+        {
+            ["players"] = new JsonArray(sellers.Select(entry => (JsonNode)new JsonObject { ["name"] = entry.Name, ["sales"] = entry.Sales }).ToArray()),
+            ["player"] = picked,
+            ["recording"] = !PriceHistory.Off
+        };
+        if (picked is null)
+        {
+            return result;
+        }
+
+        var sales = PriceHistory.SalesBy(picked);
+        double Minutes(PriceHistory.PlayerSale sale) => sale.ListedAt > 0 && sale.SoldAt >= sale.ListedAt ? (sale.SoldAt - sale.ListedAt) / 60.0 : -1;
+        double? Versus(PriceHistory.PlayerSale sale) => sale.Normal is > 0 and var normal ? Math.Round((sale.Price / normal - 1) * 100, 1) : null;
+        var timed = sales.Select(Minutes).Where(minutes => minutes >= 0).OrderBy(minutes => minutes).ToList();
+        var compared = sales.Select(Versus).Where(value => value is not null).Select(value => value!.Value).ToList();
+        var day = DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 86400;
+        result["summary"] = new JsonObject
+        {
+            ["sales"] = sales.Count,
+            ["units"] = sales.Sum(sale => sale.Amount),
+            ["roubles"] = Math.Round(sales.Sum(sale => sale.Price * sale.Amount)),
+            ["roublesDay"] = Math.Round(sales.Where(sale => sale.SoldAt >= day).Sum(sale => sale.Price * sale.Amount)),
+            ["medianMinutes"] = timed.Count > 0 ? Math.Round(timed[timed.Count / 2], 1) : null,
+            ["fastestMinutes"] = timed.Count > 0 ? Math.Round(timed[0], 1) : null,
+            ["slowestMinutes"] = timed.Count > 0 ? Math.Round(timed[^1], 1) : null,
+            ["averageVsNormal"] = compared.Count > 0 ? Math.Round(compared.Average(), 1) : null,
+            ["overNormal"] = compared.Count(value => value > 2),
+            ["underNormal"] = compared.Count(value => value < -2)
+        };
+        result["sales"] = new JsonArray(sales.Take(100).Select(sale =>
+        {
+            var tpl = MongoId.IsValidMongoId(sale.Tpl) ? new MongoId(sale.Tpl) : (MongoId?)null;
+            var minutes = Minutes(sale);
+            return (JsonNode)new JsonObject
+            {
+                ["id"] = sale.Tpl, ["item"] = tpl is { } id ? name(id) : sale.Tpl, ["mod"] = tpl is { } modded ? ModItems.All.GetValueOrDefault(modded) : null,
+                ["price"] = sale.Price, ["amount"] = sale.Amount, ["normal"] = sale.Normal, ["vsNormal"] = Versus(sale),
+                ["minutes"] = minutes >= 0 ? Math.Round(minutes, 1) : null, ["soldAt"] = sale.SoldAt
+            };
+        }).ToArray());
+        return result;
+    }
+
     // name: an item's name. category: its Bans-tab category ("weapons.guns").
     public static JsonObject Build(int hours, Func<MongoId, string> name, Func<MongoId, string?> category)
     {

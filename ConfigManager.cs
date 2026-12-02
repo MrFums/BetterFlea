@@ -296,6 +296,8 @@ public class ConfigManager(
                 BarterOffers = market.BarterOffers,
                 SellerRating = market.SellerRating,
                 SellerBadges = market.SellerBadges,
+                RegularSellers = market.RegularSellers,
+                MarketEvents = market.MarketEvents,
                 Packs = market.Packs
             },
             Prices = prices,
@@ -644,6 +646,22 @@ public class ConfigManager(
         armor.FaceShieldChance = Math.Clamp(armor.FaceShieldChance, 0.0, 1.0);
         armor.HelmetDamage = Math.Clamp(armor.HelmetDamage, 0.0, 1.0);
         armor.RepairBuffChance = Math.Clamp(armor.RepairBuffChance, 0.0, 1.0);
+
+        var regulars = Mod.GeneratedOffers.RegularSellers;
+        regulars.Count = Math.Clamp(regulars.Count, 0, 500);
+        regulars.Chance = Math.Clamp(regulars.Chance, 0.0, 1.0);
+
+        var events = Mod.GeneratedOffers.MarketEvents;
+        events.ChancePerHour = Math.Clamp(events.ChancePerHour, 0.0, 10.0);
+        events.MaxActive = Math.Clamp(events.MaxActive, 0, 10);
+        events.MinHours = Math.Clamp(events.MinHours, 0.25, 72.0);
+        events.MaxHours = Math.Clamp(events.MaxHours, events.MinHours, 168.0);
+        events.Strength = Math.Clamp(events.Strength, 0.0, 3.0);
+        events.Disabled ??= new();
+
+        var barters = Mod.GeneratedOffers.BarterOffers;
+        barters.DogtagChance = Math.Clamp(barters.DogtagChance, 0.0, 1.0);
+        barters.DogtagMinRoubles = Math.Clamp(barters.DogtagMinRoubles, 0.0, 100000000.0);
 
         var packs = Mod.GeneratedOffers.Packs;
         packs.ScamChance = Math.Clamp(packs.ScamChance, 0.0, 1.0);

@@ -38,6 +38,12 @@ public record GeneratedOffersConfig
     [JsonPropertyName("sellerBadges")]
     public SellerBadgesConfig SellerBadges { get; set; } = new();
 
+    [JsonPropertyName("regularSellers")]
+    public RegularSellersConfig RegularSellers { get; set; } = new();
+
+    [JsonPropertyName("marketEvents")]
+    public MarketEventsConfig MarketEvents { get; set; } = new();
+
     [JsonPropertyName("simulatedSales")]
     public SimulatedSalesConfig SimulatedSales { get; set; } = new();
 
@@ -511,6 +517,14 @@ public record BarterOffersConfig
     // With firOnly on, true = trader barters too, on the Flea Market and on the trader's own screen.
     [JsonPropertyName("firOnlyTraderBarters")]
     public bool FirOnlyTraderBarters { get; set; } = false;
+
+    // Share of barter offers that want PMC dogtags of a level or higher (mostly 15 and up), as on live. Only offers
+    // worth dogtagMinRoubles or more. 0 = never.
+    [JsonPropertyName("dogtagChance")]
+    public double DogtagChance { get; set; } = 0.25;
+
+    [JsonPropertyName("dogtagMinRoubles")]
+    public double DogtagMinRoubles { get; set; } = 25000;
 }
 
 public record SellerRatingConfig
@@ -560,6 +574,51 @@ public record SellerBadgesConfig
 
     [JsonPropertyName("specialChance")]
     public double SpecialChance { get; set; } = 0.001;
+}
+
+// Market news (Prices.MarketEvents): now and then a part of the market moves for a few hours.
+public record MarketEventsConfig
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; } = true;
+
+    // Chance per hour that a new event starts (while fewer than maxActive are on). 0.1 = about one every ten hours.
+    [JsonPropertyName("chancePerHour")]
+    public double ChancePerHour { get; set; } = 0.1;
+
+    [JsonPropertyName("maxActive")]
+    public int MaxActive { get; set; } = 2;
+
+    [JsonPropertyName("minHours")]
+    public double MinHours { get; set; } = 3;
+
+    [JsonPropertyName("maxHours")]
+    public double MaxHours { get; set; } = 10;
+
+    // Size of the price swings: 1 = as listed, 0.5 = half, 2 = double.
+    [JsonPropertyName("strength")]
+    public double Strength { get; set; } = 1;
+
+    // Events that never happen, by id (gpu-crash, gpu-rush, med-shortage, stim-dump, ammo-shortage, fuel-crisis,
+    // key-hype, hideout-rush, valuables-dump, electronics-flood, gunsmith-weekend, armour-panic, food-shortage,
+    // flea-sale, inflation).
+    [JsonPropertyName("disabled")]
+    public List<string> Disabled { get; set; } = new();
+}
+
+// Sellers who stay around (RegularSellers).
+public record RegularSellersConfig
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; } = true;
+
+    // How many regulars there are.
+    [JsonPropertyName("count")]
+    public int Count { get; set; } = 30;
+
+    // Chance an offer of something a regular deals in is theirs.
+    [JsonPropertyName("chance")]
+    public double Chance { get; set; } = 0.08;
 }
 
 public record SimulatedSalesConfig

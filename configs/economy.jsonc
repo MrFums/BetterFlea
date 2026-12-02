@@ -33,7 +33,10 @@
     "cooldownMinutes": 30,           // after the flea's level changes, it stays put this long
     "endLevel": 60,                  // about the level where a wipe "ends"
     "prestige": "add",               // a prestiged player: "add" = counts as late wipe, "reset" = a fresh wipe
-    "level": 0                       // for testing: pretend the players are this level. 0 = highest level online
+    "level": 0,                      // for testing: pretend the players are this level. 0 = highest level online
+    "playerNeeds": true,             // what the players on the server still need for their next hideout upgrades and their quests costs more and sells faster
+    "scarceEarly": true,             // early in the wipe, fewer offers of late-wipe gear (class 5 and 6 armour, the best ammo and guns, dear stims, GPUs)
+    "buildsFollowWipe": true         // early in the wipe, guns are mostly stock and stripped with few modded builds; more modded ones later
   },
 
   // Checks every item's price every 15 minutes and keeps a week of it in data/price-history.bin, for the Lookup

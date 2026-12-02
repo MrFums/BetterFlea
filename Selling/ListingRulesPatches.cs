@@ -22,7 +22,8 @@ public class DisableFleaSellingPatchesLoad(
     HttpResponseUtil httpResponseUtil,
     EventOutputHolder eventOutputHolder,
     RagfairConfig ragfairConfig,
-    ItemHelper itemHelper) : IOnLoad
+    ItemHelper itemHelper,
+    SPTarkov.Server.Core.Services.Locales.LocaleService localeService) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -32,6 +33,7 @@ public class DisableFleaSellingPatchesLoad(
         }
 
         FleaSellingGate.Bind(configManager, httpResponseUtil, eventOutputHolder, ragfairConfig, itemHelper);
+        FleaSellingGate.Locales = localeService;
         new DisableFleaSellingPatch().Enable();
         new BuyBanSearchPatch().Enable();
         return Task.CompletedTask;
@@ -44,6 +46,7 @@ internal static class FleaSellingGate
     public const string NotFoundInRaidMessage = "Only found in raid items can be sold at the Flea Market.";
 
     private static ConfigManager? _config;
+    public static SPTarkov.Server.Core.Services.Locales.LocaleService? Locales;
     private static HttpResponseUtil? _http;
     private static EventOutputHolder? _output;
     private static RagfairConfig? _ragfair;
@@ -263,6 +266,12 @@ public class DisableFleaSellingPatch : AbstractPatch
         if (PurchaseLock.AnyLocked(sessionID, listed))
         {
             __result = FleaSellingGate.Fail(sessionID, FleaSellingGate.BoughtFromTraderMessage);
+            return false;
+        }
+
+        if (ListingLimits.Over(pmcData, listed.Where(item => roots.Contains(item.Id.ToString()))) is { } over)
+        {
+            __result = FleaSellingGate.Fail(sessionID, ListingLimits.Message(over.Tpl, over.Limit, FleaSellingGate.Locales));
             return false;
         }
 

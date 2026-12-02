@@ -64,6 +64,12 @@ message, and the offer is gone. Never on trader offers.
 About 1 offer in 200 wants items instead of money: one or two kinds of barter item people actually carry (common or
 rare, no quest items), worth 85 to 97% of the offer's normal price. Offers under 20,000 roubles always want money.
 
+**Dogtag barters.** A quarter of barter offers worth 25,000 roubles or more (`dogtagChance`, `dogtagMinRoubles`) want
+PMC dogtags instead, as on live: a few dogtags of a level or higher, either side or one. Mostly level 15 and up (about
+three in four), sometimes 1, 5 or 10. A dogtag is valued at about 8,000 roubles plus 1,600 a level (15% more for one
+side only), and the count makes up the offer's value. They sort and count as offers at their normal price, never as
+deals.
+
 Only Better Flea's chance counts. SPT's own flea barter chance (`ragfair.json`, or another mod that sets it) is set to 0
 at startup, with a note in the server log when it wasn't 0.
 
@@ -94,6 +100,55 @@ one (Developer, Sherpa or Emissary). Never a trader's or system badge.
 
 **Your own guns.** A gun you die with can be listed 5 to 30 minutes after the raid under your killer's name, 35% of
 the time. Saved builds turn up very rarely. See [Guns](04-guns-and-attachments.md#how-a-gun-offer-is-built).
+
+## Regular sellers
+
+Some sellers stay around (`regularSellers`, on). There are 30 regulars, made the first time from the flea's own seller
+names and kept in `data/regular-sellers.json`:
+
+- **Ratings and badges:** high ratings, mostly a few hundred and now and then over 2,000. Nearly half have an Edge of
+  Darkness badge and nearly a third an Unheard one. Each keeps the same name, rating, badge and seller id on every offer, for
+  good.
+- **What they deal in:** one or two kinds of item each, such as barter goods, ammo, keys, meds, weapon parts, gear, guns
+  or food. 8% of the offers of what they deal in are theirs, so a regular often has several offers up at once.
+- **How they price:** about a third are always a little cheap (3 to 8% under), most are fair, and a fifth always ask a
+  bit more (6 to 18% over). Never so cheap that it counts as a deal that other buyers snap up.
+
+## Market news
+
+Now and then part of the market moves for a few hours (`marketEvents`, on). About one event starts every ten hours
+(`chancePerHour` 0.1), at most 2 at once, each lasting 3 to 10 hours. The same event doesn't come back within 12 hours.
+
+| Event | What it hits | Price | Offers | Your listings |
+|---|---|---|---|---|
+| Bitcoin crash | Graphics cards | -25 to -40% | +60% | sell 30% slower |
+| Mining craze | Graphics cards | +25 to +45% | -40% | sell 60% faster |
+| Medical shortage | Medkits, bandages and splints, painkillers | +20 to +35% | -40% | sell 50% faster |
+| Stim stash dumped | Stims | -20 to -30% | +50% | sell 30% slower |
+| Ammo shortage | One calibre's rounds and boxes | +25 to +50% | -50% | sell 60% faster |
+| Fuel crisis | Fuel | +30 to +50% | -40% | sell 50% faster |
+| Key hype | Marked keys and keycards | +15 to +30% | -30% | sell 40% faster |
+| Hideout rush | Barter items hideout stages need | +15 to +30% | -30% | sell 40% faster |
+| Valuables dumped | Jewellery and valuables | -15 to -25% | +50% | sell 30% slower |
+| Electronics glut | Electronics | -12 to -20% | +40% | sell 25% slower |
+| Gunsmith weekend | Guns and weapon parts | -10 to -18% | +30% | as usual |
+| Armour panic | Class 5 and 6 armour, rigs, helmets and plates | +15 to +30% | -30% | sell 40% faster |
+| Food and water shortage | Food and drink | +20 to +35% | -40% | sell 40% faster |
+| Flea sale | Everything | -8 to -12% | +20% | sell 20% faster |
+| Inflation | Everything | +6 to +10% | as usual | as usual |
+
+- **Gradual:** prices ease in over the first part of an event (15% of it, 20 minutes to an hour) and out over the last.
+- **Offers already up move with it.** When prices jump, yesterday's cheap stock isn't left as free money; when they fall,
+  old prices don't sit over everyone else's. Only other sellers' money offers move. Players' own offers never change.
+- **Never past a trader's price:** a rise stops at what a trader sells the item for (any trader, money offers), so a
+  shortage never makes buying from the trader and listing on the flea pay. Items no trader sells rise in full; falls
+  aren't held back. What players need (Wipe Cycle) keeps to the same cap.
+- **Your listings:** the normal price your listing is measured against moves with the event too, so you can sell into a
+  spike. A shortage brings buyers sooner; a glut keeps them away.
+- **Where to see it:** the Home and Stocks tabs show what's on, by how much, when it ends and a few of the items it hits.
+  The Stocks tab also lists the last few events. The server log notes each start and end.
+- `strength` scales the price swings (0.5 = half, 2 = double). Switch single events off on the Market tab.
+- Events are saved in `data/market-events.json`, so a restart carries on where it was.
 
 ## Prices over time
 

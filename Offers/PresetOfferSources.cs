@@ -288,7 +288,8 @@ internal static partial class PresetOfferGate
 
     internal static List<Item>? LostGunListing(Item weapon, List<Item> inventory)
     {
-        if (!_itemHelper!.IsOfBaseclass(weapon.Template, GunBase))
+        // Nobody could list a gun banned on the flea. Banned parts come off when it's listed (DropUnlistableParts).
+        if (!_itemHelper!.IsOfBaseclass(weapon.Template, GunBase) || !CanSellOnFlea(weapon.Template))
         {
             return null;
         }
@@ -808,6 +809,15 @@ internal static class LostGunOffers
                 {
                     _guns.Remove(gun);
                     changed = true;
+                    continue;
+                }
+
+                // Checked again here: a gun saved before it was banned (or by an older version) would go on after every restart.
+                if (gun.Items.FirstOrDefault() is not { } root || !PresetOfferGate.CanSellOnFlea(root.Template))
+                {
+                    _guns.Remove(gun);
+                    changed = true;
+                    DebugLog.Summary(() => $"Lost gun: skipped {gun.Name}, it's banned on the flea.");
                     continue;
                 }
 

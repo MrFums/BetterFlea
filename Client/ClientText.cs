@@ -66,6 +66,18 @@ internal static class ClientText
 
     private static readonly Dictionary<string, Dictionary<string, string>> Texts = new()
     {
+        ["Listing limit: {0} of {1} listed."] = new()
+        {
+            ["ru"] = "Лимит на продажу: выставлено {0} из {1}.",
+            ["zh"] = "上架限制：已上架 {1} 个中的 {0} 个。",
+            ["de"] = "Angebotslimit: {0} von {1} eingestellt.",
+            ["fr"] = "Limite de mise en vente : {0} sur {1} mis en vente.",
+            ["es"] = "Límite de ofertas: {0} de {1} puestos a la venta.",
+            ["pt"] = "Limite de anúncios: {0} de {1} anunciados.",
+            ["pl"] = "Limit ofert: wystawiono {0} z {1}.",
+            ["ja"] = "出品制限：{1} 個中 {0} 個を出品しました。",
+            ["ko"] = "등록 제한: {1}개 중 {0}개 등록됨."
+        },
         ["Flip penalty on {0}: bought {1} recently, so buyers take about {2} min longer."] = new()
         {
             ["ru"] = "Штраф за перепродажу на {0}: недавно куплено {1}, поэтому покупатели появятся примерно на {2} мин позже.",

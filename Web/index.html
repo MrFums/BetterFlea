@@ -349,6 +349,10 @@
   .share .meter span { display: block; height: 100%; background: var(--green-dark); border-radius: 2px; }
   .facts { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; color: var(--muted); font-size: 12.5px; display: grid; gap: 3px; }
   .movers { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 10px; }
+  .card.news, .card.your-sales { margin-bottom: 12px; }
+  .news-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .news-row:last-child { border-bottom: 0; }
+  .news .k { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
   .mover { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid var(--line); }
   .mover span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mover .up { color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -600,6 +604,22 @@ const LABELS = {
   "market.jsonc:soldBeforeYouChance": "Sold before you",
   "market.jsonc:barterOffers.firOnly": "Found in raid items only",
   "market.jsonc:barterOffers.firOnlyTraderBarters": "Trader barters need found in raid too",
+  "market.jsonc:barterOffers.dogtagChance": "Dogtag barters",
+  "market.jsonc:barterOffers.dogtagMinRoubles": "Dogtag barters from",
+  "market.jsonc:regularSellers": "Regular sellers",
+  "market.jsonc:regularSellers.count": "How many regulars",
+  "market.jsonc:regularSellers.chance": "Their share of offers",
+  "market.jsonc:marketEvents": "Market news",
+  "market.jsonc:marketEvents.chancePerHour": "New event chance per hour",
+  "market.jsonc:marketEvents.maxActive": "Most at once",
+  "market.jsonc:marketEvents.minHours": "Shortest",
+  "market.jsonc:marketEvents.maxHours": "Longest",
+  "market.jsonc:marketEvents.strength": "Strength",
+  "market.jsonc:marketEvents.disabled": "Events",
+  "selling.jsonc:listingLimits": "Listing limits like live",
+  "economy.jsonc:wipeCycle.playerNeeds": "What players need",
+  "economy.jsonc:wipeCycle.scarceEarly": "Late-wipe gear scarce early",
+  "economy.jsonc:wipeCycle.buildsFollowWipe": "Gun builds follow the wipe",
   "market.jsonc:sellerRating": "Seller ratings",
   "market.jsonc:sellerRating.topMax": "Top sellers: highest rating",
   "market.jsonc:sellerRating.topChance": "Top seller chance",
@@ -924,6 +944,22 @@ const DESC = {
   "market.jsonc:barterOffers.valueMax": "Highest value of the wanted items, compared with the normal price.",
   "market.jsonc:barterOffers.firOnly": "Only take found in raid items as payment for other players' barter offers. Money always pays.",
   "market.jsonc:barterOffers.firOnlyTraderBarters": "With found in raid only on, trader barters need found in raid items too, on the Flea Market and on the trader's own screen.",
+  "market.jsonc:barterOffers.dogtagChance": "Share of barter offers that want PMC dogtags of a level or higher instead of items, mostly level 15 and up, as on live. 0.25 = 1 in 4 barters.",
+  "market.jsonc:barterOffers.dogtagMinRoubles": "Only offers worth at least this many roubles ask for dogtags.",
+  "market.jsonc:regularSellers": "Sellers who stay around: regulars with high flea ratings, each dealing in one or two kinds of item (keys, ammo, meds...) and pricing them their own way, some always a little cheap, some always a bit dear. They keep their name, rating and badge for good.",
+  "market.jsonc:regularSellers.count": "How many regulars there are. Their names are taken from the flea's own seller names the first time.",
+  "market.jsonc:regularSellers.chance": "Chance an offer of something a regular deals in is theirs. 0.08 = 8%.",
+  "market.jsonc:marketEvents": "Market news: now and then a part of the market moves for a few hours. A Bitcoin crash floods the flea with graphics cards, a fuel crisis sends fuel up, an ammo shortage hits one calibre. Prices ease in and out (offers already up move with them), there are more or fewer offers, and players' own listings of those items sell faster or slower. What's on shows on the Home and Stocks tabs.",
+  "market.jsonc:marketEvents.chancePerHour": "Chance per hour that a new event starts. 0.1 = about one every ten hours.",
+  "market.jsonc:marketEvents.maxActive": "The most events on at once.",
+  "market.jsonc:marketEvents.minHours": "Shortest an event lasts, in hours.",
+  "market.jsonc:marketEvents.maxHours": "Longest an event lasts, in hours.",
+  "market.jsonc:marketEvents.strength": "Size of the price swings. 1 = as listed, 0.5 = half, 2 = double.",
+  "market.jsonc:marketEvents.disabled": "Turn single events off.",
+  "selling.jsonc:listingLimits": "Live's listing limits: at most 5 graphics cards, LEDX, Labs keycards and some other valuables listed at once, and 1 case, keycard or rare key. The game's own add-offer window already checks them; this makes the server check too, so quick-sell mods can't go round it. Other sellers' offers keep to the same limits. Off: no limits (players restart their game to see it).",
+  "economy.jsonc:wipeCycle.playerNeeds": "What the players on the server still need for their next hideout upgrades and the quests they're on costs more (+10% for each player who needs it, up to +25%) and sells faster. Counts anyone who played in the last day.",
+  "economy.jsonc:wipeCycle.scarceEarly": "Early in the wipe there are fewer offers of late-wipe gear (class 5 and 6 armour, the best ammo and guns, dear stims, graphics cards). They fill up as the wipe goes on.",
+  "economy.jsonc:wipeCycle.buildsFollowWipe": "Early in the wipe guns are mostly stock and stripped with few modded builds; later on, more modded ones.",
   "market.jsonc:sellerRating": "The flea ratings next to sellers. They grow with the players online: mostly low up to level 15, mostly high by level 40.",
   "market.jsonc:sellerRating.min": "Lowest rating.",
   "market.jsonc:sellerRating.max": "Highest rating.",
@@ -1104,7 +1140,8 @@ const ADVANCED = [
   "weapons.jsonc:presets.backupSightChance",
   "armor.jsonc:conditionByRarity", "flea.jsonc:levelLock.levels", "prices.jsonc:guns.priceAtHalfDurabilityPercent", "prices.jsonc:guns.attachedPartPercent", "prices.jsonc:guns.offerMinPercent", "prices.jsonc:guns.offerMaxPercent", "prices.jsonc:guns.stockOfferMinPercent", "prices.jsonc:guns.stockOfferMaxPercent", "weapons.jsonc:presets.nearStockMax",
   "market.jsonc:simulatedSales.everyMinutes", "market.jsonc:simulatedSales.dealSpeedup", "prices.jsonc:spread", "prices.jsonc:demand.floodDropPercent", "prices.jsonc:demand.maxDropPercent", "prices.jsonc:demand.maxRisePercent", "selling.jsonc:undercut.minMinutes", "selling.jsonc:undercut.maxMinutes", "selling.jsonc:undercut.buyersLeft", "selling.jsonc:saleDelay.overpriceRoublesMaxPercent", "selling.jsonc:saleDelay.overpriceDearShrink", "selling.jsonc:saleDelay.overpriceDearSlowdown", "selling.jsonc:saleDelay.overpriceWaitMinutes", "selling.jsonc:saleDelay.dearFromRoubles", "selling.jsonc:saleDelay.gearDearFromRoubles", "selling.jsonc:saleDelay.wreckedWaitMultiplier", "selling.jsonc:saleDelay.cheaperWaitMultiplier", "selling.jsonc:saleDelay.slowSaleMaxHours", "selling.jsonc:saleDelay.minMinutes", "selling.jsonc:saleDelay.maxMinutes", "market.jsonc:sellerBadges.specialChance", "selling.jsonc:saleDelay.rareWaitMultiplier", "selling.jsonc:saleDelay.superrareWaitMultiplier", "selling.jsonc:buyers.slowdown", "selling.jsonc:buyers.recoverMinutes", "selling.jsonc:buyers.relistMinMinutes", "selling.jsonc:buyers.relistMaxMinutes", "selling.jsonc:buyers.rarityMultipliers", "selling.jsonc:saleTime",
-  "market.jsonc:barterOffers.valueMin", "market.jsonc:barterOffers.valueMax",
+  "market.jsonc:barterOffers.valueMin", "market.jsonc:barterOffers.valueMax", "market.jsonc:barterOffers.dogtagMinRoubles",
+  "market.jsonc:regularSellers.count", "market.jsonc:marketEvents.maxActive", "market.jsonc:marketEvents.minHours", "market.jsonc:marketEvents.maxHours",
   "market.jsonc:sellerRating.min", "market.jsonc:sellerRating.max", "market.jsonc:sellerRating.everydayMax", "market.jsonc:sellerRating.topMax", "market.jsonc:sellerRating.topChance", "market.jsonc:sellerRating.topBulkChance",
   "market.jsonc:packs.min", "market.jsonc:packs.max", "market.jsonc:packs.hugeMin", "market.jsonc:packs.hugeMax",
   "prices.jsonc:floor.logTraderProfitLoops", "prices.jsonc:floor.ignoreForTraderLoops", "prices.jsonc:drift.stepPercent", "prices.jsonc:drift.updateMinutes",
@@ -1157,7 +1194,8 @@ const OFF = {
     playerGuns: { savedBuildChance: 0, lostGunChance: 0 } },
   "armor.jsonc": { enabled: false },
   "market.jsonc": { offerExpiry: { minMinutes: 6, maxMinutes: 60 }, simulatedSales: { enabled: false }, soldBeforeYouChance: 0,
-    barterOffers: { chance: 0 }, sellerRating: { enabled: false }, sellerBadges: { enabled: false }, packs: { enabled: false } },
+    barterOffers: { chance: 0 }, sellerRating: { enabled: false }, sellerBadges: { enabled: false }, packs: { enabled: false },
+    regularSellers: { enabled: false }, marketEvents: { enabled: false } },
   "prices.jsonc": { priceMultiplier: 1, floor: { enabled: false }, drift: { enabled: false }, sellers: { enabled: false }, guns: { enabled: false }, spread: { enabled: false }, demand: { enabled: false } },
   "selling.jsonc": { foundInRaidOnly: false, saleDelay: { enabled: false }, flipPenalty: { enabled: false }, purchaseLock: { enabled: false }, undercut: { enabled: false }, buyers: { enabled: false } }
 };
@@ -1202,7 +1240,8 @@ const STYLES = [
   { id: "chaos", name: "Chaos", short: "Everything turned right up.", about: "Everything turned up: piles of offers, scams and giant packs, wild prices, loaded mags and sold-before-you everywhere.",
     files: {
       "listings.jsonc": { listings: { multiplier: 6 }, itemsPerOffer: { grenadeBulk: { chance: 0.3 }, stimBulk: { chance: 0.3 } } },
-      "market.jsonc": { soldBeforeYouChance: 0.25, barterOffers: { chance: 0.08 }, packs: { chancePercent: 15, hugeChance: 0.25, scamChance: 0.7 } },
+      "market.jsonc": { soldBeforeYouChance: 0.25, barterOffers: { chance: 0.08 }, packs: { chancePercent: 15, hugeChance: 0.25, scamChance: 0.7 },
+        marketEvents: { chancePerHour: 0.5, maxActive: 3, strength: 1.6 } },
       "prices.jsonc": { sellers: { overpriceChance: 0.35, quickSellChance: 0.15 }, drift: { maxDriftPercent: 45, stepPercent: 12, updateMinutes: 10 } },
       "weapons.jsonc": { presets: { loadedMagazineChance: 0.8, tanBuildChance: 0.5 } },
       "armor.jsonc": { flippedDownChance: 0.8, bestKitChance: 0.2 },
@@ -1835,6 +1874,7 @@ function buildNode(f, path) {
   if (inList(ITEM_LISTS, f.file, path)) return itemList(f, path, value || [], def);
   if (f.file === "flea.jsonc" && path.join(".") === "bannedModItems") return modItems(f, path, value || {}, def);
   if (f.file === "weapons.jsonc" && path.join(".") === "moddedParts.disabledMods") return moddedPartMods(f, path, value || [], def);
+  if (f.file === "market.jsonc" && path.join(".") === "marketEvents.disabled") return eventSwitches(f, path, value || [], def);
   if (inList(LEVEL_TABLES, f.file, path)) return levelTable(f, path, value || {}, def);
   if (inList(MULTIPLIER_TABLES, f.file, path)) return categoryPrices(f, path, value || {}, def);
   if (inList(PRICE_TABLES, f.file, path)) return priceTable(f, path, value || {}, def);
@@ -2448,6 +2488,7 @@ function homeSection() {
   tile("Server memory", count(s.memoryMb) + " MB", "whole server, not only the flea");
   tile("Server up for", duration(s.uptimeSeconds), "since the last restart");
   section.appendChild(tiles);
+  section.appendChild(newsCard(false));
 
   const charts = make("div", "cards");
   for (const [title, id] of [["Offers on the flea", "chart-offers"], ["Server memory", "chart-memory"]]) {
@@ -2726,7 +2767,7 @@ function settingsIndex() {
         const v = value[key];
         // A section's own on/off switch sits on the section's row, so the section stands for it.
         if (inList(HIDDEN, f.file, p) || (key === "enabled" && path.length && typeof v === "boolean")) continue;
-        const special = inList(ITEM_LISTS, f.file, p) || inList(LEVEL_TABLES, f.file, p) || inList(MULTIPLIER_TABLES, f.file, p) || inList(PRICE_TABLES, f.file, p) || (f.file === "flea.jsonc" && (p.join(".") === "bannedModItems" || p.join(".") === "allowedModItems")) || (f.file === "weapons.jsonc" && p.join(".") === "moddedParts.disabledMods");
+        const special = inList(ITEM_LISTS, f.file, p) || inList(LEVEL_TABLES, f.file, p) || inList(MULTIPLIER_TABLES, f.file, p) || inList(PRICE_TABLES, f.file, p) || (f.file === "flea.jsonc" && (p.join(".") === "bannedModItems" || p.join(".") === "allowedModItems")) || (f.file === "weapons.jsonc" && p.join(".") === "moddedParts.disabledMods") || (f.file === "market.jsonc" && p.join(".") === "marketEvents.disabled");
         out.push({ f, path: p, label: labelFor(f.file, p), desc: lookup(DESC, f.file, p) || "" });
         if (isObject(v) && !special && !inList(OPEN_TABLES, f.file, p)) walk(p, v);
       }
@@ -2909,6 +2950,10 @@ function economyPanel() {
   wipe.appendChild(moverColumns([
     ["Dearer", d.movers.slice(0, half).filter(m => m.factor > 1.005).slice(0, 10).map(pct)],
     ["Cheaper", d.movers.slice(half).filter(m => m.factor < 0.995).slice(0, 10).map(pct)]]));
+  if (d.needs && d.needs.length) {
+    wipe.appendChild(make("div", "s", "What the players on the server need for their hideout and quests (" + count(d.needsCount) + " items), dearer and selling faster:"));
+    wipe.appendChild(moverColumns([["Needed", d.needs.slice(0, 10).map(n => [n.name + (n.players > 1 ? " (" + n.players + " players)" : ""), "▲ +" + n.percent + "%", true])]]));
+  }
   wrap.appendChild(wipe);
 
   const more = make("div", "card lookup");
@@ -3327,6 +3372,7 @@ function marketSection() {
   tile("Falling", count(d.down), "of " + count(d.items) + " items tracked", "down");
   tile("Drifting", count(d.drift.up + d.drift.down), count(d.drift.up) + " above normal, " + count(d.drift.down) + " below");
   section.appendChild(tiles);
+  section.appendChild(newsCard(true));
 
   const indexCard = make("div", "card");
   indexCard.append(make("h3", "", "Market index"), make("div", "s", "The middle item's price against where it started " + span + " ago."));
@@ -3388,6 +3434,7 @@ function marketSection() {
   }
   players.append(bought, sales);
   section.appendChild(players);
+  section.appendChild(yourSalesCard());
 
   const pies = make("div", "cards");
   const what = make("div", "card");
@@ -3399,6 +3446,113 @@ function marketSection() {
 
   section.appendChild(watchlist(m, span));
   return section;
+}
+
+// ---------- market news and your sales ----------
+
+async function loadEvents() {
+  const n = state.news || (state.news = {});
+  if (n.loading) return;
+  n.loading = true;
+  try { n.data = await (await fetch(API + "/events")).json(); n.failed = false; } catch (e) { n.failed = true; }
+  // Tried again after a minute either way, never on every redraw.
+  n.at = Date.now();
+  n.loading = false;
+  render();
+}
+
+const hoursLeft = (end) => {
+  const s = Math.max(0, end - Date.now() / 1000);
+  return s >= 3600 ? Math.round(s / 3600) + " h left" : Math.max(1, Math.round(s / 60)) + " min left";
+};
+
+// What's going on in the market. full: the Stocks tab's card, with what went before; otherwise a short one for Home.
+function newsCard(full) {
+  const n = state.news || (state.news = {});
+  if (Date.now() - (n.at || 0) > 60000 && !n.loading) loadEvents();
+  const card = make("div", "card news");
+  card.appendChild(make("h3", "", "Market news"));
+  const d = n.data;
+  if (!d) { card.appendChild(make("div", "s", n.failed ? "Couldn't load the market news." : "Loading…")); return card; }
+  if (!d.enabled) { card.appendChild(make("div", "s", "Market news is off (Market tab).")); return card; }
+  if (!d.active.length) card.appendChild(make("div", "s", "Nothing out of the ordinary right now."));
+  for (const ev of d.active) {
+    const row = make("div", "news-row");
+    const head = make("div", "mkt-row");
+    head.append(make("b", "", ev.name), make("span", ev.change >= 0 ? "up" : "down", mktPct(ev.now)), make("span", "s", hoursLeft(ev.end)));
+    row.appendChild(head);
+    const about = make("div", "s");
+    about.appendChild(make("span", "", ev.text));
+    if (Math.abs(ev.now - ev.change) > 0.5) about.append(" ", make("span", "", "Heading for " + mktPct(ev.change) + "."));
+    if (ev.examples && ev.examples.length) about.append(" ", make("span", "", ev.examples.join(", ")));
+    row.appendChild(about);
+    if (full) {
+      const more = make("div", "s");
+      if (ev.offers) more.appendChild(make("span", "", (ev.offers > 0 ? "Offers: +" : "Offers: ") + ev.offers + "%."));
+      if (ev.speed) more.append(" ", make("span", "", ev.speed > 0 ? "Your listings sell " + Math.round(ev.speed) + "% faster." : "Your listings sell " + Math.round(-ev.speed) + "% slower."));
+      if (ev.offers || ev.speed) row.appendChild(more);
+    }
+    card.appendChild(row);
+  }
+  if (full && d.history && d.history.length) {
+    card.appendChild(make("div", "k", "Lately"));
+    for (const ev of d.history.slice(0, 5)) {
+      const row = make("div", "mkt-row");
+      row.append(make("span", "", ev.name), make("span", ev.change >= 0 ? "up" : "down", mktPct(ev.change)), make("span", "s", ago(ev.end)));
+      card.appendChild(row);
+    }
+  }
+  return card;
+}
+
+async function loadSales(player) {
+  const y = state.mySales || (state.mySales = {});
+  y.loading = true;
+  try { y.data = await (await fetch(API + "/sales" + (player ? "?player=" + encodeURIComponent(player) : ""))).json(); y.failed = false; } catch (e) { y.failed = true; }
+  y.loading = false;
+  render();
+}
+
+const minutesText = (m) => m === null || m === undefined ? "?" : m < 1 ? Math.max(1, Math.round(m * 60)) + " s" : m < 90 ? Math.round(m) + " min" : (m / 60).toFixed(1) + " h";
+
+// One player's flea sales: what each sold for against the normal price, and how long it took.
+function yourSalesCard() {
+  const y = state.mySales || (state.mySales = { player: store("bf.salesPlayer") || "" });
+  const card = make("div", "card your-sales");
+  card.appendChild(make("h3", "", "Your sales"));
+  if (!y.data && !y.loading && !y.failed) { loadSales(y.player); card.appendChild(make("div", "s", "Loading…")); return card; }
+  const d = y.data;
+  if (!d) { card.appendChild(make("div", "s", y.failed ? "Couldn't load the sales." : "Loading…")); return card; }
+  if (!d.players.length) { card.appendChild(make("div", "s", "No player has sold anything on the flea yet.")); return card; }
+  const bar = make("div", "watch-bar");
+  const pick = document.createElement("select");
+  pick.appendChild(new Option("Pick a player", "", false, !d.player));
+  for (const p of d.players) pick.appendChild(new Option(p.name + " (" + count(p.sales) + ")", p.name, false, p.name === d.player));
+  pick.onchange = () => { y.player = pick.value; store("bf.salesPlayer", pick.value); y.data = null; loadSales(pick.value); };
+  bar.appendChild(pick);
+  card.appendChild(bar);
+  if (!d.player) { card.appendChild(make("div", "s", "Pick your name to see your sales.")); return card; }
+  const s = d.summary;
+  const tiles = make("div", "tiles");
+  const tile = (label, value, sub, cls) => { const x = make("div", "tile"); x.append(make("div", "k", label), make("div", "v " + (cls || ""), value), make("div", "s", sub)); tiles.appendChild(x); };
+  tile("Sold", count(s.roubles) + " ₽", count(s.sales) + " sales, " + count(s.roublesDay) + " ₽ today");
+  tile("Usual wait", minutesText(s.medianMinutes), "fastest " + minutesText(s.fastestMinutes) + ", slowest " + minutesText(s.slowestMinutes));
+  if (s.averageVsNormal !== null) tile("Against normal", mktPct(s.averageVsNormal), count(s.overNormal) + " over, " + count(s.underNormal) + " under", s.averageVsNormal > 0 ? "up" : s.averageVsNormal < 0 ? "down" : "");
+  card.appendChild(tiles);
+  const list = make("div", "mkt-list");
+  for (const x of d.sales.slice(0, 40)) {
+    const row = make("div", "mkt-row");
+    const name = make("button", "linkish", x.item + (x.amount > 1 ? " ×" + x.amount : ""));
+    if (x.mod) name.appendChild(modTag(x.mod));
+    name.onclick = () => openItem(x.id, x.item);
+    row.append(name, make("span", "n", count(Math.round(x.price)) + " ₽"));
+    row.appendChild(x.vsNormal === null ? make("span", "s", "—") : make("span", x.vsNormal > 0 ? "up" : x.vsNormal < 0 ? "down" : "", mktPct(x.vsNormal)));
+    row.append(make("span", "s", "sold in " + minutesText(x.minutes)), make("span", "s", ago(x.soldAt)));
+    list.appendChild(row);
+  }
+  card.appendChild(list);
+  card.appendChild(make("div", "s", "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —."));
+  return card;
 }
 
 // Pick items by loot rarity and category, sorted by how they moved, how dear they are or how much they traded.
@@ -3541,6 +3695,45 @@ function moddedPartMods(f, path, value, def) {
     pick.append("Attachments on guns", toggleSwitch(!off, (on) =>
       change(f, path, on ? value.filter(n => n.toLowerCase() !== mod.name.toLowerCase()) : value.concat(mod.name))));
     head.append(name, pick);
+    card.appendChild(head);
+    control.appendChild(card);
+  }
+  row.appendChild(control);
+  return row;
+}
+
+// Market news: a switch per event. The setting holds the ones turned off.
+const MARKET_EVENTS = [
+  ["gpu-crash", "Bitcoin crash", "Graphics cards flood in, 25-40% cheaper."],
+  ["gpu-rush", "Mining craze", "Graphics cards scarce, 25-45% dearer."],
+  ["med-shortage", "Medical shortage", "Medkits, bandages and painkillers 20-35% dearer."],
+  ["stim-dump", "Stim stash dumped", "Stims 20-30% cheaper."],
+  ["ammo-shortage", "Ammo shortage", "One calibre 25-50% dearer."],
+  ["fuel-crisis", "Fuel crisis", "Fuel 30-50% dearer."],
+  ["key-hype", "Key hype", "Marked keys and keycards 15-30% dearer."],
+  ["hideout-rush", "Hideout rush", "Hideout building materials 15-30% dearer."],
+  ["valuables-dump", "Valuables dumped", "Jewellery and valuables 15-25% cheaper."],
+  ["electronics-flood", "Electronics glut", "Electronics 12-20% cheaper."],
+  ["gunsmith-weekend", "Gunsmith weekend", "Guns and weapon parts 10-18% cheaper."],
+  ["armour-panic", "Armour panic", "Class 5 and 6 armour 15-30% dearer."],
+  ["food-shortage", "Food and water shortage", "Food and drink 20-35% dearer."],
+  ["flea-sale", "Flea sale", "Everything 8-12% cheaper."],
+  ["inflation", "Inflation", "Everything 6-10% dearer."]
+];
+
+function eventSwitches(f, path, value, def) {
+  const row = make("div", "row wide" + (def !== undefined && !same(value, def) ? " changed" : ""));
+  row.append(label(f, path, true), resetButton(f, path, value, def));
+  const control = make("div", "control mods");
+  for (const [id, name, about] of MARKET_EVENTS) {
+    const off = value.includes(id);
+    const card = make("div", "mod" + (off ? " banned" : ""));
+    const head = make("div", "mod-head");
+    const text = make("div");
+    text.append(make("b", "", name), make("span", "n", about));
+    const pick = make("label", "pick");
+    pick.append(toggleSwitch(!off, (on) => change(f, path, on ? value.filter(x => x !== id) : value.concat(id))));
+    head.append(text, pick);
     card.appendChild(head);
     control.appendChild(card);
   }

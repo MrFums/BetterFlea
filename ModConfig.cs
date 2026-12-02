@@ -94,6 +94,12 @@ public record MarketFile
     [JsonPropertyName("sellerBadges")]
     public SellerBadgesConfig SellerBadges { get; set; } = new();
 
+    [JsonPropertyName("regularSellers")]
+    public RegularSellersConfig RegularSellers { get; set; } = new();
+
+    [JsonPropertyName("marketEvents")]
+    public MarketEventsConfig MarketEvents { get; set; } = new();
+
     [JsonPropertyName("packs")]
     public PackOffersConfig Packs { get; set; } = new();
 

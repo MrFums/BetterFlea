@@ -67,14 +67,36 @@ Each new offer gets a multiplier for where the wipe is now:
 Where an item's own history already shows a rule, the rule goes on at half weight. `strength` scales every swing (0.5 =
 half, 2 = double).
 
+## More than prices
+
+The Wipe Cycle also follows the wipe in what's on the flea and who wants what. Each part has its own switch, all on.
+
+- **What players need** (`playerNeeds`): every 5 minutes Better Flea looks at the players who played in the last day:
+  the items each still needs for the next stage of every hideout area, and for the quests they're on (hand-in items).
+  Those cost +10% for each player who needs them, up to +25%, and players' own listings of them sell faster (a quarter
+  faster for each player, up to twice as fast). A found-in-raid quest item counts half, since a flea copy can't be handed
+  in, but people keep theirs. Nobody can cause this to their own gain: what you need costs you more to buy. Like market news, the rise
+  stops at what a trader sells the item for, so buying from a trader and listing it doesn't pay. The Economy
+  tab lists what's needed.
+- **Late-wipe gear scarce early** (`scarceEarly`): early in the wipe there are fewer offers of class 5 and 6 armour,
+  rounds over penetration 40, the best guns, dear stims and graphics cards, down to a third of the usual at level 1 for
+  the latest of them. They fill up as people get there, back to normal by about level 35.
+- **Gun builds follow the wipe** (`buildsFollowWipe`): at the start few people have modded guns to sell, so offers are
+  mostly stock, stripped and ground loot, with about a third of the usual modded builds. By about level 40 modded and
+  budget builds are a little more common than usual, and stock and stripped ones are back to usual.
+
+Sellers' flea ratings already grew with the wipe: early on most sellers are new to the flea, late on few are.
+
 ## Seeing it
 
-The Economy tab shows where the wipe is, the whole market's multiplier right now, and the items moving most against
-the market, with a preview at any level. **Item lookup** (Lookup tab) draws any item's price through levels 1 to 70.
+The Economy tab shows where the wipe is, the whole market's multiplier right now, the items moving most against the
+market, with a preview at any level, and what the players on the server need. **Item lookup** (Lookup tab) draws any
+item's price through levels 1 to 70.
 
 ## Things to know
 
-- It changes only new offers' prices, like drift.
+- It changes only new offers' prices, like drift. (Market news is different: offers already up move with it. See
+  [How the market works](12-market.md#market-news).)
 - It's not meant to run with live prices.
 - Each item's factor stays between 0.4x and 2.5x. In practice, items range from about 0.7x to 2.4x.
 - If something moves oddly, report it with the item and the level.
