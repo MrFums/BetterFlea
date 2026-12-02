@@ -6,6 +6,11 @@
   // Price of every offer from other sellers. 1 = normal. 1.5 = 50% more. Trader prices do not change.
   "priceMultiplier": 1.0,
 
+  // An item that was banned, then allowed, often only has a handbook price that is far too low for the flea.
+  // That flea price is multiplied by this (1 to 20). 1 = leave it. Items that already have a flea price in the
+  // index are not changed. Money is not changed. Traders still pay the handbook price.
+  "forceAllowPriceMultiplier": 10,
+
   // Prices of whole kinds of item on the Flea Market, on top of priceMultiplier, named as on the Bans tab:
   // { "ammo.rounds": 0.8, "weapons.guns": 1.5, "other.barterItems": 2 }. Not listed = 1. An item or category ID works too.
   // Other sellers' offers and the normal price your own listing is measured against both change. Trader prices do not.

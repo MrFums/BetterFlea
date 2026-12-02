@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.8.0
+
+**New**
+- **One item at a time** (Bans tab): open a mod, then a category, then every item in that category. Set the whole mod, the category, or one item. An item beats a category, and a category beats the whole mod. A list, a category, or an item you have changed from its default shows in green with a dot, including while that category is closed. Needs a restart.
+- **Base game** is its own list on the Bans tab, above the mods, and is set the same way: the whole list, a category, or one item.
+- **Repeated files** in a mod are read once. A pile of bot profiles that only point at vanilla items, as PBT does, is not treated as a failed load.
+- **ISB Aishi**: an item you explicitly allow is added to Aishi's own flea list when that mod is loaded, and taken off the item-filter blacklist. Those ids are logged, because that blacklist also feeds bot loot.
+- **Unbanned item prices** (Prices tab, `forceAllowPriceMultiplier`, 10): an item that was banned and is now allowed often only has a handbook price, far too low for the flea. That flea price is multiplied by this (1 to 20). 1 leaves it. High-pen rounds, and a box of those rounds, also get the high-pen ammo premium when that is on, once, not twice. Items that already have a flea price in the index are not changed. Money is not changed. Traders still pay the handbook price.
+- **GP on flea offers** (Listings tab, Price currency): roubles, dollars, euros and GP, as weights. 0 turns that currency off. If every weight is 0, offers are in dollars. Defaults stay rouble-heavy, with GP at 1.
+- **Trader prices follow the same weights.** A money price in a currency you turned off is converted into the enabled currency with the highest weight. Equal weights fall through as dollars, then euros, then GP, then roubles. Item-for-item barters stay. Listings that sell a stack of money stay in that money. If a trader pays you in a currency you turned off, that payout moves to the same fallback. Ref keeps paying GP while GP's weight is above 0.
+
 ## 2.7.0
 
 **New**

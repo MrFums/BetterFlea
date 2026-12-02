@@ -659,6 +659,9 @@ public record OfferCurrencyConfig
 
     [JsonPropertyName("euros")]
     public double Euros { get; set; } = 1;
+
+    [JsonPropertyName("gp")]
+    public double Gp { get; set; } = 1;
 }
 
 public record OfferQuantityConfig

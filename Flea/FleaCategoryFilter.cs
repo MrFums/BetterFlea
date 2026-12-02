@@ -18,7 +18,8 @@ public class FleaCategoryFilter(
     TemplateTable templates,
     RagfairConfig ragfairConfig,
     ItemConfig itemConfig,
-    ItemHelper itemHelper)
+    ItemHelper itemHelper,
+    Offers.TraderCurrencyMix traderCurrency)
 {
     public void Apply()
     {
@@ -36,6 +37,7 @@ public class FleaCategoryFilter(
         var forced = 0;
         var blocked = 0;
         var lifted = 0;
+        var forceAllowed = new HashSet<MongoId>();
 
         foreach (var entry in templates.Handbook.Items)
         {
@@ -54,6 +56,11 @@ public class FleaCategoryFilter(
             {
                 item.Properties.CanSellOnRagfair = true;
                 LiftInserts(item, items);
+                if (WasFleaBanned(entry.Id))
+                {
+                    forceAllowed.Add(entry.Id);
+                }
+
                 lifted++;
                 continue;
             }
@@ -68,6 +75,11 @@ public class FleaCategoryFilter(
                 item.Properties.CanSellOnRagfair = true;
                 LiftInserts(item, items);
                 ragfairConfig.Dynamic.Blacklist.Custom.Remove(entry.Id);
+                if (WasFleaBanned(entry.Id))
+                {
+                    forceAllowed.Add(entry.Id);
+                }
+
                 forced++;
             }
             else
@@ -78,7 +90,12 @@ public class FleaCategoryFilter(
             }
         }
 
-        var unlisted = KeepUnreleasedOff(items, allowed);
+        var explicitAllows = ExplicitAllows(config);
+        var unlisted = KeepUnreleasedOff(items, allowed.Concat(explicitAllows).ToHashSet());
+        ForceAllowed = forceAllowed;
+        SoftAllowAishi(explicitAllows);
+        var liftedBlacklist = LiftItemFilter(explicitAllows);
+        Prices.LivePrices.ApplyForceAllowMarkup();
 
         var missing = allowed.Concat(banned)
             .Where(id => !items.ContainsKey(id) && !HandbookTree.IsCategory(id))
@@ -94,7 +111,9 @@ public class FleaCategoryFilter(
         var breakdown = string.Join(", ", bannedPerCategory.OrderBy(x => x.Key).Select(x => $"{x.Key} {x.Value}"));
         DebugLog.Summary(() =>
             $"Flea filter applied: {blocked} banned, {forced} forced allowed " +
-            $"(bsgBlacklist={config.EnableBsgBlacklist}, {lifted} of the game's bans lifted, {unlisted} dev and test items kept off)" + (blocked > 0 ? $" - {breakdown}" : string.Empty));
+            $"(bsgBlacklist={config.EnableBsgBlacklist}, {lifted} of the game's bans lifted, {unlisted} dev and test items kept off" +
+            (liftedBlacklist.Count > 0 ? $", item-filter lifts: {string.Join(", ", liftedBlacklist)}" : "") +
+            ")" + (blocked > 0 ? $" - {breakdown}" : string.Empty));
     }
 
     // SPT keeps some items out of the game altogether (its item blacklist: the developer's balaclava, test items,
@@ -214,19 +233,21 @@ public class FleaCategoryFilter(
         var roubles = Math.Max(0, weights.Roubles);
         var dollars = Math.Max(0, weights.Dollars);
         var euros = Math.Max(0, weights.Euros);
+        var gp = Math.Max(0, weights.Gp);
 
-        // SPT fails with nothing to pick from.
-        if (roubles + dollars + euros <= 0)
+        // Nothing left to pay with: dollars, so turning roubles off is not undone.
+        if (roubles + dollars + euros + gp <= 0)
         {
-            roubles = 100;
+            dollars = 100;
         }
 
-        ragfairConfig.Dynamic.OfferCurrencyChangePercent = new Dictionary<MongoId, double>
-        {
-            [new MongoId("5449016a4bdc2d6f028b456f")] = roubles,
-            [new MongoId("5696686a4bdc2da3298b456a")] = dollars,
-            [new MongoId("569668774bdc2da2298b4568")] = euros
-        };
+        var mix = new Dictionary<MongoId, double>();
+        if (roubles > 0) mix[Money.ROUBLES] = roubles;
+        if (dollars > 0) mix[Money.DOLLARS] = dollars;
+        if (euros > 0) mix[Money.EUROS] = euros;
+        if (gp > 0) mix[Money.GP] = gp;
+        ragfairConfig.Dynamic.OfferCurrencyChangePercent = mix;
+        traderCurrency.Apply();
     }
 
     // true = allow, false = ban, null = leave. A tpl beats a category; allowed beats banned. A category is a handbook
@@ -238,34 +259,38 @@ public class FleaCategoryFilter(
 
         if (allowed.Contains(tpl)) return true;
         if (banned.Contains(tpl)) return false;
-        if (allowed.Count > 0 && (HandbookTree.InAny(tpl, allowed) || itemHelper.IsOfBaseclasses(tpl, allowed))) return true;
-        if (banned.Count > 0 && (HandbookTree.InAny(tpl, banned) || itemHelper.IsOfBaseclasses(tpl, banned))) return false;
 
         var category = FleaCategories.Find(item, itemHelper);
         var flea = configManager.Mod.Flea;
-        // Only asked when a mod setting is used: finding which mod added an item reads every mod's files, which can
-        // take a while with a lot of mods. Whether an item is a mod's at all is known without it.
-        var modded = ModItems.IsModded(tpl);
-        var mod = modded && (flea.BannedModItems.Count > 0 || flea.AllowedModItems.Count > 0) ? ModItems.ModOf(tpl) : null;
+        var moddedEarly = ModItems.IsModded(tpl);
+        var modKey = moddedEarly ? ModItems.ModOf(tpl) ?? Vanilla : Vanilla;
+        if (ItemOverride(flea, modKey, tpl) is { } itemOverride)
+        {
+            reason = "mod item " + modKey;
+            return itemOverride;
+        }
 
-        // A mod's own flea ban, lifted. Allowed beats banned, as above.
-        if (mod is not null && WasFleaBanned(tpl) && ModListHas(flea.AllowedModItems, mod, category?.Name))
+        if (allowed.Count > 0 && (HandbookTree.InAny(tpl, allowed) || itemHelper.IsOfBaseclasses(tpl, allowed))) return true;
+        if (banned.Count > 0 && (HandbookTree.InAny(tpl, banned) || itemHelper.IsOfBaseclasses(tpl, banned))) return false;
+
+        // A mod's own flea ban, lifted. Allowed beats banned, as above. Vanilla is the base game.
+        if (WasFleaBanned(tpl) && ModListHas(flea.AllowedModItems, modKey, category?.Name))
         {
             return true;
         }
 
         // Turning off BSG's bans lifts the game's own, not a mod's: SPT's switch covers both, so a mod's stays here.
         // WTT ContentBackport's items are the game's, with the game's bans (the price index knows which they are).
-        if (modded && !flea.EnableBsgBlacklist && WasFleaBanned(tpl) && !BetterFlea.Prices.LivePrices.IsBackport(tpl)
-            && mod?.Contains("ContentBackport", StringComparison.OrdinalIgnoreCase) != true)
+        if (moddedEarly && !flea.EnableBsgBlacklist && WasFleaBanned(tpl) && !BetterFlea.Prices.LivePrices.IsBackport(tpl)
+            && modKey.Contains("ContentBackport", StringComparison.OrdinalIgnoreCase) != true)
         {
-            reason = "mod " + (mod ?? "items") + " (their own ban)";
+            reason = "mod " + modKey + " (their own ban)";
             return false;
         }
 
-        if (mod is not null && ModListHas(flea.BannedModItems, mod, category?.Name))
+        if (ModListHas(flea.BannedModItems, modKey, category?.Name))
         {
-            reason = "mod " + mod;
+            reason = "mod " + modKey;
             return false;
         }
         if (category is not null && category.IsBanned(configManager.Mod.Flea.BannedCategories))
@@ -281,7 +306,183 @@ public class FleaCategoryFilter(
     // Taken once: bans are only applied at startup.
     private static HashSet<MongoId>? _fleaBanned;
 
+    public const string Vanilla = "Vanilla";
+
+    // Items this run put back on the flea after they had been banned. The price layer marks those up.
+    public static IReadOnlySet<MongoId> ForceAllowed { get; private set; } = new HashSet<MongoId>();
+
     public static bool WasFleaBanned(MongoId tpl) => _fleaBanned?.Contains(tpl) == true;
+
+    // true = allow, false = ban. Missing or unreadable means no item override.
+    private static bool? ItemOverride(FleaConfig flea, string modKey, MongoId tpl)
+    {
+        if (!TryModMap(flea.ModItemOverrides, modKey, out var items) || !TryItem(items, tpl, out var action))
+        {
+            return null;
+        }
+
+        if (action.Equals("allow", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        if (action.Equals("ban", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        return null;
+    }
+
+    private static bool TryModMap(Dictionary<string, Dictionary<string, string>> map, string mod, out Dictionary<string, string> items)
+    {
+        if (map.TryGetValue(mod, out items!))
+        {
+            return true;
+        }
+
+        var found = map.FirstOrDefault(entry => entry.Key.Equals(mod, StringComparison.OrdinalIgnoreCase));
+        items = found.Value!;
+        return found.Key is not null;
+    }
+
+    private static bool TryItem(Dictionary<string, string> items, MongoId tpl, out string action)
+    {
+        if (items.TryGetValue(tpl.ToString(), out action!))
+        {
+            return true;
+        }
+
+        var found = items.FirstOrDefault(entry => entry.Key.Equals(tpl.ToString(), StringComparison.OrdinalIgnoreCase));
+        action = found.Value!;
+        return found.Key is not null;
+    }
+
+    private HashSet<MongoId> ExplicitAllows(FleaConfig config)
+    {
+        var set = ToMongoIdSet(config.AllowedItems, "allowedItems");
+        foreach (var items in config.ModItemOverrides.Values)
+        {
+            foreach (var (id, action) in items)
+            {
+                if (action.Equals("allow", StringComparison.OrdinalIgnoreCase) && MongoId.IsValidMongoId(id))
+                {
+                    set.Add(new MongoId(id));
+                }
+            }
+        }
+
+        return set;
+    }
+
+    // ISB Aishi's flea gate reads AishiItemEconomy.FleaItems. Adding an allowed id there stops that gate winning.
+    private void SoftAllowAishi(IReadOnlyCollection<MongoId> allowed)
+    {
+        if (allowed.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            var type = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("Aishi.AishiItemEconomy", throwOnError: false))
+                .FirstOrDefault(found => found is not null);
+            var field = type?.GetField("FleaItems", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            if (field?.GetValue(null) is not HashSet<MongoId> fleaItems)
+            {
+                return;
+            }
+
+            var added = 0;
+            foreach (var tpl in allowed)
+            {
+                if (fleaItems.Add(tpl))
+                {
+                    added++;
+                }
+            }
+
+            if (added > 0)
+            {
+                logger.Info($"[BetterFlea] Aishi flea allow list: added {added} item(s).");
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.Warning($"[BetterFlea] Aishi flea allow list was skipped ({ex.Message}).");
+        }
+    }
+
+    // An allowed item that another mod still lists as blacklisted cannot be offered. Only those ids are removed.
+    // The same list can feed bot loot, so the ids are logged.
+    private List<string> LiftItemFilter(IReadOnlyCollection<MongoId> allowed)
+    {
+        var lifted = new List<string>();
+        if (allowed.Count == 0)
+        {
+            return lifted;
+        }
+
+        foreach (var tpl in allowed)
+        {
+            if (itemConfig.Blacklist.Remove(tpl))
+            {
+                lifted.Add(tpl.ToString());
+            }
+        }
+
+        foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            Type? type;
+            try
+            {
+                type = assembly.GetType("SPTarkov.Server.Core.Services.ItemFilterService", throwOnError: false);
+            }
+            catch
+            {
+                continue;
+            }
+
+            if (type is null)
+            {
+                continue;
+            }
+
+            foreach (var field in type.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static))
+            {
+                if (field.FieldType != typeof(HashSet<MongoId>) && !typeof(ISet<MongoId>).IsAssignableFrom(field.FieldType))
+                {
+                    continue;
+                }
+
+                if (!field.IsStatic)
+                {
+                    continue;
+                }
+
+                if (field.GetValue(null) is not ISet<MongoId> set)
+                {
+                    continue;
+                }
+
+                foreach (var tpl in allowed)
+                {
+                    if (set.Remove(tpl))
+                    {
+                        lifted.Add(tpl.ToString());
+                    }
+                }
+            }
+        }
+
+        if (lifted.Count > 0)
+        {
+            logger.Info($"[BetterFlea] Item-filter blacklist lifted for allowed items (these can also appear in bot loot): {string.Join(", ", lifted.Distinct())}");
+        }
+
+        return lifted.Distinct().ToList();
+    }
 
     private void RememberFleaBanned(Dictionary<MongoId, TemplateItem> items)
     {

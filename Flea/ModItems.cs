@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Security.Cryptography;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -118,6 +119,8 @@ internal static class ModItems
     private static Dictionary<string, string> Index(List<SptMod> mods)
     {
         var counts = new Dictionary<string, Dictionary<string, (int Json, int All, int Defined)>>();
+        var seenFiles = new Dictionary<string, List<(string Id, bool Defined)>>();
+        var baseIds = _baseItems.Select(tpl => tpl.ToString().ToLowerInvariant()).ToHashSet();
         var total = Stopwatch.StartNew();
         var (readFiles, readBytes) = (0, 0L);
         foreach (var mod in mods)
@@ -147,11 +150,19 @@ internal static class ModItems
                         break;
                     }
 
-                    var json = !Path.GetExtension(file).Equals(".dll", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-                    foreach (var (id, defined) in Ids(data))
+                    var json = !Path.GetExtension(file).Equals(".dll", StringComparison.OrdinalIgnoreCase);
+                    // The same bytes show up again when a mod copies a file. Read the ids once.
+                    var hash = Convert.ToHexString(SHA256.HashData(data));
+                    if (!seenFiles.TryGetValue(hash, out var found))
+                    {
+                        found = Ids(data, json).Where(hit => !baseIds.Contains(hit.Id)).ToList();
+                        seenFiles[hash] = found;
+                    }
+
+                    foreach (var (id, defined) in found)
                     {
                         var seen = own.GetValueOrDefault(id);
-                        own[id] = (seen.Json + json, seen.All + 1, seen.Defined + (defined ? 1 : 0));
+                        own[id] = (seen.Json + (json ? 1 : 0), seen.All + 1, seen.Defined + (defined ? 1 : 0));
                     }
                 }
             }
@@ -181,7 +192,6 @@ internal static class ModItems
 
         DebugLog.Summary(() => $"Mod items: read {readFiles:N0} files ({readBytes / 1048576.0:N0} MB) from {mods.Count} mods in {total.Elapsed.TotalSeconds:N1} s.");
 
-        var baseIds = _baseItems.Select(tpl => tpl.ToString().ToLowerInvariant()).ToHashSet();
         var owners = new Dictionary<string, string>();
         foreach (var (id, byMod) in counts)
         {
@@ -242,12 +252,53 @@ internal static class ModItems
     }
 
     // 24 hex characters in a row, as plain text (json) or as UTF-16 (strings inside a dll). Defined: a json key that
-    // opens an object ("<id>": {), the way mods add items.
-    private static IEnumerable<(string Id, bool Defined)> Ids(byte[] bytes)
+    // opens an object ("<id>": {), the way mods add items. A json file that only carries copies of items, a bot
+    // profile or a preset, is read for "_tpl" only. Its instance ids are not items, and the same templates repeat
+    // in every profile.
+    private static IEnumerable<(string Id, bool Defined)> Ids(byte[] bytes, bool json)
     {
-        foreach (var (id, end) in Runs(bytes, 0, 1)) yield return (id, Defines(bytes, end));
-        foreach (var (id, _) in Runs(bytes, 0, 2)) yield return (id, false);
-        foreach (var (id, _) in Runs(bytes, 1, 2)) yield return (id, false);
+        if (json)
+        {
+            foreach (var (id, end) in Runs(bytes, 0, 1, templatesOnly: true)) yield return (id, Defines(bytes, end));
+            yield break;
+        }
+
+        foreach (var (id, _) in Runs(bytes, 0, 2, templatesOnly: false)) yield return (id, false);
+        foreach (var (id, _) in Runs(bytes, 1, 2, templatesOnly: false)) yield return (id, false);
+    }
+
+    // True when this id is the value of "_tpl", the template a copied item points at.
+    private static bool IsTemplate(byte[] bytes, int start)
+    {
+        var i = start - 1;
+        while (i >= 0 && char.IsWhiteSpace((char)bytes[i]))
+        {
+            i--;
+        }
+
+        if (i < 0 || bytes[i] != '"')
+        {
+            return false;
+        }
+
+        i--;
+        while (i >= 0 && char.IsWhiteSpace((char)bytes[i]))
+        {
+            i--;
+        }
+
+        if (i < 0 || bytes[i] != ':')
+        {
+            return false;
+        }
+
+        i--;
+        while (i >= 0 && char.IsWhiteSpace((char)bytes[i]))
+        {
+            i--;
+        }
+
+        return i >= 5 && bytes[i] == '"' && bytes[i - 1] == 'l' && bytes[i - 2] == 'p' && bytes[i - 3] == 't' && bytes[i - 4] == '_' && bytes[i - 5] == '"';
     }
 
     private static bool Defines(byte[] bytes, int end)
@@ -278,7 +329,7 @@ internal static class ModItems
     }
 
     // Each id with the index just past it.
-    private static IEnumerable<(string Id, int End)> Runs(byte[] bytes, int start, int stride)
+    private static IEnumerable<(string Id, int End)> Runs(byte[] bytes, int start, int stride, bool templatesOnly)
     {
         var run = new char[IdLength];
         var length = 0;
@@ -297,7 +348,7 @@ internal static class ModItems
                 continue;
             }
 
-            if (length == IdLength)
+            if (length == IdLength && (!templatesOnly || Defines(bytes, i) || IsTemplate(bytes, i - IdLength)))
             {
                 yield return (new string(run), i);
             }
@@ -305,7 +356,7 @@ internal static class ModItems
             length = 0;
         }
 
-        if (length == IdLength)
+        if (length == IdLength && (!templatesOnly || Defines(bytes, bytes.Length) || IsTemplate(bytes, bytes.Length - IdLength)))
         {
             yield return (new string(run), bytes.Length);
         }
