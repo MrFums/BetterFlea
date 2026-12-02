@@ -3,7 +3,8 @@
 ## 2.7.0
 
 **New**
-- **Market news** (Market tab, `marketEvents`, on): now and then part of the market moves for a few hours. 15 events: Bitcoin crash (graphics cards 25-40% cheaper, more of them), mining craze (graphics cards 25-45% dearer), medical shortage, stim stash dumped, ammo shortage (one calibre 25-50% dearer), fuel crisis, key hype, hideout rush, valuables dumped, electronics glut, gunsmith weekend, armour panic, food and water shortage, flea sale and inflation.
+- **Market events** (Market tab, `marketEvents`, off): now and then part of the market moves for a few hours. 26 events: Bitcoin crash (graphics cards 25-40% cheaper, more of them), mining craze (graphics cards 25-45% dearer), medical shortage, stim stash dumped, ammo shortage and ammo glut (one calibre), fuel crisis, key hype, hideout rush, valuables dumped, electronics glut, gunsmith weekend, armour panic, food and water shortage, flea sale, inflation, wipe rumours, suppressor meta, night raids and grenade surplus.
+  - Some are about one item, picked when they start: a streamer runs a gun all week (that gun 20-40% dearer), patch notes nerf a gun, a YouTube video calls an armour the best in the game, a helmet tier list, a streamer shows the loot behind a key, everyone's on a quest that wants one item. The card names the item.
   - Prices ease in and out over the first and last part of an event. Offers already up move with them, so old stock never becomes a free deal when prices jump, and old prices don't sit over everyone else's when they fall.
   - A shortage means fewer offers and players' own listings of those items sell faster; a glut means more offers and slower sales.
   - About one event every ten hours (`chancePerHour` 0.1), at most 2 at once, each 3 to 10 hours. `strength` scales the swings; single events can be switched off.
@@ -17,10 +18,10 @@
 **Changes**
 - **Wipe Cycle, more progression** (Economy tab, all on with the Wipe Cycle, which the Live progression style turns on):
   - **What players need** (`playerNeeds`): what the players on the server still need for their next hideout upgrades and the quests they're on costs more, +10% for each player who needs it, up to +25%, and sells faster. Counts anyone who played in the last day. The Economy tab lists it.
-- Market news and what players need never lift a price past what a trader sells the item for (any trader, money offers), so buying it from the trader and listing it on the flea doesn't pay. The Wipe Cycle already worked this way. Falls aren't held back, and items no trader sells rise in full.
+- Market events and what players need never lift a price past what a trader sells the item for (any trader, money offers), so buying it from the trader and listing it on the flea doesn't pay. The Wipe Cycle already worked this way. Falls aren't held back, and items no trader sells rise in full.
   - **Late-wipe gear scarce early** (`scarceEarly`): early in the wipe there are fewer offers of class 5 and 6 armour, the best ammo and guns, dear stims and graphics cards (down to a third), filling up by about level 35.
   - **Gun builds follow the wipe** (`buildsFollowWipe`): early on guns are mostly stock and stripped with few modded builds; later, more modded ones.
-- The Chaos style has more and bigger market news. Base SPT turns market news and regular sellers off.
+- The Chaos style turns market events on, with more and bigger events. Base SPT turns regular sellers off.
 
 **Fixes**
 - A Surv12 cost the same whatever was left in it, on generated offers, on your own listings and in Price Index. Sugar did the same, and a worn Gzhel-K cost nearly what a new one does (only its plates counted). SPT's flea settings price all three as new at any condition. Better Flea now takes them off that list (and any med, food, drink, fuel, key, repair kit, armour or gun another mod puts there), so their condition counts like every other item's.

@@ -296,6 +296,9 @@ internal static class WipeEconomy
     // Items any hideout stage takes (for market events too).
     public static IReadOnlySet<MongoId> HideoutItems { get; private set; } = new HashSet<MongoId>();
 
+    // Items a quest takes that needn't be found in raid, so a flea copy does (for market events).
+    public static IReadOnlySet<MongoId> QuestItems { get; private set; } = new HashSet<MongoId>();
+
     // Item -> how many players on the server need it now (hideout next stages count 1, a found-in-raid quest item 0.5:
     // a flea copy can't be handed in, but people keep theirs).
     private static Dictionary<MongoId, double> _needs = new();
@@ -339,6 +342,7 @@ internal static class WipeEconomy
         _stageItems = stages;
         _questItems = quests;
         HideoutItems = stages.Values.SelectMany(list => list).ToHashSet();
+        QuestItems = quests.Values.SelectMany(list => list).Where(entry => !entry.Item2).Select(entry => entry.Item1).ToHashSet();
     }
 
     private static void UpdateNeeds()

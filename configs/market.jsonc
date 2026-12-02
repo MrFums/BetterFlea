@@ -78,11 +78,12 @@
     "chance": 0.08                   // chance an offer of something a regular deals in is theirs. 0.08 = 8%
   },
 
-  // Market news: now and then a part of the market moves for a few hours. A Bitcoin crash floods the flea with
+  // Market events: now and then a part of the market moves for a few hours. A Bitcoin crash floods the flea with
   // graphics cards, a fuel crisis sends fuel up, an ammo shortage hits one calibre. Prices ease in and out, there are
   // more or fewer offers, and your own listings of those items sell faster or slower. Shown on the settings page.
+  // Off by default; the Chaos style turns it on.
   "marketEvents": {
-    "enabled": true,
+    "enabled": false,
     "chancePerHour": 0.1,            // chance per hour a new event starts. 0.1 = about one every ten hours
     "maxActive": 2,                  // most events at once
     "minHours": 3,                   // shortest event

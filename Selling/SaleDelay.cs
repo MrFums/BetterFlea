@@ -702,7 +702,7 @@ internal static class SaleDelayGate
         return Math.Min(high, low * Math.Sqrt(dearer) * rare) / BuyerRush(tpl ?? _listedTpl);
     }
 
-    // How much faster than usual buyers come for an item: market news (a shortage brings them, a glut keeps them away)
+    // How much faster than usual buyers come for an item: market events (a shortage brings them, a glut keeps them away)
     // and what the players on the server need. 1 = as usual.
     internal static double BuyerRush(MongoId? tpl) =>
         tpl is { } id ? Math.Clamp(BetterFlea.Prices.MarketEvents.Speed(id) * BetterFlea.Prices.WipeEconomy.NeedSpeed(id), 0.25, 4) : 1;

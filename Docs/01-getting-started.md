@@ -113,6 +113,6 @@ All under `SPT_Runtime/user/mods/BetterFlea/`:
 | `data/price-history.bin` | Every item's hourly price candles for the last week, for the price history chart. Saved once an hour; about 10 MB for a full week on a big modded install, never more than 7 days. Not written with Record price history off (Economy tab) |
 | `data/player-sales.json` | Players' recent flea sales, for the price history chart and Your sales (Stocks tab). Saved as each sale happens |
 | `data/regular-sellers.json` | The regular sellers: names, ratings, badges, what they deal in and how they price |
-| `data/market-events.json` | Market news: what's on now and what went before |
+| `data/market-events.json` | Market events: what's on now and what went before |
 
 Deleting a `configs` file and restarting writes it back with the defaults.

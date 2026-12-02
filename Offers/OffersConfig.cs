@@ -576,11 +576,12 @@ public record SellerBadgesConfig
     public double SpecialChance { get; set; } = 0.001;
 }
 
-// Market news (Prices.MarketEvents): now and then a part of the market moves for a few hours.
+// Market events (Prices.MarketEvents): now and then a part of the market moves for a few hours.
 public record MarketEventsConfig
 {
+    // Off unless the admin or the Chaos style turns it on.
     [JsonPropertyName("enabled")]
-    public bool Enabled { get; set; } = true;
+    public bool Enabled { get; set; }
 
     // Chance per hour that a new event starts (while fewer than maxActive are on). 0.1 = about one every ten hours.
     [JsonPropertyName("chancePerHour")]

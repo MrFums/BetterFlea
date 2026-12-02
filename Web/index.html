@@ -353,6 +353,10 @@
   .news-row { padding: 6px 0; border-bottom: 1px solid var(--line); }
   .news-row:last-child { border-bottom: 0; }
   .news .k { color: var(--muted); font-size: 12.5px; margin-top: 10px; }
+  .news-items { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 7px; }
+  .news-item { background: var(--panel-2); border: 1px solid var(--line); border-radius: 99px; padding: 2px 10px; font-size: 12px; color: var(--muted); }
+  .news-more { font-size: 12px; color: var(--faint); padding: 2px 2px; }
+  .news-items + .s { margin-top: 7px; }
   .mover { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; padding: 4px 0; border-bottom: 1px solid var(--line); }
   .mover span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mover .up { color: var(--green); white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -609,7 +613,7 @@ const LABELS = {
   "market.jsonc:regularSellers": "Regular sellers",
   "market.jsonc:regularSellers.count": "How many regulars",
   "market.jsonc:regularSellers.chance": "Their share of offers",
-  "market.jsonc:marketEvents": "Market news",
+  "market.jsonc:marketEvents": "Market events",
   "market.jsonc:marketEvents.chancePerHour": "New event chance per hour",
   "market.jsonc:marketEvents.maxActive": "Most at once",
   "market.jsonc:marketEvents.minHours": "Shortest",
@@ -949,7 +953,7 @@ const DESC = {
   "market.jsonc:regularSellers": "Sellers who stay around: regulars with high flea ratings, each dealing in one or two kinds of item (keys, ammo, meds...) and pricing them their own way, some always a little cheap, some always a bit dear. They keep their name, rating and badge for good.",
   "market.jsonc:regularSellers.count": "How many regulars there are. Their names are taken from the flea's own seller names the first time.",
   "market.jsonc:regularSellers.chance": "Chance an offer of something a regular deals in is theirs. 0.08 = 8%.",
-  "market.jsonc:marketEvents": "Market news: now and then a part of the market moves for a few hours. A Bitcoin crash floods the flea with graphics cards, a fuel crisis sends fuel up, an ammo shortage hits one calibre. Prices ease in and out (offers already up move with them), there are more or fewer offers, and players' own listings of those items sell faster or slower. What's on shows on the Home and Stocks tabs.",
+  "market.jsonc:marketEvents": "Market events: now and then a part of the market moves for a few hours. A Bitcoin crash floods the flea with graphics cards, a fuel crisis sends fuel up, an ammo shortage hits one calibre. Prices ease in and out (offers already up move with them), there are more or fewer offers, and players' own listings of those items sell faster or slower. What's on shows on the Home and Stocks tabs.",
   "market.jsonc:marketEvents.chancePerHour": "Chance per hour that a new event starts. 0.1 = about one every ten hours.",
   "market.jsonc:marketEvents.maxActive": "The most events on at once.",
   "market.jsonc:marketEvents.minHours": "Shortest an event lasts, in hours.",
@@ -1241,7 +1245,7 @@ const STYLES = [
     files: {
       "listings.jsonc": { listings: { multiplier: 6 }, itemsPerOffer: { grenadeBulk: { chance: 0.3 }, stimBulk: { chance: 0.3 } } },
       "market.jsonc": { soldBeforeYouChance: 0.25, barterOffers: { chance: 0.08 }, packs: { chancePercent: 15, hugeChance: 0.25, scamChance: 0.7 },
-        marketEvents: { chancePerHour: 0.5, maxActive: 3, strength: 1.6 } },
+        marketEvents: { enabled: true, chancePerHour: 0.5, maxActive: 3, strength: 1.6 } },
       "prices.jsonc": { sellers: { overpriceChance: 0.35, quickSellChance: 0.15 }, drift: { maxDriftPercent: 45, stepPercent: 12, updateMinutes: 10 } },
       "weapons.jsonc": { presets: { loadedMagazineChance: 0.8, tanBuildChance: 0.5 } },
       "armor.jsonc": { flippedDownChance: 0.8, bestKitChance: 0.2 },
@@ -3448,7 +3452,7 @@ function marketSection() {
   return section;
 }
 
-// ---------- market news and your sales ----------
+// ---------- market events and your sales ----------
 
 async function loadEvents() {
   const n = state.news || (state.news = {});
@@ -3471,10 +3475,10 @@ function newsCard(full) {
   const n = state.news || (state.news = {});
   if (Date.now() - (n.at || 0) > 60000 && !n.loading) loadEvents();
   const card = make("div", "card news");
-  card.appendChild(make("h3", "", "Market news"));
+  card.appendChild(make("h3", "", "Market events"));
   const d = n.data;
-  if (!d) { card.appendChild(make("div", "s", n.failed ? "Couldn't load the market news." : "Loading…")); return card; }
-  if (!d.enabled) { card.appendChild(make("div", "s", "Market news is off (Market tab).")); return card; }
+  if (!d) { card.appendChild(make("div", "s", n.failed ? "Couldn't load the market events." : "Loading…")); return card; }
+  if (!d.enabled) { card.appendChild(make("div", "s", "Market events are off (Market tab).")); return card; }
   if (!d.active.length) card.appendChild(make("div", "s", "Nothing out of the ordinary right now."));
   for (const ev of d.active) {
     const row = make("div", "news-row");
@@ -3484,8 +3488,14 @@ function newsCard(full) {
     const about = make("div", "s");
     about.appendChild(make("span", "", ev.text));
     if (Math.abs(ev.now - ev.change) > 0.5) about.append(" ", make("span", "", "Heading for " + mktPct(ev.change) + "."));
-    if (ev.examples && ev.examples.length) about.append(" ", make("span", "", ev.examples.join(", ")));
     row.appendChild(about);
+    if (ev.examples && ev.examples.length) {
+      const items = make("div", "news-items");
+      for (const name of ev.examples) items.appendChild(make("span", "news-item", name));
+      const more = (ev.hits || 0) - ev.examples.length;
+      if (more > 0) items.appendChild(make("span", "news-more", "+" + count(more) + " more"));
+      row.appendChild(items);
+    }
     if (full) {
       const more = make("div", "s");
       if (ev.offers) more.appendChild(make("span", "", (ev.offers > 0 ? "Offers: +" : "Offers: ") + ev.offers + "%."));
@@ -3702,7 +3712,7 @@ function moddedPartMods(f, path, value, def) {
   return row;
 }
 
-// Market news: a switch per event. The setting holds the ones turned off.
+// Market events: a switch per event. The setting holds the ones turned off.
 const MARKET_EVENTS = [
   ["gpu-crash", "Bitcoin crash", "Graphics cards flood in, 25-40% cheaper."],
   ["gpu-rush", "Mining craze", "Graphics cards scarce, 25-45% dearer."],
@@ -3718,7 +3728,18 @@ const MARKET_EVENTS = [
   ["armour-panic", "Armour panic", "Class 5 and 6 armour 15-30% dearer."],
   ["food-shortage", "Food and water shortage", "Food and drink 20-35% dearer."],
   ["flea-sale", "Flea sale", "Everything 8-12% cheaper."],
-  ["inflation", "Inflation", "Everything 6-10% dearer."]
+  ["inflation", "Inflation", "Everything 6-10% dearer."],
+  ["wipe-rumour", "Wipe rumours", "Everything 10-15% cheaper, with many more offers."],
+  ["ammo-glut", "Ammo glut", "One calibre 15-30% cheaper."],
+  ["gun-hype", "Streamer gun hype", "One gun 20-40% dearer."],
+  ["gun-nerf", "Gun nerfed", "One gun 15-30% cheaper."],
+  ["armour-video", "Armour video", "One body armour or armoured rig (class 4+) 20-45% dearer."],
+  ["helmet-video", "Helmet tier list", "One helmet (class 3+) 20-40% dearer."],
+  ["key-video", "Key loot video", "One valuable key 25-60% dearer."],
+  ["quest-rush", "Quest rush", "One quest hand-in item 25-50% dearer."],
+  ["suppressor-meta", "Suppressor meta", "Suppressors 15-30% dearer."],
+  ["night-raids", "Night raids", "Night vision and thermals 20-35% dearer."],
+  ["grenade-surplus", "Grenade surplus", "Grenades 15-25% cheaper."]
 ];
 
 function eventSwitches(f, path, value, def) {

@@ -153,19 +153,19 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
                         context.Request.Query["category"].ToString(), context.Request.Query["sort"].ToString(), ItemName, MarketCategory, MarketRarity), cancellationToken);
                     break;
                 case Root + "/api/events":
-                    await SendJson(context, MarketEvents.Report(ItemName), cancellationToken);
+                    await SendJson(context, MarketEvents.Report(ItemName, ItemShortName), cancellationToken);
                     break;
                 case Root + "/api/event-start" when HttpMethods.IsPost(context.Request.Method):
                     double.TryParse(context.Request.Query["hours"].ToString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var eventHours);
                     var startError = MarketEvents.StartNow(context.Request.Query["id"].ToString(), eventHours, context.Request.Query["calibre"].ToString(),
                         context.Request.Query["ramped"].ToString() == "1");
                     context.Response.StatusCode = startError is null ? 200 : 400;
-                    await SendJson(context, startError is null ? MarketEvents.Report(ItemName) : new JsonObject { ["error"] = startError }, cancellationToken);
+                    await SendJson(context, startError is null ? MarketEvents.Report(ItemName, ItemShortName) : new JsonObject { ["error"] = startError }, cancellationToken);
                     break;
                 case Root + "/api/event-stop" when HttpMethods.IsPost(context.Request.Method):
                     var stopError = MarketEvents.Stop(context.Request.Query["id"].ToString());
                     context.Response.StatusCode = stopError is null ? 200 : 400;
-                    await SendJson(context, stopError is null ? MarketEvents.Report(ItemName) : new JsonObject { ["error"] = stopError }, cancellationToken);
+                    await SendJson(context, stopError is null ? MarketEvents.Report(ItemName, ItemShortName) : new JsonObject { ["error"] = stopError }, cancellationToken);
                     break;
                 case Root + "/api/sales":
                     await SendJson(context, MarketStats.Sales(context.Request.Query["player"].ToString(), ItemName), cancellationToken);
@@ -261,6 +261,12 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
         return language is not null && locales.GetLocaleDb(language) is { } local && local.TryGetValue(key, out var text) && !string.IsNullOrWhiteSpace(text)
             ? text
             : english;
+    }
+
+    private string ItemShortName(MongoId tpl)
+    {
+        var id = tpl.ToString();
+        return Localised(id + " ShortName", (locales.GetLocaleDb("en") ?? []).GetValueOrDefault(id + " ShortName", ItemName(tpl)));
     }
 
     private string ItemName(MongoId tpl)

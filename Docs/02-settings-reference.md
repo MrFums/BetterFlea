@@ -245,7 +245,7 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `barterOffers.dogtagMinRoubles` | 25000 | Only offers worth at least this ask for dogtags. |
 | `regularSellers.enabled` | on | Sellers who stay around: regulars with high ratings, each dealing in one or two kinds of item and pricing them their own way. See [How the market works](12-market.md#regular-sellers). |
 | `regularSellers.count`, `chance` | 30, 0.08 | How many regulars, and the share of the offers of what they deal in that are theirs. |
-| `marketEvents.enabled` | on | Market news: now and then part of the market moves for a few hours. See [How the market works](12-market.md#market-news). |
+| `marketEvents.enabled` | off | Market events (the Chaos style turns it on): now and then part of the market moves for a few hours. See [How the market works](12-market.md#market-events). |
 | `marketEvents.chancePerHour`, `maxActive` | 0.1, 2 | Chance per hour a new event starts (about one every ten hours), and the most at once. |
 | `marketEvents.minHours`, `maxHours` | 3 to 10 | How long an event lasts. |
 | `marketEvents.strength` | 1 | Size of the price swings: 0.5 = half, 2 = double. |

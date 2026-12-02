@@ -75,7 +75,7 @@ The Wipe Cycle also follows the wipe in what's on the flea and who wants what. E
   the items each still needs for the next stage of every hideout area, and for the quests they're on (hand-in items).
   Those cost +10% for each player who needs them, up to +25%, and players' own listings of them sell faster (a quarter
   faster for each player, up to twice as fast). A found-in-raid quest item counts half, since a flea copy can't be handed
-  in, but people keep theirs. Nobody can cause this to their own gain: what you need costs you more to buy. Like market news, the rise
+  in, but people keep theirs. Nobody can cause this to their own gain: what you need costs you more to buy. Like market events, the rise
   stops at what a trader sells the item for, so buying from a trader and listing it doesn't pay. The Economy
   tab lists what's needed.
 - **Late-wipe gear scarce early** (`scarceEarly`): early in the wipe there are fewer offers of class 5 and 6 armour,
@@ -95,8 +95,8 @@ item's price through levels 1 to 70.
 
 ## Things to know
 
-- It changes only new offers' prices, like drift. (Market news is different: offers already up move with it. See
-  [How the market works](12-market.md#market-news).)
+- It changes only new offers' prices, like drift. (Market events are different: offers already up move with them. See
+  [How the market works](12-market.md#market-events).)
 - It's not meant to run with live prices.
 - Each item's factor stays between 0.4x and 2.5x. In practice, items range from about 0.7x to 2.4x.
 - If something moves oddly, report it with the item and the level.

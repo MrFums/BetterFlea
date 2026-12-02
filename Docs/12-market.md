@@ -114,9 +114,9 @@ names and kept in `data/regular-sellers.json`:
 - **How they price:** about a third are always a little cheap (3 to 8% under), most are fair, and a fifth always ask a
   bit more (6 to 18% over). Never so cheap that it counts as a deal that other buyers snap up.
 
-## Market news
+## Market events
 
-Now and then part of the market moves for a few hours (`marketEvents`, on). About one event starts every ten hours
+Now and then part of the market moves for a few hours (`marketEvents`, off; the Chaos style turns it on). There are 26 events. About one event starts every ten hours
 (`chancePerHour` 0.1), at most 2 at once, each lasting 3 to 10 hours. The same event doesn't come back within 12 hours.
 
 | Event | What it hits | Price | Offers | Your listings |
@@ -136,6 +136,22 @@ Now and then part of the market moves for a few hours (`marketEvents`, on). Abou
 | Food and water shortage | Food and drink | +20 to +35% | -40% | sell 40% faster |
 | Flea sale | Everything | -8 to -12% | +20% | sell 20% faster |
 | Inflation | Everything | +6 to +10% | as usual | as usual |
+| Wipe rumours | Everything | -10 to -15% | +40% | sell 20% slower |
+| Ammo glut | One calibre's rounds and boxes | -15 to -30% | +50% | sell 30% slower |
+| Streamer gun hype | One gun (worth 20,000+) | +20 to +40% | -30% | sell 50% faster |
+| Gun nerfed | One gun | -15 to -30% | +40% | sell 30% slower |
+| Armour video | One body armour or armoured rig, class 4+ | +20 to +45% | -40% | sell 50% faster |
+| Helmet tier list | One helmet, class 3+ | +20 to +40% | -40% | sell 50% faster |
+| Key loot video | One key worth 60,000+ | +25 to +60% | -40% | sell 50% faster |
+| Quest rush | One barter item a quest takes (not found-in-raid only) | +25 to +50% | -40% | sell 60% faster |
+| Suppressor meta | Suppressors | +15 to +30% | -30% | sell 40% faster |
+| Night raids | Night vision and thermals | +20 to +35% | -30% | sell 40% faster |
+| Grenade surplus | Grenades | -15 to -25% | +50% | sell 25% slower |
+
+The events about one item pick it when they start (a random gun, armour, helmet, key or quest item
+that can be sold on the flea), and the card on the Home and Stocks tabs names it. Opposites never run at once: a gun's
+hype and a nerf, an ammo shortage and a glut, two whole-market events, a Bitcoin crash and
+a mining craze.
 
 - **Gradual:** prices ease in over the first part of an event (15% of it, 20 minutes to an hour) and out over the last.
 - **Offers already up move with it.** When prices jump, yesterday's cheap stock isn't left as free money; when they fall,

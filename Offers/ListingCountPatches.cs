@@ -126,7 +126,7 @@ internal static class ListingCountGate
             NearStockShares[tpl] = extra / (double)total;
         }
 
-        // Market news (a fuel crisis: fewer fuel offers) and the Wipe Cycle (late-wipe gear scarce early on).
+        // Market events (a fuel crisis: fewer fuel offers) and the Wipe Cycle (late-wipe gear scarce early on).
         var news = BetterFlea.Prices.MarketEvents.OffersFactor(tpl) * BetterFlea.Prices.WipeEconomy.OfferShare(tpl);
         if (total > 0 && Math.Abs(news - 1) > 0.01)
         {

@@ -169,7 +169,7 @@ internal static class PriceGate
     public static double Adjust(MongoId tpl, MongoId currency, Item? item, double price, bool counted = true, IEnumerable<Item>? parts = null)
     {
         price *= UsedListingsGate.KeyPriceFactor(tpl, item) * UsedListingsGate.ResourcePriceFactor(tpl, item) * UsedListingsGate.ShellQuality(item, parts);
-        // Market news and what the players on the server need move a price for buyers and sellers alike: nobody can
+        // Market events and what the players on the server need move a price for buyers and sellers alike: nobody can
         // cause them, so a rise counts for a player's listing too (unlike demand from buying).
         price *= DriftFactor(tpl) * (counted ? Demand.Factor(tpl) : Demand.SellerFactor(tpl)) * Rise(tpl);
 
@@ -369,10 +369,10 @@ internal static class PriceGate
         return _traderLoopItems = loops;
     }
 
-    // Where the market has an item right now: drift, demand, market news and players' needs. 1 = normal.
+    // Where the market has an item right now: drift, demand, market events and players' needs. 1 = normal.
     public static double MarketFactor(MongoId tpl) => DriftFactor(tpl) * Demand.Factor(tpl) * Rise(tpl);
 
-    // Market news and players' needs together. A rise stops at what a trader sells the item for (any trader, any
+    // Market events and players' needs together. A rise stops at what a trader sells the item for (any trader, any
     // loyalty level, money offers): past that, buying it from the trader and listing it on the flea would pay. The
     // Wipe Cycle caps the same way. A fall is never held back, and items no trader sells for money rise in full.
     public static double Rise(MongoId tpl)
@@ -383,9 +383,16 @@ internal static class PriceGate
             return rise;
         }
 
+        return Math.Min(rise, Math.Max(1, RiseRoom(tpl)));
+    }
+
+    // How far a rise can go before the trader cap: the cheapest trader price over the item's normal flea price.
+    // Infinity when no trader sells it for money.
+    public static double RiseRoom(MongoId tpl)
+    {
         var trader = TraderSellPrice(tpl);
         var normal = BookPrice.Of(tpl) * WipeEconomy.Factor(tpl) * (_config?.Mod.Prices.PriceMultiplier ?? 1) * DriftFactor(tpl) * Demand.Factor(tpl);
-        return trader > 0 && normal > 0 ? Math.Min(rise, Math.Max(1, trader / normal)) : rise;
+        return trader > 0 && normal > 0 ? trader / normal : double.PositiveInfinity;
     }
 
     public static double DriftOf(MongoId tpl) => DriftFactor(tpl);
@@ -994,7 +1001,7 @@ internal static class GunPricing
             });
         });
 
-        // Guns drift with the market too, but less than loose items: the gun's own drift at 40%. Market news moves them
+        // Guns drift with the market too, but less than loose items: the gun's own drift at 40%. Market events move them
         // in full (a gunsmith weekend is about guns).
         return list.Count > 0
             ? worth * (1 + (PriceGate.DriftOf(list[0].Template) - 1) * 0.4) * PriceGate.Rise(list[0].Template)
