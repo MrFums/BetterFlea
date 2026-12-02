@@ -20,14 +20,15 @@ players**, because the game reads which items can be sold only when it starts.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `enableBsgBlacklist` | on | Keep BSG's own flea bans (M995, Bitcoins, LEDX and so on). Off lifts them so they can be listed and bought. Some things stay off whatever you pick: quest items, money, dogtags, secure containers, armbands, SPT's dev and test items, and anything the real game can't trade at all. Mods' own bans stay too, unless you allow them under Mod items. |
+| `enableBsgBlacklist` | on | Keep BSG's own flea bans (M995, Bitcoins, LEDX and so on). Off lifts them so they can be listed and bought. Some things stay off whatever you pick: quest items, money, dogtags, secure containers, armbands, SPT's dev and test items, and anything the real game can't trade at all. Mods' own bans stay too, unless you allow them under Base game and mods. |
 | `bannedCategories` | all off | Take a whole kind of item off the flea: guns, throwables, melee, rounds, ammo boxes, magazines, sights, suppressors, other weapon parts, body armour, armoured rigs, chest rigs, backpacks, plates, headwear, helmet parts, face covers, eyewear, headphones, armbands, containers, mechanical keys, marked keys, keycards, medkits, bandages and splints, painkillers, stims, food and drink, barter items, info items, maps, posters, special equipment. Each item is in exactly one of these. |
 | `bannedItems` | none | Single items (or SPT category ids) that are never on the flea. Search by name on the page. |
 | `allowedItems` | none | Single items that are always on the flea, even when their kind is banned above. "Ban all guns except the Mosin" is a banned category plus one allowed item. |
 | `sellBannedItems` | none | Items (or SPT category ids) players can buy on the flea but not sell there. Beats `allowedItems`, so a BSG-banned item in both is buy-only. Applies straight away, no restart. |
 | `buyBannedItems` | none | Items (or SPT category ids) players can sell on the flea but nobody can buy there: trader, generated and other players' offers are hidden (a seller still sees their own). Applies straight away, no restart. |
-| `bannedModItems` | none | Ban what another server mod adds: everything (`["all"]`) or some kinds (`["weapons.guns"]`). The page shows one card per mod that adds items. |
-| `allowedModItems` | none | The other way round: let on the flea items a mod itself marks as not sellable there. Everything, or some kinds. |
+| `bannedModItems` | none | Ban the whole base game, or a whole mod, or one category of either (`["all"]` or `["ammo.rounds"]`). The page lists the base game first, then each mod. Open one, then a category, then its items. |
+| `allowedModItems` | none | The other way round: let on the flea a whole list, or one category, that the game or a mod keeps off. |
+| `modItemOverrides` | none | One item, by id: `"ban"` or `"allow"`. An item beats its category, and a category beats the whole list. The page writes this; you don't edit it by hand. A changed list, category, or item shows in green. |
 | `levelLock.enabled` | off | Item unlock levels, like live: some items can only be bought and sold from a set level (the M4A1 from 25, a graphics card from 40). The real game's levels. With the plugin, items show their level when inspected and flea categories show a lock. |
 | `levelLock.allowSellingBelowLevel` | off | Let players list items they can't buy yet. |
 | `levelLock.moddedItems` | on | Modded items unlock with the base-game items of their kind worth about the same. A strong modded stim needs the level the strongest real stims need. |
@@ -36,8 +37,9 @@ players**, because the game reads which items can be sold only when it starts.
 **Recipes**
 - *Hardcore, no guns or armour on the flea:* ban `weapons.guns`, `gear.bodyArmor`, `gear.armoredRigs`.
 - *Only one gun allowed:* ban `weapons.guns`, then add that gun to allowed items.
-- *A mod's items are too strong to buy:* Mod items, that mod's card, Ban.
-- *A mod keeps its own items off the flea and you want them on:* Mod items, Allow.
+- *A mod's items are too strong to buy:* Base game and mods, that mod, Ban all. Or open a category and ban just that.
+- *One item the game keeps off the flea:* Base game, its category, that item, Allow. An allow on an item beats a ban on its category.
+- *A mod keeps its own items off the flea and you want them on:* that mod, Allow all.
 
 ---
 
@@ -98,7 +100,7 @@ How many of an item one offer holds, for items that don't stack (ammo and money 
 
 ### Currency
 
-`offerCurrency`: roubles 100, dollars 1, euros 1. Only the ratios matter. SPT's own is 78 / 14 / 8. 0 = never.
+`offerCurrency`: roubles 100, dollars 1, euros 1, GP 1. Only the ratios matter. SPT's own is 78 / 14 / 8, with no GP. 0 turns that currency off. If every weight is 0, offers are in dollars. A trader price in a currency you turned off is converted into the enabled currency with the highest weight. Equal weights fall through as dollars, then euros, then GP, then roubles. Item-for-item barters stay. Ref keeps paying GP while GP's weight is above 0.
 
 ---
 
@@ -267,6 +269,7 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | Setting | Default | What it does |
 |---|---|---|
 | `priceMultiplier` | 1.0 | Every generated offer. 1.5 = 50% dearer. The simplest way to make the flea harder or easier. |
+| `forceAllowPriceMultiplier` | 10 | An item that was banned and is now allowed, and has no flea price of its own, is multiplied by this (1 to 20). 1 leaves the handbook price. High-pen ammo, and a box of it, also gets the high-pen premium, once. Traders are not changed. |
 | `categoryMultipliers` | all 1 | **Prices by category**: every kind of item from the Bans tab with its own multiplier, on top of the price multiplier: `ammo.rounds` 0.8, `weapons.guns` 1.5, `other.barterItems` 2. Changes other sellers' offers and the normal price your listing is measured against. Traders unchanged. An item or category ID works in the file too. |
 | `unusableKeys.enabled` | on | **Keys that open nothing**: the door or safe is always open, or gone (Tushonkapedia's list; the live game's map data on tarkov.dev has no lock for any of the doors). They're always listed new, since nobody can have used one, and cost `pricePercent` of their usual price, never under what a trader pays (`floor`). |
 | `unusableKeys.pricePercent` | 10 | What those keys cost, in % of their usual price. |

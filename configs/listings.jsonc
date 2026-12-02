@@ -80,6 +80,7 @@
   "offerCurrency": {
     "roubles": 100,
     "dollars": 1,
-    "euros": 1
+    "euros": 1,
+    "gp": 1
   }
 }

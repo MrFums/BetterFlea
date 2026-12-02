@@ -8,6 +8,11 @@ public record PricesConfig
     [JsonPropertyName("priceMultiplier")]
     public double PriceMultiplier { get; set; } = 1.0;
 
+    // Handbook or fallback price of an item that was banned and is now allowed, times this. 1 = no change.
+    // Items with a real flea price in the index are left alone. Money is left alone. Traders keep the handbook price.
+    [JsonPropertyName("forceAllowPriceMultiplier")]
+    public double ForceAllowPriceMultiplier { get; set; } = 10;
+
     // Item or category ID -> multiplier, on top of priceMultiplier.
     [JsonPropertyName("categoryMultipliers")]
     public Dictionary<string, double> CategoryMultipliers { get; set; } = new();

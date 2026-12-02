@@ -34,6 +34,11 @@ public record FleaConfig
     [JsonPropertyName("allowedModItems")]
     public Dictionary<string, List<string>> AllowedModItems { get; set; } = new();
 
+    // Mod name (or "Vanilla" for base-game items) -> item id -> "ban" or "allow".
+    // An item here beats that mod's category, which beats a global category, which beats a whole-mod ban.
+    [JsonPropertyName("modItemOverrides")]
+    public Dictionary<string, Dictionary<string, string>> ModItemOverrides { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+
     [JsonPropertyName("levelLock")]
     public LevelLockConfig LevelLock { get; set; } = new();
 

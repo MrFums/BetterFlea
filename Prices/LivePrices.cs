@@ -352,6 +352,7 @@ internal static class LivePrices
             var baseGame = cache.Known?.ToHashSet() ?? [];
             _estimated = (index ? IndexSettings.EstimateModdedItems : Settings.EstimateModdedItems) ? MatchModdedItems(live, baseGame) : 0;
             UseOverrides();
+            ApplyForceAllowMarkup();
             _applied = true;
             _indexApplied = index;
         }
@@ -652,6 +653,7 @@ internal static class LivePrices
             }
 
             UseOverrides();
+            ApplyForceAllowMarkup();
         }
 
         UseTraderCuts(null);
@@ -705,6 +707,100 @@ internal static class LivePrices
 
             return wrong;
         }
+    }
+
+    // Items put back on the flea after a ban keep a handbook price that was never a flea price.
+    // Scale that flea-table price only. A real index price, money, and an admin's own price stay.
+    public static void ApplyForceAllowMarkup()
+    {
+        lock (Gate)
+        {
+            if (_templates is null || _config is null)
+            {
+                return;
+            }
+
+            var multiplier = _config.Mod.Prices.ForceAllowPriceMultiplier;
+            if (double.IsNaN(multiplier) || double.IsInfinity(multiplier))
+            {
+                multiplier = 1;
+            }
+
+            multiplier = Math.Clamp(multiplier, 1, 20);
+            if (multiplier <= 1)
+            {
+                return;
+            }
+
+            var prices = _templates.Prices;
+            foreach (var tpl in Flea.FleaCategoryFilter.ForceAllowed)
+            {
+                if (MoneyIds.Contains(tpl.ToString()) || IndexPrices(tpl) || Overridden.Contains(tpl))
+                {
+                    continue;
+                }
+
+                var basis = _sptPrices?.GetValueOrDefault(tpl) ?? 0;
+                if (basis <= 0)
+                {
+                    basis = prices.GetValueOrDefault(tpl);
+                }
+
+                if (basis <= 0)
+                {
+                    continue;
+                }
+
+                // High-pen ammo (and a box of it) gets that premium in this price. The flea multiplier skips these
+                // items, or the premium would apply twice.
+                prices[tpl] = Math.Max(1, Math.Round(basis * multiplier * AmmoPremiumFactor(tpl)));
+            }
+        }
+    }
+
+    // 1 when high-pen pricing is off or this is not a round. A box uses the round inside it.
+    private static double AmmoPremiumFactor(MongoId tpl)
+    {
+        var premium = _config!.Mod.Prices.AmmoPremium;
+        if (premium is not { Enabled: true } || _templates is null || !_templates.Items.TryGetValue(tpl, out var item))
+        {
+            return 1;
+        }
+
+        var round = item;
+        if (IsKind(tpl, BaseClasses.AMMO_BOX)
+            && item.Properties?.StackSlots?.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter?.FirstOrDefault() is { } inside
+            && _templates.Items.TryGetValue(inside, out var packed))
+        {
+            round = packed;
+        }
+        else if (!IsKind(tpl, BaseClasses.AMMO))
+        {
+            return 1;
+        }
+
+        return premium.Factor(round.Properties?.PenetrationPower ?? 0);
+    }
+
+    private static bool IsKind(MongoId tpl, MongoId kind)
+    {
+        var guard = 0;
+        while (_templates!.Items.TryGetValue(tpl, out var item) && guard++ < 24)
+        {
+            if (tpl == kind || item.Parent == kind)
+            {
+                return true;
+            }
+
+            if (item.Parent == default || item.Parent == tpl)
+            {
+                return false;
+            }
+
+            tpl = item.Parent;
+        }
+
+        return false;
     }
 
     private static void UseOverrides()

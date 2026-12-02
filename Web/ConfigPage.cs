@@ -41,6 +41,7 @@ public class LiveSettings(
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         configManager.Changed += Apply;
+        Offers.TraderCurrencyMix.OffersReady = true;
         FleaRefresh.Bind(ragfairOfferService, ragfairOfferGenerator, message => logger.Info(message));
         configManager.Saved += FleaRefresh.Saved;
         return Task.CompletedTask;
@@ -87,7 +88,7 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
     // Settings only read at startup.
     private static readonly Dictionary<string, string[]> RestartPaths = new()
     {
-        ["flea.jsonc"] = ["bannedCategories", "bannedItems", "allowedItems", "enableBsgBlacklist", "bannedModItems", "allowedModItems"],
+        ["flea.jsonc"] = ["bannedCategories", "bannedItems", "allowedItems", "enableBsgBlacklist", "bannedModItems", "allowedModItems", "modItemOverrides"],
         ["listings.jsonc"] = ["listings.onDemand.enabled"]
     };
 
@@ -555,6 +556,37 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
             .GroupBy(entry => FleaCategories.Find(entry.Item!, itemHelper)?.Name ?? FleaCategories.Uncategorised)
             .OrderByDescending(type => type.Count())
             .Select(type => (JsonNode)new JsonObject { ["name"] = type.Key, ["items"] = type.Count() }).ToArray());
+        JsonArray ItemRows(IEnumerable<(MongoId Tpl, TemplateItem? Item, string Mod)> rows) => new(rows
+            .Select(entry => (JsonNode)new JsonObject
+            {
+                ["id"] = entry.Tpl.ToString(),
+                ["name"] = ItemName(entry.Tpl),
+                ["cat"] = FleaCategories.Find(entry.Item!, itemHelper)?.Name ?? FleaCategories.Uncategorised,
+                ["banned"] = FleaCategoryFilter.WasFleaBanned(entry.Tpl)
+            })
+            .OrderBy(node => node!["name"]!.GetValue<string>(), StringComparer.OrdinalIgnoreCase)
+            .ToArray());
+
+        var vanillaItems = templates.Handbook.Items
+            .Select(entry => entry.Id)
+            .Where(id => !ModItems.IsModded(id) && templates.Items.ContainsKey(id))
+            .Select(id => (Tpl: id, Item: (TemplateItem?)templates.Items[id], Mod: FleaCategoryFilter.Vanilla))
+            .ToList();
+        if (vanillaItems.Count > 0)
+        {
+            var vanillaSellable = vanillaItems.Where(entry => entry.Item!.Properties?.CanSellOnRagfair is not false).ToList();
+            var vanillaBanned = vanillaItems.Where(entry => FleaCategoryFilter.WasFleaBanned(entry.Tpl)).ToList();
+            mods.Add(new JsonObject
+            {
+                ["name"] = FleaCategoryFilter.Vanilla,
+                ["items"] = vanillaSellable.Count,
+                ["types"] = Types(vanillaSellable),
+                ["banned"] = vanillaBanned.Count,
+                ["bannedTypes"] = Types(vanillaBanned),
+                ["rows"] = ItemRows(vanillaItems)
+            });
+        }
+
         foreach (var group in all.GroupBy(entry => entry.Mod).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
         {
             // Sellable: what can be banned. Flea-banned: what the mod itself keeps off the flea, which can be allowed.
@@ -566,7 +598,8 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
                 ["items"] = sellable.Count,
                 ["types"] = Types(sellable),
                 ["banned"] = banned.Count,
-                ["bannedTypes"] = Types(banned)
+                ["bannedTypes"] = Types(banned),
+                ["rows"] = ItemRows(group)
             });
         }
 

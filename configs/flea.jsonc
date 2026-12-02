@@ -77,6 +77,11 @@
   // ["all"] allows everything that mod bans, or list the types, named as above. Example: { "Some Mod": ["gear.bodyArmor"] }
   "allowedModItems": {},
 
+  // One item, under the mod that adds it. "Vanilla" is the base game.
+  // "ban" keeps it off the flea. "allow" puts it on, even when that mod or the game bans it.
+  // An item beats a type, a type beats a whole mod. Example: { "Vanilla": { "5c0e533786f7747fa23f4d47": "ban" } }
+  "modItemOverrides": {},
+
   // Item unlock levels. Off by default; the Live progression flea style on the settings page turns them on.
   // Like the real flea: some items can only be bought and sold from a certain level (the M4A1 from 25, a
   // graphics card from 40). Uses the real game's levels, updated from tarkov.dev when live prices are on.

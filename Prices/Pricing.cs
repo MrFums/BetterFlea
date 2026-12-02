@@ -1329,7 +1329,9 @@ public class FleaPriceMultipliers(
                 }
 
                 var factor = premium.Factor(round?.Properties?.PenetrationPower ?? 0);
-                if (factor > 1)
+                // Unbanned items already have this premium in their flea price (LivePrices).
+                var markedUp = configManager.Mod.Prices.ForceAllowPriceMultiplier > 1 && Flea.FleaCategoryFilter.ForceAllowed.Contains(tpl);
+                if (factor > 1 && !markedUp)
                 {
                     wanted[tpl] = wanted.GetValueOrDefault(tpl, 1.0) * factor;
                 }
