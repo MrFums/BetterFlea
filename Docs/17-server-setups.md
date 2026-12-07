@@ -93,7 +93,7 @@ reduce `listings.jsonc: listings.multiplier` and `onDemand.maxExtraOffers`.
 
 Many mods that add items:
 - Leave **Estimate modded items** on (Economy tab) so their prices come into line with the base game.
-- Check the Bans tab's **Mod items**: ban what's too strong, allow what a mod hides that you want on the flea.
+- Check the Bans tab's **Base game and mods**: ban what's too strong, allow what a mod hides that you want on the flea.
 - If a mod's attachments flood gun builds, lower `weapons.jsonc: moddedParts.percent` or switch the mod off there.
 - Fix any odd price under **Your prices**.
 - Turn on `prices.jsonc: floor.logTraderProfitLoops` once and read the server log, to see items one trader sells for

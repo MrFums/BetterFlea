@@ -20,14 +20,15 @@ players**, because the game reads which items can be sold only when it starts.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `enableBsgBlacklist` | on | Keep BSG's own flea bans (M995, Bitcoins, LEDX and so on). Off lifts them so they can be listed and bought. Some things stay off whatever you pick: quest items, money, dogtags, secure containers, armbands, SPT's dev and test items, and anything the real game can't trade at all. Mods' own bans stay too, unless you allow them under Mod items. |
+| `enableBsgBlacklist` | on | Keep BSG's own flea bans (M995, Bitcoins, LEDX and so on). Off lifts them so they can be listed and bought. Some things stay off whatever you pick: quest items, money, dogtags, secure containers, armbands, SPT's dev and test items, and anything the real game can't trade at all. Mods' own bans stay too, unless you allow them under Base game and mods. |
 | `bannedCategories` | all off | Take a whole kind of item off the flea: guns, throwables, melee, rounds, ammo boxes, magazines, sights, suppressors, other weapon parts, body armour, armoured rigs, chest rigs, backpacks, plates, headwear, helmet parts, face covers, eyewear, headphones, armbands, containers, mechanical keys, marked keys, keycards, medkits, bandages and splints, painkillers, stims, food and drink, barter items, info items, maps, posters, special equipment. Each item is in exactly one of these. |
 | `bannedItems` | none | Single items (or SPT category ids) that are never on the flea. Search by name on the page. |
 | `allowedItems` | none | Single items that are always on the flea, even when their kind is banned above. "Ban all guns except the Mosin" is a banned category plus one allowed item. |
 | `sellBannedItems` | none | Items (or SPT category ids) players can buy on the flea but not sell there. Beats `allowedItems`, so a BSG-banned item in both is buy-only. Applies straight away, no restart. |
 | `buyBannedItems` | none | Items (or SPT category ids) players can sell on the flea but nobody can buy there: trader, generated and other players' offers are hidden (a seller still sees their own). Applies straight away, no restart. |
-| `bannedModItems` | none | Ban what another server mod adds: everything (`["all"]`) or some kinds (`["weapons.guns"]`). The page shows one card per mod that adds items. |
-| `allowedModItems` | none | The other way round: let on the flea items a mod itself marks as not sellable there. Everything, or some kinds. |
+| `bannedModItems` | none | **Base game and mods**: ban the base game's items or what another server mod adds, everything (`["all"]`) or some kinds (`["weapons.guns"]`), by list: `"Vanilla"` for the base game, or the mod's name. The page lists the base game first, then one card per mod that adds items. Open a list, then a category, then its items. |
+| `allowedModItems` | none | The other way round: let on the flea items the game or a mod itself keeps off it. Everything, or some kinds. For the base game this never lets on quest items, money, dogtags, secure containers, armbands or what the real game can't trade; allow one of those on its own if you want it. |
+| `modItemOverrides` | none | One item at a time, from the same tree: `"ban"` or `"allow"` by item id, under its list (`{ "Vanilla": { "<id>": "ban" } }`). An item beats its category, and a category beats the whole list. "Allow" also beats the game's or the mod's own ban. A list, category or item changed from its default shows in green with a dot, also while it's closed. |
 | `levelLock.enabled` | off | Item unlock levels, like live: some items can only be bought and sold from a set level (the M4A1 from 25, a graphics card from 40). The real game's levels. With the plugin, items show their level when inspected and flea categories show a lock. |
 | `levelLock.allowSellingBelowLevel` | off | Let players list items they can't buy yet. |
 | `levelLock.moddedItems` | on | Modded items unlock with the base-game items of their kind worth about the same. A strong modded stim needs the level the strongest real stims need. |
@@ -36,8 +37,10 @@ players**, because the game reads which items can be sold only when it starts.
 **Recipes**
 - *Hardcore, no guns or armour on the flea:* ban `weapons.guns`, `gear.bodyArmor`, `gear.armoredRigs`.
 - *Only one gun allowed:* ban `weapons.guns`, then add that gun to allowed items.
-- *A mod's items are too strong to buy:* Mod items, that mod's card, Ban.
-- *A mod keeps its own items off the flea and you want them on:* Mod items, Allow.
+- *A mod's items are too strong to buy:* Base game and mods, that mod's card, Ban all. Or open a category and ban only that.
+- *A mod keeps its own items off the flea and you want them on:* Base game and mods, that mod's card, Allow all.
+- *No guns but one:* Base game, Guns, Ban; then open Guns and set that gun to Allow.
+- *One base-game item off the flea:* Base game, its category, that item, Ban.
 
 ---
 

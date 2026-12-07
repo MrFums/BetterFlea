@@ -87,7 +87,7 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
     // Settings only read at startup.
     private static readonly Dictionary<string, string[]> RestartPaths = new()
     {
-        ["flea.jsonc"] = ["bannedCategories", "bannedItems", "allowedItems", "enableBsgBlacklist", "bannedModItems", "allowedModItems"],
+        ["flea.jsonc"] = ["bannedCategories", "bannedItems", "allowedItems", "enableBsgBlacklist", "bannedModItems", "allowedModItems", "modItemOverrides"],
         ["listings.jsonc"] = ["listings.onDemand.enabled"]
     };
 
@@ -555,19 +555,46 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
             .GroupBy(entry => FleaCategories.Find(entry.Item!, itemHelper)?.Name ?? FleaCategories.Uncategorised)
             .OrderByDescending(type => type.Count())
             .Select(type => (JsonNode)new JsonObject { ["name"] = type.Key, ["items"] = type.Count() }).ToArray());
-        foreach (var group in all.GroupBy(entry => entry.Mod).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
-        {
-            // Sellable: what can be banned. Flea-banned: what the mod itself keeps off the flea, which can be allowed.
-            var sellable = group.Where(entry => entry.Item!.Properties?.CanSellOnRagfair is not false).ToList();
-            var banned = group.Where(entry => FleaCategoryFilter.WasFleaBanned(entry.Tpl)).ToList();
-            mods.Add(new JsonObject
+        // Every item, for the tree's last level: one item at a time (modItemOverrides).
+        JsonArray Rows(IEnumerable<(MongoId Tpl, TemplateItem? Item, string Mod)> items) => new(items
+            .Select(entry => (Entry: entry, Name: ItemName(entry.Tpl)))
+            .OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+            .Select(entry => (JsonNode)new JsonObject
             {
-                ["name"] = group.Key,
+                ["id"] = entry.Entry.Tpl.ToString(),
+                ["name"] = entry.Name,
+                ["cat"] = FleaCategories.Find(entry.Entry.Item!, itemHelper)?.Name ?? FleaCategories.Uncategorised,
+                ["banned"] = FleaCategoryFilter.WasFleaBanned(entry.Entry.Tpl)
+            }).ToArray());
+        JsonObject Card(string name, List<(MongoId Tpl, TemplateItem? Item, string Mod)> items)
+        {
+            // Sellable: what can be banned. Flea-banned: what the mod (or the game) keeps off the flea, which can be allowed.
+            var sellable = items.Where(entry => entry.Item!.Properties?.CanSellOnRagfair is not false).ToList();
+            var banned = items.Where(entry => FleaCategoryFilter.WasFleaBanned(entry.Tpl)).ToList();
+            return new JsonObject
+            {
+                ["name"] = name,
                 ["items"] = sellable.Count,
                 ["types"] = Types(sellable),
                 ["banned"] = banned.Count,
-                ["bannedTypes"] = Types(banned)
-            });
+                ["bannedTypes"] = Types(banned),
+                ["rows"] = Rows(items)
+            };
+        }
+
+        // The base game first: every handbook item no mod added.
+        var baseGame = listable.Where(tpl => !ModItems.IsModded(tpl))
+            .Select(tpl => (Tpl: tpl, Item: templates.Items.GetValueOrDefault(tpl), Mod: FleaCategoryFilter.Vanilla))
+            .Where(entry => entry.Item is not null)
+            .ToList();
+        if (baseGame.Count > 0)
+        {
+            mods.Add(Card(FleaCategoryFilter.Vanilla, baseGame));
+        }
+
+        foreach (var group in all.GroupBy(entry => entry.Mod).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase))
+        {
+            mods.Add(Card(group.Key, group.ToList()));
         }
 
         var skipped = new JsonArray(ModItems.Skipped

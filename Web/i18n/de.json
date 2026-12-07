@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "Gegenüber normal: wofür es verkauft wurde, gegenüber dem normalen Preis von Better Flea für genau dieses Stück, Zustand eingeschlossen, zum Zeitpunkt des Verkaufs. Verkäufe vor 2.7.0 zeigen —.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "Was die Spieler auf dem Server für ihr Versteck und ihre Quests brauchen ({0} Gegenstände), teurer und schneller verkauft:",
   "Needed": "Gebraucht",
-  "{0} ({1} players)": "{0} ({1} Spieler)"
+  "{0} ({1} players)": "{0} ({1} Spieler)",
+  "Base game and mods": "Grundspiel und Mods",
+  "Base game": "Grundspiel",
+  "Mods": "Mods",
+  "Categories": "Kategorien",
+  "As the game sets": "Wie vom Spiel festgelegt",
+  "As set": "Wie festgelegt",
+  "Looking for items…": "Suche nach Gegenständen…",
+  "No items found.": "Keine Gegenstände gefunden.",
+  "No items in this category.": "Keine Gegenstände in dieser Kategorie.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "Das Grundspiel ist eine eigene Liste, danach kommt jeder Server-Mod, der Gegenstände hinzufügt. Öffne eine Liste, dann eine Kategorie, dann ihre Gegenstände. Stelle die ganze Liste, eine Kategorie oder einen einzelnen Gegenstand ein: wie vom Spiel oder Mod festgelegt, vom Flohmarkt gesperrt oder zugelassen (was das Spiel oder der Mod vom Flohmarkt fernhält, kommt trotzdem drauf). Ein Gegenstand schlägt seine Kategorie, und eine Kategorie schlägt die ganze Liste. Die ganze Liste des Grundspiels oder eine Kategorie zuzulassen, bringt nie Quest-Gegenstände, Geld, Dogtags oder sichere Container auf den Flohmarkt; lass so einen einzeln zu, wenn du das wirklich willst.",
+  "flea-banned": "gesperrt",
+  "flea-banned by the mod": "vom Mod gesperrt"
  }
 }

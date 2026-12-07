@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "Относительно нормы: за сколько продано по сравнению с нормальной ценой Better Flea для этого предмета с учётом состояния в момент продажи. У продаж до 2.7.0 стоит —.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "Что игрокам на сервере нужно для убежища и заданий ({0} предметов), дороже и продаётся быстрее:",
   "Needed": "Нужно",
-  "{0} ({1} players)": "{0} ({1} игроков)"
+  "{0} ({1} players)": "{0} ({1} игроков)",
+  "Base game and mods": "Базовая игра и моды",
+  "Base game": "Базовая игра",
+  "Mods": "Моды",
+  "Categories": "Категории",
+  "As the game sets": "Как задала игра",
+  "As set": "Как задано",
+  "Looking for items…": "Поиск предметов…",
+  "No items found.": "Предметы не найдены.",
+  "No items in this category.": "В этой категории нет предметов.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "Базовая игра — отдельный список, за ней идёт каждый серверный мод, который добавляет предметы. Откройте список, затем категорию, затем её предметы. Настройте весь список, одну категорию или один предмет: как задала игра или мод, запрещено на Барахолке или разрешено (то, что игра или мод не пускает на Барахолку, всё равно допускается). Предмет важнее своей категории, а категория важнее всего списка. Разрешение всего списка базовой игры или категории никогда не пускает на Барахолку квестовые предметы, деньги, жетоны и защищённые контейнеры; разрешите такой предмет отдельно, если это действительно нужно.",
+  "flea-banned": "запрещено",
+  "flea-banned by the mod": "запрещено модом"
  }
 }

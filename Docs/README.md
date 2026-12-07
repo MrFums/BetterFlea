@@ -43,8 +43,9 @@ version, is in [../CHANGELOG.md](../CHANGELOG.md).
 | Check my mod won't clash with Better Flea | [What Better Flea changes in SPT](11-what-better-flea-changes.md) |
 | Ban guns, ammo or a whole kind of item | [Bans tab](02-settings-reference.md#bans-tab): banned categories |
 | Ban one item, or allow one that's banned | [Bans tab](02-settings-reference.md#bans-tab): banned items, allowed items |
-| Ban everything another mod adds | [Bans tab](02-settings-reference.md#bans-tab): Mod items |
-| Let a mod's own flea-banned items on the flea | [Bans tab](02-settings-reference.md#bans-tab): Mod items, Allow |
+| Ban everything another mod adds | [Bans tab](02-settings-reference.md#bans-tab): Base game and mods |
+| Let a mod's own flea-banned items on the flea | [Bans tab](02-settings-reference.md#bans-tab): Base game and mods, Allow all |
+| Ban or allow one item, also in a banned category | [Bans tab](02-settings-reference.md#bans-tab): Base game and mods, open its list and category |
 | Lift BSG's bans (M995, Bitcoins and so on) | [Bans tab](02-settings-reference.md#bans-tab): BSG's banned items off, then restart the game |
 | Make everything on the flea dearer or cheaper | [Prices tab](02-settings-reference.md#prices-tab): price multiplier |
 | Make marked keys dearer | [Prices tab](02-settings-reference.md#prices-tab): prices by category, marked keys (1.5 is a good start) |

@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "与正常价相比：售价与 Better Flea 对这件物品（含其状态）在出售时的正常价格相比。2.7.0 之前的出售显示 —。",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "服务器上的玩家藏身处和任务需要的物品（{0} 件），更贵也卖得更快：",
   "Needed": "需要",
-  "{0} ({1} players)": "{0}（{1} 名玩家）"
+  "{0} ({1} players)": "{0}（{1} 名玩家）",
+  "Base game and mods": "基础游戏和模组",
+  "Base game": "基础游戏",
+  "Mods": "模组",
+  "Categories": "类别",
+  "As the game sets": "按游戏设定",
+  "As set": "按设定",
+  "Looking for items…": "正在查找物品…",
+  "No items found.": "未找到物品。",
+  "No items in this category.": "此类别中没有物品。",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "基础游戏是单独的一个列表，之后是每个添加了物品的服务器模组。先打开一个列表，再打开一个类别，然后是其中的物品。可以设置整个列表、一个类别或单个物品：按游戏或模组设定、禁止在跳蚤市场出售，或允许（游戏或模组禁售的物品也照样上架）。单个物品优先于其类别，类别优先于整个列表。允许基础游戏的整个列表或某个类别，永远不会让任务物品、货币、狗牌或安全箱上架；如果确实需要，请单独允许它们。",
+  "flea-banned": "禁售",
+  "flea-banned by the mod": "模组禁售"
  }
 }

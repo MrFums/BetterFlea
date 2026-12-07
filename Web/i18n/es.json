@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "Respecto al normal: por cuánto se vendió frente al precio normal de Better Flea para ese objeto, estado incluido, en el momento de la venta. Las ventas anteriores a la 2.7.0 muestran —.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "Lo que los jugadores del servidor necesitan para su escondite y sus misiones ({0} objetos), más caro y vendido más rápido:",
   "Needed": "Necesario",
-  "{0} ({1} players)": "{0} ({1} jugadores)"
+  "{0} ({1} players)": "{0} ({1} jugadores)",
+  "Base game and mods": "Juego base y mods",
+  "Base game": "Juego base",
+  "Mods": "Mods",
+  "Categories": "Categorías",
+  "As the game sets": "Como lo define el juego",
+  "As set": "Como está",
+  "Looking for items…": "Buscando objetos…",
+  "No items found.": "No se encontraron objetos.",
+  "No items in this category.": "No hay objetos en esta categoría.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "El juego base tiene su propia lista, y después va cada mod del servidor que añade objetos. Abre una, luego una categoría y luego sus objetos. Ajusta toda la lista, una categoría o un solo objeto: como lo define el juego o el mod, prohibido en el Mercadillo o permitido (lo que el juego o el mod deja fuera del Mercadillo entra igualmente). Un objeto manda sobre su categoría, y una categoría sobre toda la lista. Permitir toda la lista del juego base o una categoría nunca deja entrar objetos de misión, dinero, placas ni contenedores seguros; permite uno de ellos por separado si de verdad lo quieres.",
+  "flea-banned": "prohibido",
+  "flea-banned by the mod": "prohibido por el mod"
  }
 }

@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "Względem normalnej: za ile poszło w porównaniu z normalną ceną Better Flea za ten przedmiot, ze stanem, w chwili sprzedaży. Sprzedaże sprzed 2.7.0 pokazują —.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "Czego gracze na serwerze potrzebują do kryjówki i zadań ({0} przedmiotów), drożej i szybciej się sprzedaje:",
   "Needed": "Potrzebne",
-  "{0} ({1} players)": "{0} ({1} graczy)"
+  "{0} ({1} players)": "{0} ({1} graczy)",
+  "Base game and mods": "Gra podstawowa i mody",
+  "Base game": "Gra podstawowa",
+  "Mods": "Mody",
+  "Categories": "Kategorie",
+  "As the game sets": "Jak ustawia gra",
+  "As set": "Jak ustawiono",
+  "Looking for items…": "Szukanie przedmiotów…",
+  "No items found.": "Nie znaleziono przedmiotów.",
+  "No items in this category.": "Brak przedmiotów w tej kategorii.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "Gra podstawowa ma własną listę, a po niej jest każdy mod serwera, który dodaje przedmioty. Otwórz listę, potem kategorię, a potem jej przedmioty. Ustaw całą listę, jedną kategorię lub jeden przedmiot: jak ustawia gra lub mod, zablokowane na Pchlim Targu albo dopuszczone (to, co gra lub mod trzyma z dala od Pchlego Targu, i tak tam trafia). Przedmiot ma pierwszeństwo przed swoją kategorią, a kategoria przed całą listą. Dopuszczenie całej listy gry podstawowej lub kategorii nigdy nie wpuszcza przedmiotów fabularnych, pieniędzy, nieśmiertelników ani bezpiecznych kontenerów; dopuść taki przedmiot osobno, jeśli naprawdę tego chcesz.",
+  "flea-banned": "zakazany",
+  "flea-banned by the mod": "zablokowany przez mod"
  }
 }

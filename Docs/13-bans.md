@@ -47,9 +47,10 @@ changes what bots carry. Better Flea only uses the flea's own blacklist, so bans
 
 A mod can mark its items `CanSellOnRagfair: false`. Better Flea treats that as the mod's own ban:
 - It stays, even with BSG's bans off.
-- **Mod items** (Bans tab), that mod's card, **Allow**, lets them on the flea anyway: everything the mod bans, or only
-  some kinds.
-- **Ban** on the same card does the opposite: takes everything that mod adds (or some kinds) off the flea.
+- **Base game and mods** (Bans tab), that mod's card, **Allow all**, lets them on the flea anyway: everything the mod
+  bans, or only some categories, or single items.
+- **Ban all** on the same card does the opposite: takes everything that mod adds (or some categories, or single items)
+  off the flea.
 
 Items WTT ContentBackport adds are real game items, so they count as the game's: BSG's banned items covers them.
 
@@ -59,7 +60,10 @@ Items WTT ContentBackport adds are real game items, so they count as the game's:
 - **One item:** banned items. Search by name on the page.
 - **An exception:** allowed items always beat a banned category. "No guns but the Mosin" is the guns category banned
   plus the Mosin allowed.
-- **By mod:** Mod items.
+- **By list:** Base game and mods. The base game is its own list, then each mod. Open one, then a category, then its
+  items, and set each to ban or allow. An item beats its category, and a category beats the whole list. Allowing the
+  base game's whole list or a category lifts the game's own bans, but never on quest items, money, dogtags, secure
+  containers or armbands: allow one of those on its own if you really want it.
 - **By level:** item unlock levels. See [Unlock levels](14-unlock-levels.md).
 
 ## What players see

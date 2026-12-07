@@ -11,7 +11,8 @@ work well with plain SPT, with Better Flea, and with other mods.
 **Which items are modded.** Better Flea takes a snapshot of SPT's own items before mods add theirs. Anything not in
 it is modded. To show which mod an item came from (Bans tab, Weapons tab), it reads each mod's files for item ids. An
 item belongs to the mod that *defines* it, not one that only mentions it (JSOC listing Eco's parts in its slots). The
-scan only runs when a setting needs it (a Mod items rule, or a mod switched off under Modded attachments), and it has
+scan only runs when a setting needs it (a rule for a mod under Base game and mods, or a mod switched off under Modded
+attachments; the base game's list and single items don't need it), and it has
 limits so a huge mod folder can't stall the server: 20,000 files and 512 MB, 10 seconds per mod and 30 in total.
 
 **Prices.** A modded item has no real flea price, only what its mod gives it, which is often a guess.
@@ -29,7 +30,7 @@ limits so a huge mod folder can't stall the server: 20,000 files and 512 MB, 10 
 Better Flea's price index covers the 675 of them that can be traded.
 
 **Bans.** An item whose mod marks it `CanSellOnRagfair: false` is that mod's own ban. Better Flea leaves it banned, even
-with BSG's bans turned off, unless the server allows that mod's items (Bans tab, Mod items, Allow).
+with BSG's bans turned off, unless the server allows that mod's items (Bans tab, Base game and mods, Allow).
 
 **Unlock levels.** A modded item unlocks with the base-game items of its kind that are worth about the same.
 

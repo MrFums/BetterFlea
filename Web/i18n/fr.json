@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "Par rapport au normal : le prix de vente par rapport au prix normal de Better Flea pour cet objet, état compris, au moment de la vente. Les ventes d'avant la 2.7.0 affichent —.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "Ce dont les joueurs du serveur ont besoin pour leur planque et leurs quêtes ({0} objets), plus cher et vendu plus vite :",
   "Needed": "Recherché",
-  "{0} ({1} players)": "{0} ({1} joueurs)"
+  "{0} ({1} players)": "{0} ({1} joueurs)",
+  "Base game and mods": "Jeu de base et mods",
+  "Base game": "Jeu de base",
+  "Mods": "Mods",
+  "Categories": "Catégories",
+  "As the game sets": "Comme le jeu le prévoit",
+  "As set": "Comme prévu",
+  "Looking for items…": "Recherche des objets…",
+  "No items found.": "Aucun objet trouvé.",
+  "No items in this category.": "Aucun objet dans cette catégorie.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "Le jeu de base a sa propre liste, puis vient chaque mod serveur qui ajoute des objets. Ouvrez-en une, puis une catégorie, puis ses objets. Réglez toute la liste, une catégorie ou un seul objet : comme le jeu ou le mod le prévoit, interdit au Marché, ou autorisé (ce que le jeu ou le mod garde hors du Marché y va quand même). Un objet l'emporte sur sa catégorie, et une catégorie sur toute la liste. Autoriser toute la liste du jeu de base ou une catégorie ne met jamais au Marché les objets de quête, l'argent, les plaques ni les conteneurs sécurisés ; autorisez-en un seul à part si vous y tenez vraiment.",
+  "flea-banned": "interdit",
+  "flea-banned by the mod": "interdit par le mod"
  }
 }

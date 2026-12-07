@@ -104,7 +104,7 @@ SPT writes this for an item with durability at 0 (destroyed armour from a raid) 
 an item is priced as next to worthless, with no error.
 
 **The server takes a long time to start with lots of mods.**
-Better Flea only reads other mods' files when a setting needs it (a Mod items rule, or a mod switched off under
+Better Flea only reads other mods' files when a setting needs it (a rule for a mod under Base game and mods, or a mod switched off under
 Modded attachments), with time limits. If startup still hangs, report it with your mod list and server log.
 
 ## Performance

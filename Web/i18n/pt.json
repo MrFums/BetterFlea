@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "Em relação ao normal: por quanto foi vendido em relação ao preço normal do Better Flea para esse item, com o estado incluído, na hora da venda. Vendas de antes da 2.7.0 mostram —.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "O que os jogadores do servidor precisam para o esconderijo e as missões ({0} itens), mais caro e vendendo mais rápido:",
   "Needed": "Necessário",
-  "{0} ({1} players)": "{0} ({1} jogadores)"
+  "{0} ({1} players)": "{0} ({1} jogadores)",
+  "Base game and mods": "Jogo base e mods",
+  "Base game": "Jogo base",
+  "Mods": "Mods",
+  "Categories": "Categorias",
+  "As the game sets": "Como o jogo define",
+  "As set": "Como está",
+  "Looking for items…": "Procurando itens…",
+  "No items found.": "Nenhum item encontrado.",
+  "No items in this category.": "Nenhum item nesta categoria.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "O jogo base tem sua própria lista, e depois vem cada mod do servidor que adiciona itens. Abra uma, depois uma categoria e depois seus itens. Defina a lista inteira, uma categoria ou um único item: como o jogo ou o mod define, proibido no Mercado ou permitido (o que o jogo ou o mod deixa fora do Mercado entra mesmo assim). Um item vale mais que sua categoria, e uma categoria vale mais que a lista inteira. Permitir a lista inteira do jogo base ou uma categoria nunca libera itens de missão, dinheiro, dogtags ou contêineres seguros; permita um deles separadamente se realmente quiser.",
+  "flea-banned": "proibido",
+  "flea-banned by the mod": "proibido pelo mod"
  }
 }

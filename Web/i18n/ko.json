@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "정상가 대비: 팔린 가격을 판매 시점에 Better Flea가 매긴 그 아이템(상태 포함)의 정상가와 비교한 것. 2.7.0 이전 판매는 —로 표시됩니다.",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "서버의 플레이어들이 은신처와 퀘스트에 필요한 것({0}개 아이템), 더 비싸고 더 빨리 팔림:",
   "Needed": "필요",
-  "{0} ({1} players)": "{0} ({1}명)"
+  "{0} ({1} players)": "{0} ({1}명)",
+  "Base game and mods": "기본 게임과 모드",
+  "Base game": "기본 게임",
+  "Mods": "모드",
+  "Categories": "카테고리",
+  "As the game sets": "게임 설정대로",
+  "As set": "설정대로",
+  "Looking for items…": "아이템 찾는 중…",
+  "No items found.": "아이템을 찾지 못했습니다.",
+  "No items in this category.": "이 카테고리에 아이템이 없습니다.",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "기본 게임은 별도의 목록이고, 그 다음에 아이템을 추가하는 서버 모드가 각각 나옵니다. 목록을 열고, 카테고리를 연 다음, 그 안의 아이템을 엽니다. 목록 전체, 카테고리 하나 또는 아이템 하나를 설정합니다: 게임이나 모드 설정대로, 플리마켓 금지, 또는 허용(게임이나 모드가 판매 금지한 아이템도 등록 가능). 아이템은 카테고리보다 우선하고, 카테고리는 목록 전체보다 우선합니다. 기본 게임의 목록 전체나 카테고리를 허용해도 퀘스트 아이템, 돈, 도그택, 보안 컨테이너는 절대 등록되지 않습니다. 정말 원한다면 그런 아이템은 따로 허용하세요.",
+  "flea-banned": "판매 금지",
+  "flea-banned by the mod": "모드가 판매 금지"
  }
 }

@@ -34,6 +34,12 @@ public record FleaConfig
     [JsonPropertyName("allowedModItems")]
     public Dictionary<string, List<string>> AllowedModItems { get; set; } = new();
 
+    // One item at a time, from the Bans tab's tree: the mod that adds it ("Vanilla" for the base game) -> item id ->
+    // "ban" or "allow". An item beats its category and the whole list. The mod name is only there to group the items:
+    // the id alone decides.
+    [JsonPropertyName("modItemOverrides")]
+    public Dictionary<string, Dictionary<string, string>> ModItemOverrides { get; set; } = new();
+
     [JsonPropertyName("levelLock")]
     public LevelLockConfig LevelLock { get; set; } = new();
 

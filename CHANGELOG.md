@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+**New**
+- **Bans down to one item** (Bans tab, Base game and mods): the base game is now its own list, above the mods. Open a list, then a category, then every item in it, and set the whole list, a category or one item to ban or allow. An item beats its category, and a category beats the whole list, so "no guns but the M4A1" or "everything WTT Armory adds but one rifle" is a couple of clicks. A list, category or item changed from its default shows in green with a dot, also while it's closed. Single items are saved in `modItemOverrides` (flea.jsonc). Like every ban, it needs a server restart, and a game restart for players. Thanks to mattpsvreis for the idea (PR #11).
+  - Allowing the base game's whole list or a category lifts the game's own flea bans, but never on quest items, money, dogtags, secure containers or armbands. Allow one of those on its own if you really want it.
+  - An item allowed on its own also counts as allowed for SPT's dev and test items, like an allowed item.
+  - The base game's list and single items don't need the mod scan, so they don't slow down startup with lots of mods.
+  - Without the new settings, bans are exactly as before.
+
 ## 2.7.0
 
 **New**

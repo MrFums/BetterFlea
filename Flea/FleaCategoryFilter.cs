@@ -28,6 +28,10 @@ public class FleaCategoryFilter(
         RememberFleaBanned(items);
         var allowed = ToMongoIdSet(config.AllowedItems, "allowedItems");
         var banned = ToMongoIdSet(config.BannedItems, "bannedItems");
+        _overrides = ItemOverrides(config);
+        // Only when a mod setting names a mod: finding which mod added an item reads every mod's files, which can take
+        // a while with a lot of mods. The base game's list needs no lookup, and nor do single items (their id decides).
+        _lookUpMods = NamesAMod(config.BannedModItems.Keys) || NamesAMod(config.AllowedModItems.Keys);
 
         ragfairConfig.Dynamic.Blacklist.EnableBsgList = config.EnableBsgBlacklist;
         ApplyLive();
@@ -78,9 +82,10 @@ public class FleaCategoryFilter(
             }
         }
 
-        var unlisted = KeepUnreleasedOff(items, allowed);
+        // An item allowed on its own in the tree counts as allowed by id here too.
+        var unlisted = KeepUnreleasedOff(items, allowed.Concat(_overrides.Where(entry => entry.Value).Select(entry => entry.Key)).ToHashSet());
 
-        var missing = allowed.Concat(banned)
+        var missing = allowed.Concat(banned).Concat(_overrides.Keys)
             .Where(id => !items.ContainsKey(id) && !HandbookTree.IsCategory(id))
             .Select(id => id.ToString())
             .Distinct()
@@ -230,26 +235,39 @@ public class FleaCategoryFilter(
     }
 
     // true = allow, false = ban, null = leave. A tpl beats a category; allowed beats banned. A category is a handbook
-    // one (what the settings page offers) or an item type.
+    // one (what the settings page offers) or an item type. An item set on its own in the tree (modItemOverrides) is a
+    // tpl too: it beats every category and whole-list setting.
     private bool? Decide(TemplateItem item, HashSet<MongoId> allowed, HashSet<MongoId> banned, out string reason)
     {
         var tpl = item.Id;
         reason = "bannedItems";
+        bool? single = _overrides.TryGetValue(tpl, out var allowSingle) ? allowSingle : null;
 
-        if (allowed.Contains(tpl)) return true;
+        if (allowed.Contains(tpl) || single == true) return true;
         if (banned.Contains(tpl)) return false;
+        if (single == false)
+        {
+            reason = "modItemOverrides";
+            return false;
+        }
+
         if (allowed.Count > 0 && (HandbookTree.InAny(tpl, allowed) || itemHelper.IsOfBaseclasses(tpl, allowed))) return true;
         if (banned.Count > 0 && (HandbookTree.InAny(tpl, banned) || itemHelper.IsOfBaseclasses(tpl, banned))) return false;
 
         var category = FleaCategories.Find(item, itemHelper);
         var flea = configManager.Mod.Flea;
-        // Only asked when a mod setting is used: finding which mod added an item reads every mod's files, which can
-        // take a while with a lot of mods. Whether an item is a mod's at all is known without it.
+        // Whether an item is a mod's at all is known without reading the mods' files; which mod, only when needed.
         var modded = ModItems.IsModded(tpl);
-        var mod = modded && (flea.BannedModItems.Count > 0 || flea.AllowedModItems.Count > 0) ? ModItems.ModOf(tpl) : null;
+        var mod = modded && _lookUpMods ? ModItems.ModOf(tpl) : null;
+        // The list the item is in on the Bans tab: its mod's, or the base game's. A mod item the scan can't place is in
+        // neither, never the base game's.
+        var list = modded ? mod : Vanilla;
 
-        // A mod's own flea ban, lifted. Allowed beats banned, as above.
-        if (mod is not null && WasFleaBanned(tpl) && ModListHas(flea.AllowedModItems, mod, category?.Name))
+        // A mod's own flea ban, lifted (or the game's, for the base game). Allowed beats banned, as above. As with
+        // BSG's bans turned off, the base game's whole list or a category never lets on quest items or what nobody can
+        // sell anywhere (money, dogtags, secure containers...): only an item allowed on its own does.
+        if (list is not null && WasFleaBanned(tpl) && ModListHas(flea.AllowedModItems, list, category?.Name)
+            && (modded || (item.Properties?.QuestItem != true && !NeverSold(tpl))))
         {
             return true;
         }
@@ -263,9 +281,9 @@ public class FleaCategoryFilter(
             return false;
         }
 
-        if (mod is not null && ModListHas(flea.BannedModItems, mod, category?.Name))
+        if (list is not null && ModListHas(flea.BannedModItems, list, category?.Name))
         {
-            reason = "mod " + mod;
+            reason = modded ? "mod " + mod : "base game";
             return false;
         }
         if (category is not null && category.IsBanned(configManager.Mod.Flea.BannedCategories))
@@ -282,6 +300,39 @@ public class FleaCategoryFilter(
     private static HashSet<MongoId>? _fleaBanned;
 
     public static bool WasFleaBanned(MongoId tpl) => _fleaBanned?.Contains(tpl) == true;
+
+    // The base game's list on the Bans tab, in bannedModItems, allowedModItems and modItemOverrides.
+    public const string Vanilla = "Vanilla";
+
+    // modItemOverrides by item id: true = allow, false = ban. Taken at startup, with the other bans.
+    private Dictionary<MongoId, bool> _overrides = new();
+    private bool _lookUpMods;
+
+    private static bool NamesAMod(IEnumerable<string> lists) =>
+        lists.Any(list => !list.Equals(Vanilla, StringComparison.OrdinalIgnoreCase));
+
+    private Dictionary<MongoId, bool> ItemOverrides(FleaConfig config)
+    {
+        var result = new Dictionary<MongoId, bool>();
+        foreach (var (list, byId) in config.ModItemOverrides)
+        {
+            foreach (var (id, action) in byId ?? new Dictionary<string, string>())
+            {
+                bool? allow = action?.Trim().ToLowerInvariant() switch { "allow" => true, "ban" => false, _ => null };
+                if (allow is null || !MongoId.IsValidMongoId(id))
+                {
+                    logger.Warning($"[BetterFlea] Ignoring modItemOverrides entry under '{list}': '{id}': '{action}' (needs an item id and \"ban\" or \"allow\").");
+                    continue;
+                }
+
+                // The same item under two lists: allowed beats banned, as everywhere else.
+                var tpl = new MongoId(id);
+                result[tpl] = allow.Value || result.GetValueOrDefault(tpl);
+            }
+        }
+
+        return result;
+    }
 
     private void RememberFleaBanned(Dictionary<MongoId, TemplateItem> items)
     {

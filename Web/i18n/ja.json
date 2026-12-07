@@ -1353,6 +1353,18 @@
   "Against normal: what it sold for against Better Flea's normal price for it, its condition included, when it sold. Sales from before 2.7.0 show —.": "通常価格との比較：売れた価格を、売れた時点での Better Flea によるその品（状態込み）の通常価格と比べたもの。2.7.0 より前の売却は — と表示されます。",
   "What the players on the server need for their hideout and quests ({0} items), dearer and selling faster:": "サーバーのプレイヤーが隠れ家とタスクに必要な物（{0} 品）、高くなり早く売れます：",
   "Needed": "必要",
-  "{0} ({1} players)": "{0}（{1} 人）"
+  "{0} ({1} players)": "{0}（{1} 人）",
+  "Base game and mods": "ベースゲームとMOD",
+  "Base game": "ベースゲーム",
+  "Mods": "MOD",
+  "Categories": "カテゴリー",
+  "As the game sets": "ゲームの設定どおり",
+  "As set": "設定どおり",
+  "Looking for items…": "アイテムを検索中…",
+  "No items found.": "アイテムが見つかりません。",
+  "No items in this category.": "このカテゴリーにアイテムはありません。",
+  "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.": "ベースゲームは独立したリストで、その後にアイテムを追加するサーバーMODが並びます。リストを開き、次にカテゴリー、そしてそのアイテムを開きます。リスト全体、1つのカテゴリー、または1つのアイテムを設定します。ゲームやMODの設定どおり、フリーマーケットで禁止、または許可（ゲームやMODが出品禁止にしているものも出品可能にします）。アイテムはカテゴリーより優先され、カテゴリーはリスト全体より優先されます。ベースゲームのリスト全体やカテゴリーを許可しても、クエストアイテム、お金、ドッグタグ、セキュアコンテナは出品可能になりません。本当に必要な場合は、それらを個別に許可してください。",
+  "flea-banned": "出品禁止",
+  "flea-banned by the mod": "MODが出品禁止"
  }
 }
