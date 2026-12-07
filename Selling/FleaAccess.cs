@@ -1,9 +1,8 @@
 using System.Reflection;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Helpers.Ragfair;
-using SPTarkov.Server.Core.Helpers.Server;
-using SPTarkov.Server.Core.Models.Eft.Profile;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Models.Spt.Tables.Globals;
 
 namespace BetterFlea.Selling;
 
@@ -15,8 +14,9 @@ public static class FleaAccess
     private static ConfigManager? _config;
     // SPT's own, the default: left alone, so another mod's level stays.
     private const int SptUnlockLevel = 15;
-    private static int? _sptLevel;
-    private static IEnumerable<MaxActiveOfferCount>? _sptSlots;
+    // SPT 5.0 keeps MinUserLevel as a double (4.1: int) and the slot tiers as a List (4.1: IEnumerable).
+    private static double? _sptLevel;
+    private static List<RagFairActiveOfferCount>? _sptSlots;
 
     public static void Apply(ConfigManager configManager, GlobalTable globalTable)
     {
@@ -52,45 +52,19 @@ public static class FleaAccess
     }
 
     // Rounded half up, like the settings page's table.
-    private static double Slots(double count, FleaAccessConfig set) =>
-        Math.Max(1, Math.Round(count * set.OfferSlotsMultiplier, MidpointRounding.AwayFromZero) + set.ExtraOfferSlots);
+    // SPT 5.0 stores the counts as whole numbers (4.1: double).
+    private static int Slots(int count, FleaAccessConfig set) =>
+        (int)Math.Max(1, Math.Round(count * set.OfferSlotsMultiplier, MidpointRounding.AwayFromZero) + set.ExtraOfferSlots);
 
     // The offer slots by flea rep before these settings (SPT's, or another mod's), for the settings page.
-    public static IEnumerable<MaxActiveOfferCount> BaseSlots(GlobalTable globalTable) =>
+    public static IEnumerable<RagFairActiveOfferCount> BaseSlots(GlobalTable globalTable) =>
         _sptSlots ?? globalTable.Configuration.RagFair.MaxActiveOfferCount;
 
     internal static double RepGain => _config?.Mod.PlayerSelling.FleaAccess.RepGainMultiplier ?? 1;
-
-    private static NotifierHelper? _notifier;
-    private static NotificationSendHelper? _sender;
-
-    public static void Bind(NotifierHelper notifier, NotificationSendHelper sender)
-    {
-        _notifier = notifier;
-        _sender = sender;
-    }
-
-    // SPT adds the rep but never tells the game, so the flea's rating only changed after logging in again. This sends
-    // the game's own new-rating message, as the live game does.
-    internal static void SendRating(SptProfile profile)
-    {
-        if (_notifier is null || _sender is null || profile.ProfileInfo?.ProfileId is not { } sessionId
-            || profile.CharacterData?.PmcData?.RagfairInfo is not { Rating: { } rating } info)
-        {
-            return;
-        }
-
-        try
-        {
-            _ = _sender.SendMessageAsync(sessionId, _notifier.CreateRagfairNewRatingNotification(rating, info.IsRatingGrowing ?? true));
-        }
-        catch (Exception)
-        {
-        }
-    }
 }
 
-// Flea rep from a player's sale x repGainMultiplier, and the new rep sent to the game.
+// Flea rep from a player's sale x repGainMultiplier. SPT 5.0 sends the game the new rating itself
+// (RagfairOfferService.SendRatingChanged); 4.1 didn't, so Better Flea used to send it here.
 public class RepGainPatch : AbstractPatch
 {
     protected override MethodBase GetTargetMethod() =>
@@ -103,11 +77,5 @@ public class RepGainPatch : AbstractPatch
         {
             amountToIncrementBy *= FleaAccess.RepGain;
         }
-    }
-
-    [PatchPostfix]
-    public static void Postfix(SptProfile profile)
-    {
-        FleaAccess.SendRating(profile);
     }
 }

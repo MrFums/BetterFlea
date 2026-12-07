@@ -5,6 +5,7 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Ragfair;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Models.Spt.Tables.Globals;
 using SPTarkov.Server.Core.Services.Locales;
 
 namespace BetterFlea.Selling;
@@ -21,8 +22,8 @@ internal static class ListingLimits
     private static ConfigManager? _config;
     private static GlobalTable? _globals;
     private static ItemHelper? _itemHelper;
-    private static List<ItemGlobalRestrictions>? _live;
-    private static Dictionary<MongoId, ItemGlobalRestrictions> _byTpl = new();
+    private static List<RagFairItemRestriction>? _live;
+    private static Dictionary<MongoId, RagFairItemRestriction> _byTpl = new();
 
     public static void Apply(ConfigManager configManager, GlobalTable globalTable, ItemHelper? itemHelper = null)
     {
@@ -31,7 +32,9 @@ internal static class ListingLimits
         _itemHelper = itemHelper ?? _itemHelper;
         var ragfair = globalTable.Configuration.RagFair;
         _live ??= (ragfair.ItemRestrictions ?? []).ToList();
-        _byTpl = _live.GroupBy(entry => entry.TemplateId).ToDictionary(group => group.Key, group => group.First());
+        // SPT 5.0 keeps TemplateId as a string (4.1: MongoId); entries that aren't a valid id are skipped.
+        _byTpl = _live.Where(entry => MongoId.IsValidMongoId(entry.TemplateId))
+            .GroupBy(entry => new MongoId(entry.TemplateId)).ToDictionary(group => group.Key, group => group.First());
         ragfair.ItemRestrictions = On ? _live.ToList() : [];
     }
 
@@ -40,7 +43,7 @@ internal static class ListingLimits
     public static int Count => _live?.Count ?? 0;
 
     // The limit for an item: its own entry, else its nearest parent's. Null = none.
-    public static ItemGlobalRestrictions? For(MongoId tpl)
+    public static RagFairItemRestriction? For(MongoId tpl)
     {
         if (!On || _itemHelper is null || _byTpl.Count == 0)
         {
@@ -69,7 +72,7 @@ internal static class ListingLimits
 
     // The game's own message, in the player's language: "This item ({0}) has a listing limit! Maximum: {1}, in one
     // pack: {2}", with the item's name as the game shows it.
-    public static string Message(MongoId tpl, ItemGlobalRestrictions limit, LocaleService? locales)
+    public static string Message(MongoId tpl, RagFairItemRestriction limit, LocaleService? locales)
     {
         const string key = "ragfair/restrictionLimits{0}{1}{2}";
         string? Text(string id)
@@ -103,7 +106,7 @@ internal static class ListingLimits
     }
 
     // Null = fine, otherwise the item that's over its limit. listed: the offer's root items (with stack counts).
-    public static (MongoId Tpl, ItemGlobalRestrictions Limit)? Over(PmcData pmcData, IEnumerable<Item> roots)
+    public static (MongoId Tpl, RagFairItemRestriction Limit)? Over(PmcData pmcData, IEnumerable<Item> roots)
     {
         if (!On)
         {

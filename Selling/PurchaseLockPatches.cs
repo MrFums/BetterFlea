@@ -301,7 +301,8 @@ public class ClientDataRoute(
     ItemHelper itemHelper,
     RagfairServerHelper ragfairServerHelper,
     ConfigManager configManager,
-    JsonUtil jsonUtil) : IHttpListener
+    JsonUtil jsonUtil,
+    RequestEncryptionUtil encryption) : IHttpListener
 {
     public const string Path = "/betterflea/client-data";
     public const string LevelsPath = "/betterflea/item-levels";
@@ -341,8 +342,7 @@ public class ClientDataRoute(
                 NotificationsOff = !configManager.Mod.PlayerSelling.Notifications
             });
 
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync(body ?? "{}", cancellationToken);
+        await ClientWire.WriteJsonAsync(context, encryption, body, cancellationToken);
     }
 
     private List<string> FleaBanned()

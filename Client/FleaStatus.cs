@@ -3,9 +3,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using System;
 using System.Text;
-using SPT.Common.Http;
+using SPTushonka.Common.Http;
 using EFT.InventoryLogic;
-using Newtonsoft.Json;
+using System.Text.Json;
 
 namespace BetterFlea.Client;
 
@@ -109,7 +109,7 @@ internal static class FleaStatus
             return 0;
         }
 
-        var level = UnlockLevel(item.TemplateId.ToString());
+        var level = UnlockLevel(item.StringTemplateId);
         return level > _current.PlayerLevel ? level : 0;
     }
 
@@ -125,7 +125,7 @@ internal static class FleaStatus
     public static bool IsFleaBanned(Item item)
     {
         RefreshIfOld();
-        return item != null && _current.FleaBanned.Contains(item.TemplateId.ToString());
+        return item != null && _current.FleaBanned.Contains(item.StringTemplateId);
     }
 
     // Stacks and ammo boxes never count (the server doesn't lock them either).
@@ -134,7 +134,7 @@ internal static class FleaStatus
         RefreshIfOld();
         var bought = _current.BoughtFromTrader;
         return item != null && _current.PurchaseLockOn && bought.Count > 0
-            && item.GetAllItems().Any(part => part.StackMaxSize <= 1 && !(part is AmmoBox) && bought.Contains(part.Id));
+            && Il2Cpp.Items(ItemExtensions.GetAllItems(item)).Any(part => part.StackMaxSize <= 1 && part.TryCast<AmmoBox>() == null && bought.Contains(part.Id));
     }
 
     public static bool IsBoughtFromTrader(string itemId)
@@ -165,12 +165,12 @@ internal static class FleaStatus
         try
         {
             // Null (an empty answer) counts as a failure: keep what we had and wait before asking again.
-            var data = JsonConvert.DeserializeObject<ClientData>(QuietRequest.GetJson(Route))
+            var data = JsonSerializer.Deserialize<ClientData>(QuietRequest.GetJson(Route) ?? "null", QuietRequest.Json)
                 ?? throw new InvalidOperationException("empty answer");
             var levelsChanged = false;
             if (data.LevelsVersion != _levelsVersion)
             {
-                _levels = JsonConvert.DeserializeObject<Dictionary<string, int>>(QuietRequest.GetJson(LevelsRoute)) ?? new Dictionary<string, int>();
+                _levels = JsonSerializer.Deserialize<Dictionary<string, int>>(QuietRequest.GetJson(LevelsRoute) ?? "null", QuietRequest.Json) ?? new Dictionary<string, int>();
                 _levelsVersion = data.LevelsVersion;
                 levelsChanged = true;
             }
@@ -219,6 +219,9 @@ internal static class FleaStatus
 // request through the same client, without those lines. Failures still log (SPT's Client does that).
 internal static class QuietRequest
 {
+    // Newtonsoft (4.1) matched names in any case; so does this.
+    public static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+
     public static string GetJson(string path)
     {
         var bytes = Task.Run(() => RequestHandler.HttpClient.GetAsync(path)).Result;

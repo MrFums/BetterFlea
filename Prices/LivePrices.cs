@@ -89,16 +89,17 @@ internal static class LivePrices
     }
 
     private static TradersTable? _traders;
-    private static Dictionary<MongoId, double?[]>? _sptCuts;
+    private static Dictionary<MongoId, double[]>? _sptCuts;
     private static HashSet<MongoId> _cutsSetByMod = [];
 
-    // SPT 4.1's own cuts. A trader whose cut is something else was changed by another mod (SVM's trader markup, say),
+    // SPT 5.0's own cuts (database traders/*/base.json, buy_price_coef by loyalty level; 4.1's were lower, Therapist 37).
+    // A trader whose cut is something else was changed by another mod (SVM's trader markup, say),
     // and keeps that mod's cut.
     private static readonly Dictionary<string, double[]> SptDefaultCuts = new()
     {
-        ["54cb50c76803fa8b248b4571"] = [50], ["54cb57776803fa99248b456e"] = [37], ["579dc571d53a0658a154fbec"] = [60],
-        ["58330581ace78e27b8b10cee"] = [51], ["5935c25fb3acc3127c3d8cd9"] = [55], ["5a7c2eca46aef81a7ca2145d"] = [44],
-        ["5ac3b934156ae10c4430e83c"] = [38], ["5c0647fdd443bc2504c2d371"] = [40], ["6617beeaa9cfa777ca915b7c"] = [50, 44, 44, 38]
+        ["54cb50c76803fa8b248b4571"] = [60], ["54cb57776803fa99248b456e"] = [49], ["579dc571d53a0658a154fbec"] = [76],
+        ["58330581ace78e27b8b10cee"] = [61], ["5935c25fb3acc3127c3d8cd9"] = [64], ["5a7c2eca46aef81a7ca2145d"] = [55],
+        ["5ac3b934156ae10c4430e83c"] = [50], ["5c0647fdd443bc2504c2d371"] = [52], ["6617beeaa9cfa777ca915b7c"] = [60, 55, 55, 50]
     };
 
     // SVM writes one cut for every loyalty level, so its default for Ref (56% at every level) isn't a change anyone made.
@@ -107,13 +108,13 @@ internal static class LivePrices
     // A cut by loyalty level: the last one given covers the levels after it.
     private static double AtLevel(double[] cuts, int level) => cuts[Math.Min(level, cuts.Length - 1)];
 
-    private static bool Matches(double?[] levels, double[] cuts) => levels.Select((level, i) => level == AtLevel(cuts, i)).All(same => same);
+    private static bool Matches(double[] levels, double[] cuts) => levels.Select((level, i) => level == AtLevel(cuts, i)).All(same => same);
 
     // Traders whose cut another mod changed: their cut is left alone. For the settings page.
     public static IReadOnlyList<string> CutsSetByMod =>
         _traders is null ? [] : _cutsSetByMod.Select(id => _traders.GetValueOrDefault(id)?.Base?.Nickname ?? id.ToString()).ToList();
 
-    // Live trader prices: what traders pay a player, with each trader's live cut (Therapist keeps 49%, not SPT's 37%).
+    // Live trader prices: what traders pay a player, with each trader's live cut (SPT 5.0's are close to live already).
     // Null puts SPT's back. Players pick it up when they next log in.
     private static void UseTraderCuts(Dictionary<string, double>? cuts, Dictionary<string, double[]>? levelCuts = null)
     {

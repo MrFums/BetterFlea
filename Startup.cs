@@ -26,8 +26,6 @@ public class BetterFleaLoad(
     ModSupport modSupport,
     GlobalTable globalTable,
     TemplateTable templates,
-    NotifierHelper notifierHelper,
-    NotificationSendHelper notificationSendHelper,
     ItemHelper itemHelper) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
@@ -47,7 +45,6 @@ public class BetterFleaLoad(
         Step("flea access", () =>
         {
             FleaAccess.Apply(configManager, globalTable);
-            FleaAccess.Bind(notifierHelper, notificationSendHelper);
             new RepGainPatch().Enable();
         });
         Step("listing limits", () => ListingLimits.Apply(configManager, globalTable, itemHelper));

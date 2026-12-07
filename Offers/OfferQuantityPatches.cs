@@ -134,7 +134,7 @@ internal static class OfferQuantityGate
     private static bool IsCommonMagazine(MongoId tpl) => CommonMagazines.GetOrAdd(tpl, id =>
         _itemHelper!.IsOfBaseclass(id, MagazineBase)
         && _itemHelper.GetItem(id).Value?.Properties is { } props
-        && (props.StackMaxSize ?? 1) == 1 && props.RarityPvE != "Superrare");
+        && props.StackMaxSize <= 1 && props.RarityPvE != "Superrare");
 
     private static readonly ConcurrentDictionary<MongoId, bool> Cosmetics = new();
 
@@ -151,7 +151,7 @@ internal static class OfferQuantityGate
     {
         var item = _itemHelper!.GetItem(tpl).Value;
         var props = item?.Properties;
-        if (props is null || (props.StackMaxSize ?? 1) != 1
+        if (props is null || props.StackMaxSize > 1
             || _itemHelper.IsOfBaseclasses(tpl, _ragfairConfig!.Dynamic.ShowAsSingleStack))
         {
             return QuantityTier.Spt;
@@ -162,7 +162,7 @@ internal static class OfferQuantityGate
             return QuantityTier.Single;
         }
 
-        var cells = (props.Width ?? 1) * (props.Height ?? 1);
+        var cells = Math.Max(1, props.Width) * Math.Max(1, props.Height);
         var rarity = RarityOf(props);
 
         if (_itemHelper.IsOfBaseclass(tpl, BarterItem))

@@ -307,7 +307,7 @@ internal static class PriceGate
                     continue;
                 }
 
-                var lowestCut = levels.Min(level => level.BuyPriceCoefficient ?? 100.0);
+                var lowestCut = levels.Min(level => level.BuyPriceCoefficient);
                 best = Math.Max(best, handbookPrice * (100.0 - lowestCut) / 100.0);
             }
 

@@ -28,6 +28,7 @@ public class LevelLockLoad(ConfigManager configManager, ProfileHelper profileHel
         LevelLock.Bind(configManager, profileHelper, templates);
         HandbookTree.Bind(templates);
         LevelGatePatch.Globals = globals;
+        LevelLock.ApplySptLock(globals);
         new LevelLockPatch().Enable();
         new LevelGatePatch().Enable();
         return Task.CompletedTask;
@@ -39,9 +40,10 @@ public class LevelLockLoad(ConfigManager configManager, ProfileHelper profileHel
 // A modded item gets the level of the base-game items of its kind worth about the same. Locked items can't be
 // listed for sale either (optional).
 //
-// SPT has this built in (ragfair "tieredFlea"), but that copies every offer on the flea for every search. Here only
-// the page of offers a player is shown is looked at, and only a locked offer is copied (it gets marked locked and
-// named "Unlock level: X" for that player alone, so other players in co-op see their own).
+// SPT 4.1 had this built in (ragfair "tieredFlea"), but that copied every offer on the flea for every search; SPT 5.0
+// has a lock by handbook category instead (see ApplySptLock). Here only the page of offers a player is shown is looked
+// at, and only a locked offer is copied (it gets marked locked and named "Unlock level: X" for that player alone, so
+// other players in co-op see their own).
 internal static class LevelLock
 {
     private static ConfigManager? _config;
@@ -131,6 +133,27 @@ internal static class LevelLock
         _config = configManager;
         _profiles = profileHelper;
         _templates = templates;
+    }
+
+    // SPT 5.0 has its own flea level lock: globals RagFair.RagfairMinUserLevelByCategory (on by default), with a
+    // level per handbook category. While Better Flea's is on, SPT's is switched off, so the two never disagree on an
+    // item and allowSellingBelowLevel works. It's put back when Better Flea's is switched off, so another mod's value
+    // stays. Players pick it up when they next log in (the game reads globals at login).
+    private static bool? _sptByCategory;
+
+    public static void ApplySptLock(GlobalTable globals)
+    {
+        var ragfair = globals.Configuration.RagFair;
+        if (On)
+        {
+            _sptByCategory ??= ragfair.RagfairMinUserLevelByCategory;
+            ragfair.RagfairMinUserLevelByCategory = false;
+        }
+        else if (_sptByCategory is { } spt)
+        {
+            ragfair.RagfairMinUserLevelByCategory = spt;
+            _sptByCategory = null;
+        }
     }
 
     // Newer levels from tarkov.dev (LivePrices).

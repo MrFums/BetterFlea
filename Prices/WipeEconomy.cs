@@ -308,13 +308,13 @@ internal static class WipeEconomy
     private static void BuildNeeds(TemplateTable templates, HideoutTable hideout)
     {
         var stages = new Dictionary<(int, int), List<MongoId>>();
-        foreach (var area in hideout.Areas.Where(area => area.Type is not null && area.Stages is not null))
+        foreach (var area in hideout.Areas.Where(area => area.Stages is not null))
         {
             foreach (var (name, stage) in area.Stages!)
             {
                 if (int.TryParse(name, out var number))
                 {
-                    stages[((int)area.Type!.Value, number)] = (stage.Requirements ?? [])
+                    stages[((int)area.Type, number)] = (stage.Requirements ?? [])
                         .Where(requirement => requirement.Type == "Item" && !Currencies.Contains(requirement.TemplateId))
                         .Select(requirement => requirement.TemplateId).Distinct().ToList();
                 }
@@ -601,7 +601,7 @@ internal static class WipeEconomy
                 continue;
             }
 
-            var minLevels = levels.Select(level => level.MinLevel ?? 1).ToList();
+            var minLevels = levels.Select(level => Math.Max(1, level.MinLevel)).ToList();
             loyaltyLevels[traderId] = minLevels;
             foreach (var item in trader.Assort?.Items ?? [])
             {
@@ -690,7 +690,7 @@ internal static class WipeEconomy
     // and the areas it needs first.
     private static void AddHideout(HideoutTable hideout, Dictionary<MongoId, List<int>> loyaltyLevels, Func<MongoId, Demand> demandFor)
     {
-        var areas = hideout.Areas.Where(area => area.Type is not null && area.Stages is not null).ToList();
+        var areas = hideout.Areas.Where(area => area.Stages is not null).ToList();
         var levels = new Dictionary<(int Area, int Stage), double>();
 
         double LevelOf(int areaType, int stage, int depth)
@@ -705,7 +705,7 @@ internal static class WipeEconomy
                 return known;
             }
 
-            var area = areas.FirstOrDefault(a => (int)a.Type!.Value == areaType);
+            var area = areas.FirstOrDefault(a => (int)a.Type == areaType);
             var requirements = area?.Stages?.GetValueOrDefault(stage.ToString())?.Requirements ?? [];
             double level = stage switch { 1 => 3, 2 => 12, 3 => 24, _ => 32 };
             foreach (var requirement in requirements)
@@ -733,7 +733,7 @@ internal static class WipeEconomy
                     continue;
                 }
 
-                var level = LevelOf((int)area.Type!.Value, stageNumber, 0);
+                var level = LevelOf((int)area.Type, stageNumber, 0);
                 foreach (var requirement in stage.Requirements ?? [])
                 {
                     if (requirement.Type == "Item" && !Currencies.Contains(requirement.TemplateId))

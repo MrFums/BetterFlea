@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.CompilerServices;
+using Il2CppInterop.Runtime;
 using EFT.HandBook;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.Ragfair;
-using SPT.Reflection.Patching;
+using SPTushonka.Reflection.Patching;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,30 +61,35 @@ internal static class LevelLockUi
 
     // ---------- inspect window ----------
 
-    internal enum Attribute
-    {
-        FleaUnlockLevel
-    }
+    // The row's id. 4.1 used an enum of its own, so the game never mistook the row for one of its attributes. Under
+    // IL2CPP the id must be an IL2CPP enum, so it's a value of an unrelated game enum (a handbook node type no node
+    // has). Our row is told apart by the attribute object itself (see StyleUnlockRow).
+    private static Il2CppSystem.Enum _attributeId;
+
+    private static Il2CppSystem.Enum AttributeId =>
+        _attributeId ??= Il2CppSystem.Enum.ToObject(Il2CppType.Of<ENodeType>(), 0x4246).Cast<Il2CppSystem.Enum>();
 
     public static ItemAttribute UnlockAttribute(Item item)
     {
-        var level = item == null ? 0 : FleaStatus.UnlockLevel(item.TemplateId.ToString());
+        var level = item == null ? 0 : FleaStatus.UnlockLevel(item.StringTemplateId);
         if (level <= 0)
         {
             return null;
         }
 
-        return new ItemAttribute(Attribute.FleaUnlockLevel)
+        // The game's attribute callbacks are IL2CPP delegates; the lambdas are converted.
+        return new ItemAttribute(AttributeId)
         {
             Name = "Unlocks on flea market",
-            DisplayNameFunc = () => ClientText.Get("Unlocks on flea market"),
-            StringValue = () => ClientText.Get("{0} Level", level),
-            FullStringValue = () => ClientText.Get("Can be bought and sold on the Flea Market from level {0}.", level),
-            DisplayType = () => EItemAttributeDisplayType.Compact
+            DisplayNameFunc = (Func<string>)(() => ClientText.Get("Unlocks on flea market")),
+            StringValue = (Func<string>)(() => ClientText.Get("{0} Level", level)),
+            FullStringValue = (Func<string>)(() => ClientText.Get("Can be bought and sold on the Flea Market from level {0}.", level)),
+            DisplayType = (Func<EItemAttributeDisplayType>)(() => EItemAttributeDisplayType.Compact)
         };
     }
 
-    public static void StyleUnlockRow(Item item, ViewList<ItemAttribute, CompactCharacteristicPanel> viewers)
+    // unlockRow: the attribute UnlockAttribute made for this window, or null.
+    public static void StyleUnlockRow(Item item, ViewList<ItemAttribute, CompactCharacteristicPanel> viewers, ItemAttribute unlockRow)
     {
         if (viewers == null)
         {
@@ -99,7 +104,7 @@ internal static class LevelLockUi
                 continue;
             }
 
-            var ours = pair.Key?.Id is Attribute;
+            var ours = unlockRow != null && pair.Key != null && pair.Key.Pointer == unlockRow.Pointer;
             var highlight = viewer.transform.Find(HighlightName);
             if (!ours)
             {
@@ -110,11 +115,11 @@ internal static class LevelLockUi
 
             if (highlight == null)
             {
-                var go = new GameObject(HighlightName, typeof(RectTransform));
+                var go = Il2Cpp.NewObject(HighlightName, typeof(RectTransform));
                 go.transform.SetParent(viewer.transform, false);
                 go.transform.SetAsFirstSibling();
                 go.AddComponent<LayoutElement>().ignoreLayout = true;
-                var rect = (RectTransform)go.transform;
+                var rect = Il2Cpp.Rect(go);
                 rect.anchorMin = Vector2.zero;
                 rect.anchorMax = Vector2.one;
                 rect.offsetMin = Vector2.zero;
@@ -125,7 +130,7 @@ internal static class LevelLockUi
                 highlight = go.transform;
             }
 
-            var level = FleaStatus.UnlockLevel(item?.TemplateId.ToString());
+            var level = FleaStatus.UnlockLevel(item?.StringTemplateId);
             highlight.gameObject.SetActive(level > FleaStatus.PlayerLevel);
             if (viewer.Icon != null && LockSprite != null)
             {
@@ -140,7 +145,9 @@ internal static class LevelLockUi
 
     // Live's rule: a category of items shows the lowest level any of them needs, a category of categories the
     // highest of theirs (so the top one says when all of it is open).
-    private static readonly ConditionalWeakTable<HandbookNode, Box> Levels = new ConditionalWeakTable<HandbookNode, Box>();
+    // By the node's IL2CPP pointer: each read of a game object gives a new C# wrapper, so a table keyed by wrapper
+    // (4.1: ConditionalWeakTable) would never find it again. Handbook nodes live as long as the game.
+    private static readonly Dictionary<IntPtr, Box> Levels = new Dictionary<IntPtr, Box>();
 
     private sealed class Box
     {
@@ -157,10 +164,13 @@ internal static class LevelLockUi
 
         if (node.Data.Type == ENodeType.Item)
         {
-            return FleaStatus.UnlockLevel(node.Data.Item?.TemplateId.ToString() ?? node.Data.Id);
+            return FleaStatus.UnlockLevel(node.Data.Item?.StringTemplateId ?? node.Id);
         }
 
-        var box = Levels.GetOrCreateValue(node);
+        if (!Levels.TryGetValue(node.Pointer, out var box))
+        {
+            Levels[node.Pointer] = box = new Box();
+        }
         if (box.Stamp == FleaStatus.LevelsStamp + 1)
         {
             return box.Level;
@@ -226,10 +236,10 @@ internal static class LevelLockUi
 
     private static Transform CreateBadge(NodeBaseView view, Transform row)
     {
-        var go = new GameObject(BadgeName, typeof(RectTransform));
+        var go = Il2Cpp.NewObject(BadgeName, typeof(RectTransform));
         go.transform.SetParent(row, false);
         go.AddComponent<LayoutElement>().ignoreLayout = true;
-        var rect = (RectTransform)go.transform;
+        var rect = Il2Cpp.Rect(go);
         rect.anchorMin = new Vector2(1f, 0f);
         rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(1f, 0.5f);
@@ -246,7 +256,7 @@ internal static class LevelLockUi
 
         if (LockSprite != null)
         {
-            var icon = new GameObject("Icon", typeof(RectTransform));
+            var icon = Il2Cpp.NewObject("Icon", typeof(RectTransform));
             icon.transform.SetParent(go.transform, false);
             var image = icon.AddComponent<Image>();
             image.sprite = LockSprite;
@@ -286,24 +296,26 @@ internal class InspectUnlockPrefixPatch : ModulePatch
 
     // Added to the item's own list just while the rows are made, then taken off again in the postfix.
     [PatchPrefix]
-    public static void Prefix(Item ____item, ref ItemAttribute __state)
+    // IL2CPP: the game's private fields are properties, so Harmony's ____field arguments don't work; read them off __instance.
+    public static void Prefix(ItemSpecificationPanel __instance, ref ItemAttribute __state)
     {
-        __state = LevelLockUi.UnlockAttribute(____item);
+        var item = __instance._item;
+        __state = LevelLockUi.UnlockAttribute(item);
         if (__state != null)
         {
-            ____item.Attributes.Add(__state);
+            item.Attributes.Add(__state);
         }
     }
 
     [PatchPostfix]
-    public static void Postfix(Item ____item, ViewList<ItemAttribute, CompactCharacteristicPanel> ____compactBarAttributeViewers, ItemAttribute __state)
+    public static void Postfix(ItemSpecificationPanel __instance, ItemAttribute __state)
     {
         if (__state != null)
         {
-            ____item.Attributes.Remove(__state);
+            __instance._item?.Attributes.Remove(__state);
         }
 
-        LevelLockUi.StyleUnlockRow(____item, ____compactBarAttributeViewers);
+        LevelLockUi.StyleUnlockRow(__instance._item, __instance._compactBarAttributeViewers, __state);
     }
 }
 

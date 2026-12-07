@@ -1,51 +1,39 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Game-side BepInEx plugin: shows BetterFlea's Flea Market bans and trader purchase locks, and stops listings the server would refuse. -->
+    <!-- Game-side BepInEx plugin: shows BetterFlea's Flea Market bans and trader purchase locks, and stops listings the server would refuse.
+         SPT 5.0: the game is IL2CPP, so this is a BepInEx 6 IL2CPP plugin on .NET 10, built against BepInEx's interop assemblies. -->
     <PropertyGroup>
-        <TargetFramework>netstandard2.1</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <AssemblyName>BetterFlea.Client</AssemblyName>
         <RootNamespace>BetterFlea.Client</RootNamespace>
         <LangVersion>latest</LangVersion>
         <Nullable>disable</Nullable>
-        <Version>2.7.0</Version>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Version>3.0.0</Version>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <GenerateDocumentationFile>false</GenerateDocumentationFile>
+        <DebugType>none</DebugType>
         <!-- Don't put this PC's folder path into the built DLL. -->
         <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
-    </PropertyGroup>
 
-    <!-- Build with: dotnet build -p:GameDir="C:\path\to\SPT" (the game folder with EscapeFromTarkov.exe). -->
-    <PropertyGroup>
-        <Managed>$(GameDir)\EscapeFromTarkov_Data\Managed</Managed>
-        <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
-        <SptPlugins>$(GameDir)\BepInEx\plugins\spt</SptPlugins>
-        <PluginOutputDir>$(GameDir)\BepInEx\plugins\BetterFlea</PluginOutputDir>
+        <!-- The SPT 5.0 folder comes from ..\spt-path.txt (gitignored), or pass -p:SPTPath=...
+             The game must have been started once, so BepInEx has made BepInEx\interop. -->
+        <SPTPath Condition="'$(SPTPath)' == '' And Exists('$(MSBuildThisFileDirectory)..\spt-path.txt')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\spt-path.txt').Trim())</SPTPath>
+        <BepInEx>$(SPTPath)\BepInEx</BepInEx>
     </PropertyGroup>
 
     <ItemGroup>
-        <Reference Include="Assembly-CSharp" HintPath="$(Managed)\Assembly-CSharp.dll" Private="false" />
-        <Reference Include="Comfort" HintPath="$(Managed)\Comfort.dll" Private="false" />
-        <Reference Include="ItemComponent.Types" HintPath="$(Managed)\ItemComponent.Types.dll" Private="false" />
-        <Reference Include="UnityEngine" HintPath="$(Managed)\UnityEngine.dll" Private="false" />
-        <Reference Include="UnityEngine.CoreModule" HintPath="$(Managed)\UnityEngine.CoreModule.dll" Private="false" />
-        <Reference Include="Unity.TextMeshPro" HintPath="$(Managed)\Unity.TextMeshPro.dll" Private="false" />
-        <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Managed)\UnityEngine.TextRenderingModule.dll" Private="false" />
-        <Reference Include="UnityEngine.UI" HintPath="$(Managed)\UnityEngine.UI.dll" Private="false" />
-        <Reference Include="Sirenix.Serialization" HintPath="$(Managed)\Sirenix.Serialization.dll" Private="false" />
-        <Reference Include="Newtonsoft.Json" HintPath="$(Managed)\Newtonsoft.Json.dll" Private="false" />
-        <Reference Include="BepInEx" HintPath="$(BepInExCore)\BepInEx.dll" Private="false" />
-        <Reference Include="0Harmony" HintPath="$(BepInExCore)\0Harmony.dll" Private="false" />
-        <Reference Include="spt-common" HintPath="$(SptPlugins)\spt-common.dll" Private="false" />
-        <Reference Include="spt-reflection" HintPath="$(SptPlugins)\spt-reflection.dll" Private="false" />
+        <Reference Include="$(BepInEx)\core\BepInEx.Core.dll" Private="false" />
+        <Reference Include="$(BepInEx)\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+        <Reference Include="$(BepInEx)\core\Il2CppInterop.Runtime.dll" Private="false" />
+        <Reference Include="$(BepInEx)\core\Il2CppInterop.Common.dll" Private="false" />
+        <Reference Include="$(BepInEx)\core\0Harmony.dll" Private="false" />
+        <Reference Include="$(BepInEx)\plugins\sptushonka\SPTushonka.Common.dll" Private="false" />
+        <Reference Include="$(BepInEx)\plugins\sptushonka\SPTushonka.Reflection.dll" Private="false" />
+        <Reference Include="$(BepInEx)\interop\*.dll" Private="false" />
     </ItemGroup>
 
-    <Target Name="NeedsGameDir" BeforeTargets="ResolveAssemblyReferences" Condition=" '$(GameDir)' == '' ">
-        <Error Text="Set GameDir to your SPT game folder: dotnet build -p:GameDir=&quot;C:\path\to\SPT&quot;" />
-    </Target>
-
-    <!-- Copies the plugin into the game. Close the game first, it locks the file while running. -->
-    <Target Name="DeployToGame" AfterTargets="AfterBuild">
-        <MakeDir Directories="$(PluginOutputDir)" />
-        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(PluginOutputDir)" ContinueOnError="true" />
+    <Target Name="NeedsSptPath" BeforeTargets="ResolveAssemblyReferences" Condition=" '$(SPTPath)' == '' ">
+        <Error Text="Put your SPT 5.0 folder in spt-path.txt, or build with -p:SPTPath=&quot;C:\path\to\SPT&quot;" />
     </Target>
 </Project>

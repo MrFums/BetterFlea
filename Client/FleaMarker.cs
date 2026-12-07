@@ -1,11 +1,14 @@
+using System;
 using System.Collections.Generic;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.DragAndDrop;
 using EFT.Utilities;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
 namespace BetterFlea.Client;
 
@@ -65,18 +68,20 @@ internal static class FleaMarker
         marker.Image.color = banned ? BannedColour : BoughtColour;
         marker.Text = banned ? Tags.FleaBanned : Tags.BoughtFromTrader;
         marker.Remember(panel, cell, item, tooltip);
-        marker.Cell = cell != null ? (RectTransform)cell.transform : null;
+        marker.Cell = cell != null ? Il2Cpp.Rect(cell) : null;
         marker.CountText = cell != null && cell.BottomPanel != null ? cell.BottomPanel.ItemValue : null;
         marker.Insured = cell != null && cell.BottomPanel != null && cell.BottomPanel.InsuredIcon != null
-            ? cell.BottomPanel.InsuredIcon.transform as RectTransform
+            ? Il2Cpp.Rect(cell.BottomPanel.InsuredIcon)
             : null;
         marker.RepairBuff = cell != null && cell.BottomPanel != null && cell.BottomPanel.RepairBuffIcon != null
             ? cell.BottomPanel.RepairBuffIcon.rectTransform
             : null;
         // An equipped gun (and a flea offer's item) shows a durability bar along the bottom.
-        var durability = cell is SlotItemView slotItem ? slotItem._durabilitySlider : cell is RagfairOfferItemView offerItem ? offerItem._durabilitySlider : null;
-        marker.Durability = durability != null ? durability.transform as RectTransform : null;
-        marker.Mastery = cell is SlotItemView gun ? gun._masteringLabel : null;
+        var slotItem = cell != null ? cell.TryCast<SlotItemView>() : null;
+        var offerItem = cell != null && slotItem == null ? cell.TryCast<RagfairOfferItemView>() : null;
+        var durability = slotItem != null ? slotItem._durabilitySlider : offerItem != null ? offerItem._durabilitySlider : null;
+        marker.Durability = durability != null ? Il2Cpp.Rect(durability) : null;
+        marker.Mastery = slotItem != null ? slotItem._masteringLabel : null;
         marker.transform.SetAsLastSibling();
         marker.gameObject.SetActive(true);
         marker.Follow();
@@ -209,11 +214,11 @@ internal static class FleaMarker
             size *= InspectScale;
         }
 
-        var go = new GameObject(ObjectName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+        var go = Il2Cpp.NewObject(ObjectName, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
         go.transform.SetParent(host, false);
         go.GetComponent<LayoutElement>().ignoreLayout = true;
 
-        var rect = (RectTransform)go.transform;
+        var rect = Il2Cpp.Rect(go);
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(1f, 0.5f);
         rect.sizeDelta = size;
@@ -227,8 +232,9 @@ internal static class FleaMarker
         marker.Image = image;
 
         var hover = go.AddComponent<HoverTrigger>();
-        hover.OnHoverStart += _ => marker.ShowTooltip();
-        hover.OnHoverEnd += _ => marker.HideTooltip();
+        // IL2CPP events are add_ methods taking IL2CPP delegates; the lambdas are converted.
+        hover.add_OnHoverStart((Action<PointerEventData>)(_ => marker.ShowTooltip()));
+        hover.add_OnHoverEnd((Action<PointerEventData>)(_ => marker.HideTooltip()));
         return marker;
     }
 
@@ -246,12 +252,18 @@ internal static class FleaMarker
         return _icon;
     }
 
+    // Injected into IL2CPP (Plugin.Load registers it), so it needs this constructor.
     internal class Marker : MonoBehaviour
     {
         private const float Gap = 2f;
         private const float Padding = 2f;
 
-        private static readonly Vector3[] Corners = new Vector3[4];
+        public Marker(IntPtr pointer) : base(pointer)
+        {
+        }
+
+        // An IL2CPP array: Unity fills it in. A C# array would only have a copy filled.
+        private static readonly Il2CppStructArray<Vector3> Corners = new Il2CppStructArray<Vector3>(4);
 
         public Image Image;
         public string Text;
@@ -294,8 +306,8 @@ internal static class FleaMarker
                 return;
             }
 
-            var rect = (RectTransform)transform;
-            var parent = (RectTransform)rect.parent;
+            var rect = transform.Cast<RectTransform>();
+            var parent = rect.parent.Cast<RectTransform>();
             var width = rect.rect.width;
             var height = rect.rect.height;
 
@@ -351,8 +363,8 @@ internal static class FleaMarker
         // An equipped gun: right of its mastery level, like the inspect window has it.
         private void FollowMastery()
         {
-            var rect = (RectTransform)transform;
-            var parent = (RectTransform)rect.parent;
+            var rect = transform.Cast<RectTransform>();
+            var parent = rect.parent.Cast<RectTransform>();
             var width = rect.rect.width;
 
             var bounds = Mastery.textBounds;
@@ -380,8 +392,8 @@ internal static class FleaMarker
                 return;
             }
 
-            var rect = (RectTransform)transform;
-            var parent = (RectTransform)rect.parent;
+            var rect = transform.Cast<RectTransform>();
+            var parent = rect.parent.Cast<RectTransform>();
 
             Panel._questIconImage.rectTransform.GetWorldCorners(Corners);
             var boxBottomLeft = parent.InverseTransformPoint(Corners[0]);

@@ -13,9 +13,10 @@ namespace BetterFlea.Selling;
 
 // POST /betterflea/item-price for the Price Check plugin: the normal flea price of one item with its parts, the same
 // number a listing of it is measured against. The body is the item and its children as the game has them (plain
-// JSON, not zlib), so it also works for items that aren't in the stash yet, like loot in a raid.
+// JSON, zlib, or shuffled as the 5.0 game sends it: see ClientWire), so it also works for items that aren't in the
+// stash yet, like loot in a raid.
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload)]
-public class ItemPriceRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpListener
+public class ItemPriceRoute(JsonUtil jsonUtil, ItemHelper itemHelper, RequestEncryptionUtil encryption) : IHttpListener
 {
     public const string Path = "/betterflea/item-price";
 
@@ -33,8 +34,7 @@ public class ItemPriceRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpLis
         double? price = null;
         try
         {
-            using var reader = new StreamReader(context.Request.Body);
-            var items = jsonUtil.Deserialize<List<Item>>(await reader.ReadToEndAsync(cancellationToken));
+            var items = jsonUtil.Deserialize<List<Item>>(await ClientWire.ReadBodyAsync(context, encryption, cancellationToken));
             if (items is { Count: > 0 and <= MostItems } && items.All(item => itemHelper.GetItem(item.Template).Key))
             {
                 price = SaleDelayGate.NormalPrice(items);
@@ -45,8 +45,7 @@ public class ItemPriceRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpLis
             DebugLog.Write(() => $"Item price: could not read the request ({ex.Message})");
         }
 
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync(jsonUtil.Serialize(new ItemPrice { Price = Math.Round(price ?? 0) }) ?? "{}", cancellationToken);
+        await ClientWire.WriteJsonAsync(context, encryption, jsonUtil.Serialize(new ItemPrice { Price = Math.Round(price ?? 0) }), cancellationToken);
     }
 
     public sealed class ItemPrice
@@ -61,7 +60,7 @@ public class ItemPriceRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpLis
 // The answer is {"Prices":[...]} in the same order; an item too big or with a template the server doesn't know gets 0,
 // and a body that can't be read gets an empty list.
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload)]
-public class ItemPricesRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpListener
+public class ItemPricesRoute(JsonUtil jsonUtil, ItemHelper itemHelper, RequestEncryptionUtil encryption) : IHttpListener
 {
     public const string Path = "/betterflea/item-prices";
 
@@ -78,8 +77,7 @@ public class ItemPricesRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpLi
         var prices = new List<double>();
         try
         {
-            using var reader = new StreamReader(context.Request.Body);
-            var batch = jsonUtil.Deserialize<List<List<Item>>>(await reader.ReadToEndAsync(cancellationToken));
+            var batch = jsonUtil.Deserialize<List<List<Item>>>(await ClientWire.ReadBodyAsync(context, encryption, cancellationToken));
             foreach (var items in (batch ?? []).Take(MostPerRequest))
             {
                 double? price = null;
@@ -104,8 +102,7 @@ public class ItemPricesRoute(JsonUtil jsonUtil, ItemHelper itemHelper) : IHttpLi
             DebugLog.Write(() => $"Item prices: could not read the request ({ex.Message})");
         }
 
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync(jsonUtil.Serialize(new ItemPrices { Prices = prices }) ?? "{}", cancellationToken);
+        await ClientWire.WriteJsonAsync(context, encryption, jsonUtil.Serialize(new ItemPrices { Prices = prices }), cancellationToken);
     }
 
     public sealed class ItemPrices

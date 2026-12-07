@@ -9,11 +9,23 @@
   - The base game's list and single items don't need the mod scan, so they don't slow down startup with lots of mods.
   - Without the new settings, bans are exactly as before.
 
+## 3.0.0
+
+For SPT 5.0. Better Flea 2.x stays the version for SPT 4.1.
+
+**Changes**
+- Works on SPT 5.0. The game plugin is rebuilt for 5.0's game, which runs under IL2CPP with BepInEx 6.
+- The plugin's settings file is new. Set `ShowFleaBannedIcon` and `ShowTraderIcon` again if you changed them.
+- SPT 5.0 has its own flea level lock, by item category, and it's on by default. While Better Flea's level lock is on, SPT's is switched off, so the two can't disagree. With Better Flea's off, SPT's works as in plain SPT 5.0, including in Better Flea's faster flea search.
+- SPT 5.0 now tells the game about a new flea rating itself, so Better Flea no longer sends it too (no double message).
+- The API routes now answer the way SPT 5.0's own routes do (see the API guide). Read them with `RequestHandler`, or send `responsecompressed: 0` to get plain JSON.
+- Live trader prices: Better Flea knows SPT 5.0's own trader cuts, so it no longer reports that "another mod changed what these traders pay" on a plain install.
+- SPT 4.1's tiered flea is gone in 5.0, so Better Flea no longer checks for it.
+
 ## 2.7.0
 
 **New**
-- **Market events** (Market tab, `marketEvents`, off): now and then part of the market moves for a few hours. 26 events: Bitcoin crash (graphics cards 25-40% cheaper, more of them), mining craze (graphics cards 25-45% dearer), medical shortage, stim stash dumped, ammo shortage and ammo glut (one calibre), fuel crisis, key hype, hideout rush, valuables dumped, electronics glut, gunsmith weekend, armour panic, food and water shortage, flea sale, inflation, wipe rumours, suppressor meta, night raids and grenade surplus.
-  - Some are about one item, picked when they start: a streamer runs a gun all week (that gun 20-40% dearer), patch notes nerf a gun, a YouTube video calls an armour the best in the game, a helmet tier list, a streamer shows the loot behind a key, everyone's on a quest that wants one item. The card names the item.
+- **Market news** (Market tab, `marketEvents`, on): now and then part of the market moves for a few hours. 15 events: Bitcoin crash (graphics cards 25-40% cheaper, more of them), mining craze (graphics cards 25-45% dearer), medical shortage, stim stash dumped, ammo shortage (one calibre 25-50% dearer), fuel crisis, key hype, hideout rush, valuables dumped, electronics glut, gunsmith weekend, armour panic, food and water shortage, flea sale and inflation.
   - Prices ease in and out over the first and last part of an event. Offers already up move with them, so old stock never becomes a free deal when prices jump, and old prices don't sit over everyone else's when they fall.
   - A shortage means fewer offers and players' own listings of those items sell faster; a glut means more offers and slower sales.
   - About one event every ten hours (`chancePerHour` 0.1), at most 2 at once, each 3 to 10 hours. `strength` scales the swings; single events can be switched off.
@@ -21,16 +33,16 @@
 - **Regular sellers** (Market tab, `regularSellers`, on): 30 regulars with high flea ratings (mostly a few hundred, now and then over 2,000) and Edge of Darkness or Unheard badges. Each deals in one or two kinds of item (keys, ammo, meds, barter goods, gear, guns...) and prices them their own way: some always a little cheap, some fair, some always a bit dear. 8% of the offers of what they deal in are theirs. They keep their name, rating, badge and seller id for good (`data/regular-sellers.json`).
 - **Dogtag barters** (Market tab, `barterOffers.dogtagChance`, 0.25): a quarter of barter offers worth 25,000 roubles or more want PMC dogtags of a level or higher instead of items, as on live. Mostly level 15 and up, either side or one. The count makes up the offer's value. Barters are still rare (1 in 200 offers).
 - **Listing limits like live** (Selling tab, `listingLimits`, on): live's per-item limits from the game's own data. At most 5 graphics cards, LEDX, Labs keycards, military electronics and some other valuables listed at once, and 1 case, keycard (other than Labs) or rare key. The game's add-offer window already checked these; the server now does too, so quick-sell mods can't go round them, with the game's own message. Other sellers' offers keep to the same limits. Off: no limits anywhere (players restart their game).
-  - Quick-sell mods such as Flogger list a whole stack in one go. The client plugin now keeps such a listing to what fits under the limit, lists that, and shows the game's limit message with how many went up, instead of the server refusing all of it. A pack (sell in one piece) is still all or nothing.
 - **Your sales** (Stocks tab): pick your name to see every flea sale you made: what each sold for against Better Flea's normal price for it (condition included, when it sold), how long it took, and totals. Players' sales are now saved as they happen, not once an hour.
 
 **Changes**
 - **Wipe Cycle, more progression** (Economy tab, all on with the Wipe Cycle, which the Live progression style turns on):
   - **What players need** (`playerNeeds`): what the players on the server still need for their next hideout upgrades and the quests they're on costs more, +10% for each player who needs it, up to +25%, and sells faster. Counts anyone who played in the last day. The Economy tab lists it.
-- Market events and what players need never lift a price past what a trader sells the item for (any trader, money offers), so buying it from the trader and listing it on the flea doesn't pay. The Wipe Cycle already worked this way. Falls aren't held back, and items no trader sells rise in full.
   - **Late-wipe gear scarce early** (`scarceEarly`): early in the wipe there are fewer offers of class 5 and 6 armour, the best ammo and guns, dear stims and graphics cards (down to a third), filling up by about level 35.
   - **Gun builds follow the wipe** (`buildsFollowWipe`): early on guns are mostly stock and stripped with few modded builds; later, more modded ones.
-- The Chaos style turns market events on, with more and bigger events. Base SPT turns regular sellers off.
+- The Chaos style has more and bigger market news. Base SPT turns market news and regular sellers off.
+
+## 2.6.3
 
 **Fixes**
 - A Surv12 cost the same whatever was left in it, on generated offers, on your own listings and in Price Index. Sugar did the same, and a worn Gzhel-K cost nearly what a new one does (only its plates counted). SPT's flea settings price all three as new at any condition. Better Flea now takes them off that list (and any med, food, drink, fuel, key, repair kit, armour or gun another mod puts there), so their condition counts like every other item's.

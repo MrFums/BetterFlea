@@ -56,6 +56,7 @@ public class LiveSettings(
             BetterFleaLoad.ApplyFoundInRaidOnly(configManager, globalTable);
             BetterFlea.Selling.FleaAccess.Apply(configManager, globalTable);
             BetterFlea.Selling.ListingLimits.Apply(configManager, globalTable);
+            BetterFlea.Flea.LevelLock.ApplySptLock(globalTable);
             ListingCountGate.ForgetCaches();
             OnDemandOffers.SettingsChanged();
             OfferLifecycle.SettingsChanged();
@@ -263,16 +264,16 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
             : english;
     }
 
-    private string ItemShortName(MongoId tpl)
-    {
-        var id = tpl.ToString();
-        return Localised(id + " ShortName", (locales.GetLocaleDb("en") ?? []).GetValueOrDefault(id + " ShortName", ItemName(tpl)));
-    }
-
     private string ItemName(MongoId tpl)
     {
         var id = tpl.ToString();
         return Localised(id + " Name", (locales.GetLocaleDb("en") ?? []).GetValueOrDefault(id + " Name", id));
+    }
+
+    private string ItemShortName(MongoId tpl)
+    {
+        var id = tpl.ToString();
+        return Localised(id + " ShortName", (locales.GetLocaleDb("en") ?? []).GetValueOrDefault(id + " ShortName", ItemName(tpl)));
     }
 
     // The Economy tab: live price status, the Wipe Cycle's level, what moves most at a level (?level=30), and one

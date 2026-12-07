@@ -8,7 +8,10 @@ show and sell matches the flea.
 ## The basics
 
 - The routes are on the SPT server, at the server's address (`https://127.0.0.1:6969` locally).
-- They need no login, and answer plain JSON (not zlib-compressed like SPT's own routes).
+- They need no login.
+- **SPT 5.0 (Better Flea 3.0.0 and newer):** they answer the way SPT 5.0's own routes do, as the game client expects: zlib JSON, framed and shuffled. SPTushonka's `RequestHandler` (`SPTushonka.Common.Http`) undoes that for you. Request bodies can be plain JSON, zlib, or what `RequestHandler.PostJson` sends.
+- For a plain JSON answer (curl, a browser tool, tests), send the header `responsecompressed: 0`, as with SPT's own routes.
+- On SPT 4.1 (Better Flea 2.x) they answered plain JSON.
 - From a BepInEx plugin, use SPT's `RequestHandler`, which sends the player's session for you.
 - **These routes and their shapes won't change without a note in the changelog.**
 - If a route isn't there (Better Flea not installed, or too old), the server answers with an error or a 404. Fall back
@@ -44,8 +47,9 @@ item doesn't have to be in anyone's stash.
 a reply of `{"Price":0}` tells you the route is there.
 
 ```csharp
-var json = RequestHandler.PostJson("/betterflea/item-price", JsonConvert.SerializeObject(items));
-var price = JsonConvert.DeserializeObject<JObject>(json)?["Price"]?.Value<double>() ?? 0;
+// SPT 5.0 (SPTushonka.Common.Http, System.Text.Json)
+var json = RequestHandler.PostJson("/betterflea/item-price", JsonSerializer.Serialize(items));
+var price = JsonDocument.Parse(json).RootElement.GetProperty("Price").GetDouble();
 ```
 
 ## Item prices (many at once)

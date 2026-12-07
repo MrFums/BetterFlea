@@ -12,3 +12,6 @@ dist/
 Directory.Build.targets
 Assets/
 data/
+
+# Local only: this PC's SPT 5.0 folder
+spt-path.txt

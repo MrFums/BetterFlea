@@ -23,7 +23,7 @@ Everything can be turned off or tuned in the settings.
 **The full guide:** [Docs](Docs/README.md) explains every setting, how SPT and Better Flea price items (handbook, trader cuts, the flea fee, guns, armour), how the SPT quest tree locks trader items, selling, advice for mod authors and the API.
 
 ## What you need
-- SPT 4.1.x. Fika compatible.
+- SPT 5.0 (Better Flea 3.x). Better Flea 2.x is for SPT 4.1.x. Fika: not tested on 5.0 yet.
 - Better Flea has 2 parts. **The server needs part 1. Every real player needs part 2.**
 
 | Part | Folder | Who installs it |

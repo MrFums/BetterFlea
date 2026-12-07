@@ -10,7 +10,7 @@ namespace BetterFlea.Selling;
 // GET /betterflea/flip-notice for the client plugin, right after a listing: the flip penalty on it, if it has one,
 // so the game can show it on screen. Each notice is given out once.
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload)]
-public class FlipNoticeRoute(JsonUtil jsonUtil) : IHttpListener
+public class FlipNoticeRoute(JsonUtil jsonUtil, RequestEncryptionUtil encryption) : IHttpListener
 {
     public const string Path = "/betterflea/flip-notice";
 
@@ -20,8 +20,7 @@ public class FlipNoticeRoute(JsonUtil jsonUtil) : IHttpListener
     public async Task HandleAsync(MongoId sessionId, HttpContext context, CancellationToken cancellationToken)
     {
         var notice = FlipPenaltyGate.TakeNotice(sessionId) ?? new FlipNotice();
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync(jsonUtil.Serialize(notice) ?? "{}", cancellationToken);
+        await ClientWire.WriteJsonAsync(context, encryption, jsonUtil.Serialize(notice), cancellationToken);
     }
 }
 

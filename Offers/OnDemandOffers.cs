@@ -181,8 +181,6 @@ internal static class OnDemandOffers
         LastLooked.TryGetValue(tpl, out var looked)
         && Stopwatch.GetElapsedTime(looked).TotalSeconds < Settings.KeepSeconds;
 
-    public static bool TieredFleaOn => _ragfairConfig?.TieredFlea.Enabled == true;
-
     public static IEnumerable<RagfairOffer> OffersOf(HashSet<MongoId> items) =>
         items.SelectMany(tpl => _offers!.GetOffersOfType(tpl) ?? []);
 
@@ -553,6 +551,12 @@ public class FillOnSearchPatch : AbstractPatch
     private static readonly PassesFilters? Passes = Bind<PassesFilters>("PassesSearchFilterCriteria");
     private static readonly Displayable? IsDisplayable = Bind<Displayable>("IsDisplayableOffer");
 
+    // SPT 5.0: a player offer of an item the player is below the level for is handed over as a locked copy (its flea
+    // lock by handbook category, RagfairLevelService). SPT's own GetValidOffers does that, so this one does too.
+    private delegate RagfairOffer LockBelowLevel(RagfairOfferHelper helper, RagfairOffer offer, PmcData pmc);
+
+    private static readonly LockBelowLevel? LockWhenBelowLevel = Bind<LockBelowLevel>("LockWhenBelowLevel");
+
     private static T? Bind<T>(string name) where T : Delegate =>
         typeof(RagfairOfferHelper).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic) is { } method
             ? (T?)Delegate.CreateDelegate(typeof(T), method, throwOnBindFailure: false)
@@ -569,8 +573,8 @@ public class FillOnSearchPatch : AbstractPatch
     {
         OnDemandOffers.FillUp(itemsToAdd);
 
-        // Tiered flea copies offers per player, leave it to SPT.
-        if (Passes is null || IsDisplayable is null || OnDemandOffers.TieredFleaOn)
+        // Any of SPT's methods missing: leave the search to SPT. (SPT 5.0 has no tiered flea; 4.1 left it to SPT.)
+        if (Passes is null || IsDisplayable is null || LockWhenBelowLevel is null)
         {
             return true;
         }
@@ -583,7 +587,7 @@ public class FillOnSearchPatch : AbstractPatch
             if (root is not null && Passes(__instance, searchRequest, offer, root, pmcData)
                 && IsDisplayable(__instance, searchRequest, itemsToAdd, traderAssorts, offer, root, pmcData, fleaBanned))
             {
-                result.Add(offer);
+                result.Add(LockWhenBelowLevel(__instance, offer, pmcData));
             }
         }
 

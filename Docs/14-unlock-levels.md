@@ -35,11 +35,16 @@ card from 40. Off by default; the **Live progression** flea style turns it on, o
   you list counts, not what's in or on it.
 - When building a gun from the flea, a locked part is left out instead of offered.
 
-## Why not SPT's own
+## SPT's own level lock
 
-SPT has a built-in version (`tieredFlea` in `ragfair.json`), but it copies every offer on the flea for every search.
-Better Flea looks only at the page of offers a player is shown, and copies only the locked ones, for that player alone.
-That's cheaper, and safe in co-op.
+SPT 5.0 has a level lock of its own, on by default (`RagfairMinUserLevelByCategory` in the game's globals). It locks
+whole handbook categories, at levels from 20 to 99. Better Flea's locks single items at the real game's levels.
+
+- **Better Flea's level lock on:** SPT's is switched off, so the two never disagree about an item, and
+  `allowSellingBelowLevel` works. It's switched back on when you turn Better Flea's off.
+- **Better Flea's level lock off:** SPT's applies, as in plain SPT 5.0.
+
+Players see the change the next time they log in.
 
 ## What the plugin shows
 

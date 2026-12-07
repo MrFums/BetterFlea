@@ -1686,7 +1686,7 @@ internal static partial class PresetOfferGate
             // what the factory gun has that people don't take off, a muzzle device on a swapped barrel, and the optic
             // on a scope mount.
             state.Factory.TryGetValue((parentTpl, slot.Name), out var factoryPart);
-            var required = slot.Required.GetValueOrDefault(false);
+            var required = slot.Required;
             var isScope = slot.Name.StartsWith("mod_scope", StringComparison.Ordinal);
 
             // Optics and top mounts go on after the rest (PlaceOptics).
