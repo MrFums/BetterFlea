@@ -1,6 +1,9 @@
 using BetterFlea.Offers;
+using System.Reflection;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
+using SPTarkov.Reflection.Patching;
+using SPTarkov.Server.Core.Helpers.Ragfair;
 using SPTarkov.Server.Core.Helpers.Items;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
@@ -72,6 +75,11 @@ public class FleaCategoryFilter(
                 item.Properties.CanSellOnRagfair = true;
                 LiftInserts(item, items);
                 ragfairConfig.Dynamic.Blacklist.Custom.Remove(entry.Id);
+                if (itemHelper.IsOfBaseclass(entry.Id, BaseClasses.MOB_CONTAINER))
+                {
+                    AllowedContainers.Add(entry.Id);
+                }
+
                 forced++;
             }
             else
@@ -80,6 +88,14 @@ public class FleaCategoryFilter(
                 bannedPerCategory[reason] = bannedPerCategory.GetValueOrDefault(reason) + 1;
                 blocked++;
             }
+        }
+
+        if (AllowedContainers.Count > 0 && !_containerPatchOn)
+        {
+            _itemHelper = itemHelper;
+            _ragfairConfig = ragfairConfig;
+            new AllowedContainerPatch().Enable();
+            _containerPatchOn = true;
         }
 
         // An item allowed on its own in the tree counts as allowed by id here too.
@@ -131,6 +147,44 @@ public class FleaCategoryFilter(
         BaseClasses.MOB_CONTAINER,
         new("5b3f15d486f77432d0509248") // armbands
     ];
+
+    // SPT never makes flea offers of secure containers, whatever the bans say: its item check puts them with stashes
+    // and loot boxes, which can't be traded (ItemHelper's default invalid base types), so allowing one on its own
+    // (allowedItems, or set to allow in the tree) did nothing. One allowed that way gets past that one check
+    // (AllowedContainerPatch); everything else SPT checks still applies.
+    private static readonly HashSet<MongoId> AllowedContainers = [];
+    private static bool _containerPatchOn;
+    private static ItemHelper? _itemHelper;
+    private static RagfairConfig? _ragfairConfig;
+    private static HashSet<MongoId>? _invalidButContainers;
+
+    public static bool IsAllowedContainer(TemplateItem item)
+    {
+        if (!AllowedContainers.Contains(item.Id) || _itemHelper is null || _ragfairConfig is null)
+        {
+            return false;
+        }
+
+        var blacklist = _ragfairConfig.Dynamic.Blacklist;
+        if ((blacklist.EnableBsgList && item.Properties?.CanSellOnRagfair != true) || blacklist.Custom.Contains(item.Id)
+            || (blacklist.EnableCustomItemCategoryList && blacklist.CustomItemCategoryList.Contains(item.Parent)))
+        {
+            return false;
+        }
+
+        _invalidButContainers ??= InvalidBaseTypesButContainers();
+        return _itemHelper.IsValidItem(item, _invalidButContainers);
+    }
+
+    private static HashSet<MongoId> InvalidBaseTypesButContainers()
+    {
+        var sptTypes = typeof(ItemHelper).GetField("_defaultInvalidBaseTypes", BindingFlags.Static | BindingFlags.NonPublic)?.GetValue(null)
+            as IEnumerable<MongoId>;
+        var types = sptTypes?.ToHashSet()
+            ?? [BaseClasses.LOOT_CONTAINER, BaseClasses.STASH, BaseClasses.SORTING_TABLE, BaseClasses.INVENTORY, BaseClasses.STATIONARY_CONTAINER, BaseClasses.POCKETS];
+        types.Remove(BaseClasses.MOB_CONTAINER);
+        return types;
+    }
 
     private bool NeverSold(MongoId tpl) =>
         itemHelper.IsOfBaseclasses(tpl, NeverSoldKinds) || itemHelper.IsDogtag(tpl) || !BetterFlea.Prices.LivePrices.IndexPrices(tpl);
@@ -367,5 +421,20 @@ public class FleaCategoryFilter(
         }
 
         return set;
+    }
+}
+
+public class AllowedContainerPatch : AbstractPatch
+{
+    protected override MethodBase GetTargetMethod() =>
+        typeof(RagfairServerHelper).GetMethod(nameof(RagfairServerHelper.IsItemValidRagfairItem), BindingFlags.Instance | BindingFlags.Public)!;
+
+    [PatchPostfix]
+    public static void Postfix(KeyValuePair<bool, TemplateItem?> itemDetails, ref bool __result)
+    {
+        if (!__result && itemDetails is { Key: true, Value: { } item } && FleaCategoryFilter.IsAllowedContainer(item))
+        {
+            __result = true;
+        }
     }
 }

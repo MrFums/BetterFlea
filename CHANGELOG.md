@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.8.0 (beta)
 
 **New**
 - **Bans down to one item** (Bans tab, Base game and mods): the base game is now its own list, above the mods. Open a list, then a category, then every item in it, and set the whole list, a category or one item to ban or allow. An item beats its category, and a category beats the whole list, so "no guns but the M4A1" or "everything WTT Armory adds but one rifle" is a couple of clicks. A list, category or item changed from its default shows in green with a dot, also while it's closed. Single items are saved in `modItemOverrides` (flea.jsonc). Like every ban, it needs a server restart, and a game restart for players. Thanks to mattpsvreis for the idea (PR #11).
@@ -8,6 +8,12 @@
   - An item allowed on its own also counts as allowed for SPT's dev and test items, like an allowed item.
   - The base game's list and single items don't need the mod scan, so they don't slow down startup with lots of mods.
   - Without the new settings, bans are exactly as before.
+
+**Fixes**
+- The server could stop at startup while making the flea ("Operations that change non-concurrent collections must have exclusive access"), mostly with lots of modded items (more often with `ignoreForTraderLoops` on, but not only then). SPT makes flea offers on several threads, and the price floor asked SPT's handbook for prices that SPT then adds to a list that only one thread may change at a time. Better Flea now looks up every item's handbook price once, on one thread, before offers are made (and before each remake of the flea), and builds its trader price lists one thread at a time. Restarting the server used to get past it.
+- Secure containers in Always allowed (or allowed on their own on the Bans tab) never showed up on the flea. SPT's own item check never lets secure containers onto the flea, whatever the bans say. An allowed one now gets past that check; everything else SPT checks still applies.
+- With Better Flea pricing on, SPT still cut some items' prices down to 6 times their handbook price (11 for electronics), its limit for prices it can't trust. The T-7 thermal, 12M in Better Flea's prices, sold for about 2.9M; nine weapon mods (PMAG D-60, Lancer L7AWM magazine, UNV DLOC-IRD mount and others) were cut by 5-55%. Better Flea's own prices are no longer cut; SPT's and live prices, and modded items, still are (issue #10).
+- A barter for a very dear item could ask for far less than it's worth: at most 20 of the dearest common or rare barter item (20 water filters, 2.2M, for a 12M item). Such an offer now stays a money offer.
 
 ## 2.7.0
 

@@ -40,7 +40,7 @@ public class DynamicPricePatchesLoad(
             configManager.Load();
         }
 
-        PriceGate.Bind(configManager, itemHelper, handbookHelper, tradersTable, ragfairConfig);
+        PriceGate.Bind(configManager, itemHelper, handbookHelper, tradersTable, templateTable, ragfairConfig);
         BookPrice.Bind(itemHelper, handbookHelper, ragfairConfig, ragfairPriceService);
         SellerPricing.Bind(configManager, itemHelper, ragfairOfferService);
         QuestDifficulty.Bind(templateTable, tradersTable, questConfig, handbookHelper, itemHelper);
@@ -48,13 +48,16 @@ public class DynamicPricePatchesLoad(
         EmptyFuelPricing.Bind(configManager, itemHelper, handbookHelper, ragfairPriceService);
         new DynamicPricePatch().Enable();
         new HighestTraderPricePatch().Enable();
+        new IndexPriceCapPatch().Enable();
+        PriceGate.FillHandbookCache();
         return Task.CompletedTask;
     }
 }
 
 // One of an item's normal flea price the way SPT prices an offer of it, before condition, drift and its random
 // spread: never under what a trader pays, SPT's own multiplier for it (marked keys), and a mod or electronic whose
-// flea price is silly next to its handbook price capped the way SPT caps it. Without the cap a modded muzzle with a
+// flea price is silly next to its handbook price capped the way SPT caps it (not Better Flea's own prices, see
+// IndexPriceCapPatch). Without the cap a modded muzzle with a
 // 1.4M flea price and 42k offers looked like a 97% off deal, and could be listed for a fortune as "normal".
 internal static class BookPrice
 {
@@ -94,7 +97,7 @@ internal static class BookPrice
 
         foreach (var (baseClass, cap) in dynamic?.UnreasonableModPrices ?? [])
         {
-            if (cap.Enabled && price > 1 && _itemHelper!.IsOfBaseclass(tpl, baseClass))
+            if (cap.Enabled && price > 1 && !LivePrices.UsesIndexPrice(tpl) && _itemHelper!.IsOfBaseclass(tpl, baseClass))
             {
                 var handbook = _handbook!.GetTemplatePrice(tpl);
                 if (price > handbook * cap.HandbookPriceOverMultiplier)
@@ -115,9 +118,11 @@ internal static class PriceGate
     private static ItemHelper? _itemHelper;
     private static HandbookHelper? _handbook;
     private static TradersTable? _traders;
+    private static TemplateTable? _templates;
     private static RagfairConfig? _ragfairConfig;
 
     private static readonly ConcurrentDictionary<MongoId, double> BestBuyPrices = new();
+    private static readonly object BuildLock = new();
     private static readonly ConcurrentDictionary<MongoId, Drift> Drifts = new();
 
     private static int _raisedToFloor;
@@ -129,12 +134,14 @@ internal static class PriceGate
         ItemHelper itemHelper,
         HandbookHelper handbookHelper,
         TradersTable tradersTable,
+        TemplateTable templateTable,
         RagfairConfig ragfairConfig)
     {
         _config = configManager;
         _itemHelper = itemHelper;
         _handbook = handbookHelper;
         _traders = tradersTable;
+        _templates = templateTable;
         _ragfairConfig = ragfairConfig;
 
         var max = configManager.Mod.Prices.Drift.MaxDriftPercent / 100.0;
@@ -239,7 +246,14 @@ internal static class PriceGate
     // over them by handbook price, so a gun's floor is the sum of its parts' and a part on its own gets its share.
     public static double TraderSellPrice(MongoId tpl)
     {
-        var prices = _traderSellPrices ??= BuildTraderSellPrices();
+        if (_traderSellPrices is not { } prices)
+        {
+            lock (BuildLock)
+            {
+                prices = _traderSellPrices ??= BuildTraderSellPrices();
+            }
+        }
+
         return prices.GetValueOrDefault(tpl);
     }
 
@@ -322,6 +336,35 @@ internal static class PriceGate
         _traderSellPrices = null;
     }
 
+    // SPT makes flea offers on several threads at once, and its handbook price lookup adds an item it hasn't seen
+    // to a plain dictionary. Two threads adding at once broke it and stopped the server ("Operations that change
+    // non-concurrent collections must have exclusive access"), mostly with many modded items. Every item and
+    // everything traders sell is looked up once here, on one thread, before offers are made, so later lookups
+    // only read. Run again before each remake of the flea, for items a mod added later.
+    public static void FillHandbookCache()
+    {
+        if (_handbook is null)
+        {
+            return;
+        }
+
+        lock (BuildLock)
+        {
+            foreach (var tpl in _templates?.Items.Keys ?? Enumerable.Empty<MongoId>())
+            {
+                _handbook.GetTemplatePrice(tpl);
+            }
+
+            foreach (var trader in _traders?.Values ?? Enumerable.Empty<Trader>())
+            {
+                foreach (var item in trader.Assort?.Items ?? [])
+                {
+                    _handbook.GetTemplatePrice(item.Template);
+                }
+            }
+        }
+    }
+
     private static volatile HashSet<MongoId>? _traderLoopItems;
     private static readonly MongoId Fence = new("579dc571d53a0658a154fbec");
 
@@ -334,6 +377,14 @@ internal static class PriceGate
             return known;
         }
 
+        lock (BuildLock)
+        {
+            return _traderLoopItems ??= BuildTraderLoopItems();
+        }
+    }
+
+    private static HashSet<MongoId> BuildTraderLoopItems()
+    {
         var loops = new HashSet<MongoId>();
         foreach (var (traderId, trader) in _traders ?? [])
         {
@@ -366,7 +417,7 @@ internal static class PriceGate
         }
 
         DebugLog.Summary(() => $"Price floor: {loops.Count} item(s) in a trader-to-trader loop have no floor (ignoreForTraderLoops).");
-        return _traderLoopItems = loops;
+        return loops;
     }
 
     // Where the market has an item right now: drift, demand, market events and players' needs. 1 = normal.
@@ -546,6 +597,27 @@ public class DynamicPricePatch : AbstractPatch
         }
 
         __result = PriceGate.Adjust(itemTemplateId, desiredCurrency, item, price, parts: offerItems);
+    }
+}
+
+// SPT caps a weapon mod's flea price at 6x its handbook price and electronics at 11x (ragfair.json
+// unreasonableModPrices), for prices it can't trust. Better Flea's own prices are the real game's and already checked,
+// so they aren't capped: the T-7 thermal (12M) sold for 2.88M. SPT's and live prices, and modded items, still are.
+public class IndexPriceCapPatch : AbstractPatch
+{
+    protected override MethodBase GetTargetMethod() =>
+        typeof(RagfairPriceService).GetMethod("AdjustUnreasonablePrice", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+    [PatchPrefix]
+    public static bool Prefix(MongoId itemTpl, double price, ref double __result)
+    {
+        if (!LivePrices.UsesIndexPrice(itemTpl))
+        {
+            return true;
+        }
+
+        __result = price;
+        return false;
     }
 }
 

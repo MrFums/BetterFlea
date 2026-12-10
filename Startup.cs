@@ -105,6 +105,7 @@ public class BetterFleaLateLoad(
         var raisedAtStartup = PriceGate.RaisedToFloor;
         PriceGate.ForgetTraderPrices();
         GunPricing.ForgetTraderPrices();
+        PriceGate.FillHandbookCache();
 
         // Your prices for items a mod added late: set now, and the flea made again so its offers use them.
         if (LivePrices.UseOverridesAgain() > 0)

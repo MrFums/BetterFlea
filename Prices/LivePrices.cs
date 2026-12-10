@@ -78,6 +78,9 @@ internal static class LivePrices
     // Better Flea's prices are in use, chosen or standing in for live ones.
     private static bool IndexWanted => IndexOn || _fallback;
 
+    // The item's price is Better Flea's own (the index), not SPT's or tarkov.dev's.
+    public static bool UsesIndexPrice(MongoId tpl) => _config is not null && _sptPrices is not null && IndexWanted && IndexPrices(tpl);
+
     private static string[] WantedModes => [Settings.Endpoint()];
 
     public static void Bind(ConfigManager configManager, TemplateTable templates, TradersTable traders, Action<string> warn)

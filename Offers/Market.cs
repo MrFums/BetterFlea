@@ -561,6 +561,8 @@ internal static class BarterOffers
             .OrderBy(entry => entry.Price)
             .ToList());
 
+    private static double PriceOf(MongoId tpl) => Wanted.Value.FirstOrDefault(entry => entry.Tpl == tpl).Price;
+
     // Null = stay a money offer.
     public static List<BarterScheme>? SchemeFor(List<Item> offerItems, BarterDetails barterConfig)
     {
@@ -610,7 +612,9 @@ internal static class BarterOffers
             scheme.Add(new BarterScheme { Template = tpl, Count = Math.Clamp(Math.Round(share / each), 1, 20) });
         }
 
-        if (scheme.Count == 0)
+        // At most 20 of the dearest common or rare barter item can be worth far less than a very dear item (20 water
+        // filters, 2.2M, for a 12M T-7 thermal): that stays a money offer.
+        if (scheme.Count == 0 || scheme.Sum(barter => barter.Count!.Value * PriceOf(barter.Template)) < target * 0.75)
         {
             return null;
         }

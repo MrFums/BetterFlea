@@ -59,6 +59,7 @@ internal static class FleaRefresh
 
                 OnDemandOffers.Forget();
                 ListingCountGate.ForgetCaches();
+                BetterFlea.Prices.PriceGate.FillHandbookCache();
                 _generator!.GenerateDynamicOffers();
                 OnDemandOffers.TidyMemorySoon();
                 _log?.Invoke($"[BetterFlea] Remade the flea with the saved settings: {removed} old offers replaced, {_offers.GetOffers().Count} listed now.");
