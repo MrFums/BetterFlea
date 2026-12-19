@@ -20,7 +20,7 @@
   // other key a map mod leaves without a use.
   "unusableKeys": {
     "enabled": true,
-    "pricePercent": 10,
+    "pricePercent": 100,
     "keys": [
       "590de4a286f77423d9312a32", // Folding car key
       "59136f6f86f774447a1ed173", // Folding car key
@@ -72,16 +72,29 @@
   // affected. A gun or armour a trader sells with parts is split over the parts by their handbook price. Worn
   // items go down with their condition, as with the floor above. Guns are normally priced a little under the
   // trader (Weapons tab, trader price percent): with this on they're at the trader price or more.
+  // Without found in raid only (Selling tab), anything a trader sells for money can be bought there and listed on
+  // the flea. So its flea price stays near the trader's price: plus the share of the rest its unlock keeps (Weapons
+  // tab: loyalty 3 a fifth, loyalty 4 half, a very hard quest or Lightkeeper 90%), or allowancePerRestock spread over
+  // the buy limit if that's more (an item limited to 1 per restock keeps up to that much). Buying a full stock and
+  // listing it never makes more than maxPerRestock. Unlimited stock sells at the trader's price. The easiest trader
+  // that sells it counts. Found in raid only on: live prices stand, trader items can't be listed.
+  "traderFlip": {
+    "enabled": true,
+    "allowancePerRestock": 10000,    // roubles one item's whole stock may make in a restock
+    "maxPerRestock": 30000           // the most one item's whole stock can make in a restock, whatever its unlock
+  },
+
   "traderSellFloor": {
     "enabled": false,
     "marginPercent": 0               // the cheapest offer is this % more than the trader's price. 0 = it can equal it
   },
 
-  // Prices go up and down a little over time. Only new offers get the new price.
+  // Prices go up and down over time, slowly, as on live (an item's price is often 10-15% off yesterday's). What your
+  // own listings are measured against moves with it, so it can't be played. Only new offers get the new price.
   "drift": {
     "enabled": true,
-    "maxDriftPercent": 20,           // the most a price can change from normal, up or down
-    "stepPercent": 4,                // the most a price can change in one step
+    "maxDriftPercent": 30,           // the most a price can change from normal, up or down
+    "stepPercent": 5,                // the most a price can change in one step
     "updateMinutes": 45              // about how often a price can change
   },
 
@@ -90,20 +103,21 @@
   // of it quickly. Money offers only, never on a build deal.
   "sellers": {
     "enabled": true,
-    "overpriceChance": 0.1,          // chance an offer asks too much, whatever its condition
+    "overpriceChance": 0.28,          // chance an offer asks too much, whatever its condition
     "wornOverpriceChance": 0.3,      // extra chance for worn items: all of it at 0% left, half at 50% left
     "overpriceMinPercent": 10,       // how much too much. A worn item asks up to about half its missing condition more on top
-    "overpriceMaxPercent": 50,
-    "quickSellChance": 0.004,        // chance an offer is a quick sell. Keep it rare: with dozens of offers per item, 0.004 puts one on about 1 item in 5
+    "overpriceMaxPercent": 200,
+    "overpriceGunMaxPercent": 250,   // the same for guns
+    "quickSellChance": 0.004,       // chance an offer is a quick sell. Keep it rare: with dozens of offers per item, 0.004 puts one on about 1 item in 5
     "quickSellMinPercent": 10,       // how far under the normal price. Never under the price floor above
     "quickSellMaxPercent": 25,
-    "roundPriceChance": 0.75,        // chance a seller types an easy number (80000, 79999, 79500, 44900, 44444, 29750) instead of an exact price
+    "roundPriceChance": 0.9,        // chance a seller types an easy number (80000, 79999, 79500, 44900, 44444, 29750) instead of an exact price
     // Troll prices: now and then someone lists an item at a silly price nobody pays, at the end of the list (an NL545
     // at 2,950,000). Live, gun lists have the most.
-    "trollChance": 0.004,            // chance an offer is a troll price
-    "trollGunChance": 0.04,          // the same for guns
-    "trollMinMultiplier": 5,         // how many times the normal price
-    "trollMaxMultiplier": 15
+    "trollChance": 0.019,            // chance an offer is a troll price
+    "trollGunChance": 0.07,          // the same for guns
+    "trollMinMultiplier": 4,         // how many times the normal price
+    "trollMaxMultiplier": 18
   },
 
   // How far an ordinary offer's price strays from normal, in percent (before drift and the sellers above). SPT's own is
@@ -111,7 +125,7 @@
   "spread": {
     "enabled": true,
     "minPercent": -4,
-    "maxPercent": 15
+    "maxPercent": 35
   },
 
   // The market reacts to players. Buying up other sellers' offers of an item makes its next offers dearer; a player

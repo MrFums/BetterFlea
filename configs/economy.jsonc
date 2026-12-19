@@ -4,7 +4,7 @@
 // Delete this file and restart the server to get the default settings back.
 {
   // Uses Better Flea's own fixed price for every base-game item as its base price, in place of SPT's. Built from
-  // real PvP and PvE flea prices and trader prices; it doesn't move. The rest of BetterFlea's pricing goes on top.
+  // the live PvE flea of December 2026, with older flea and trader prices where few were listed; it doesn't move. The rest of BetterFlea's pricing goes on top.
   // While it's on, live prices aren't used.
   "betterFleaPricing": {
     "enabled": true,
@@ -43,6 +43,21 @@
   // tab's price chart. Saved once an hour, about 10 MB on a big install. false = nothing recorded or saved; history
   // already saved stays and shows again once this is back on.
   "recordPriceHistory": true,
+
+  // Experimental. Seasonal events (Christmas, Halloween, the Scourge) move prices only while SPT has them running: what the event's
+  // quests and crafts ask for costs more (and, less so, what barters and crafts make those from), what only drops during it is cheaper, warm hats cost more at Christmas. Over = normal.
+  "eventPrices": {
+    "enabled": false,
+    "questItemMultiplier": 1.4,      // items the running event's quests ask you to hand over, or its crafts use (the Christmas tree)
+    "feedsMultiplier": 1.15,         // what goes into a trader barter or a craft that makes one of those
+    "eventItemMultiplier": 0.75,     // items that only drop while it runs (Santa hats, ornaments, Halloween masks)
+    "winterWearMultiplier": 1.5,     // warm hats (winterWearItems) while Christmas runs
+    "winterWearItems": [
+      "59e7708286f7742cbd762753", "6937f02dfd6488bb27024839", "5b4329075acfc400153b78ff", "572b7fa124597762b472f9d2",
+      "60bf74184a63fc79b60c57f6", "5bd073c986f7747f627e796c", "5aa2ba19e5b5b00014028f4e", "5aa2ba46e5b5b000137b758d",
+      "5ab8f20c86f7745cdb629fb2", "572b7f1624597762ae139822", "675ac888803644528007b3f6", "5b432f3d5acfc4704b4a1dfb"
+    ]
+  },
 
   // Your own base price for an item, in roubles: item ID -> price. Takes the place of Better Flea's, the live or
   // SPT's price; multipliers, drift and the Wipe Cycle still go on top. Mainly for modded items a mod prices oddly.

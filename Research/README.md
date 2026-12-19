@@ -51,7 +51,7 @@ Flea's results. The main systems, and where they live in the code:
 
 | System | What it does | Code |
 |---|---|---|
-| Bans | BSG's bans on or off, categories, single items, items from other mods, unlock levels | `Flea/` |
+| Bans | BSG's bans on or off, categories, single items, items from other mods, the game's unlock levels on or off | `Flea/` |
 | Offer counts | How many offers each item gets; offers made when someone looks instead of all at startup | `Offers/ListingCountPatches.cs`, `Offers/OnDemandOffers.cs` |
 | Items per offer | Realistic stack sizes per kind of item | `Offers/OfferQuantityPatches.cs` |
 | Condition | Partly used keys, meds, food, fuel; worn guns and armour | `Offers/UsedListingsPatches.cs` |

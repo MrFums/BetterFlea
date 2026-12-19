@@ -119,9 +119,9 @@ steps:
 
 ### The price index
 
-Better Flea ships one fixed price for every base-game item, built from years of real flea price history (PvP, with
-PvE where PvP has none; keys get a value between the two), with bait listings, thin markets and junk worked out. It
-doesn't move from day to day; drift and demand do that on top. Think of it as a more reliable handbook. It's built
+Better Flea ships one fixed price for every base-game item, built from the live PvE flea of 12 December
+2026. Every offer's price counts by how likely it was to sell: cheap ones went fast, so they count most, and joke prices
+hardly count. An item with few offers leans on the older index, made from years of price history. It doesn't move from day to day; drift and demand do that on top. Think of it as a more reliable handbook. It's built
 once by a script and shipped inside the mod, so your server never needs the internet for it.
 [How it's built](../Research/price-index.md)
 
@@ -149,6 +149,21 @@ Economy tab, **Your prices**: set any item's base price yourself. It replaces th
 so drift, condition and multipliers still apply. A gun's price is the gun on its own; its parts are priced
 separately. Not sure what number to use? Look up a similar base-game item in Item lookup and start from its base
 price.
+
+### Event prices
+
+While SPT has a seasonal event running (Christmas, Halloween, the Scourge), prices follow it the way live ones do,
+and go straight back to normal when it ends. Setting: `eventPrices` on the Economy tab. Experimental, off by default.
+
+| While the event runs | Price | Which items |
+|---|--:|---|
+| The event's quests or crafts use it | x1.4 | hand-overs in SPT's event quests (Halloween: medkits, vaccines, samples; the Scourge's items), and what the Christmas tree's crafts use (ornaments, tangerines, SHYSHKA) |
+| It makes one of those | x1.15 | what goes into a trader barter or a hideout craft whose result is in the row above (Halloween: splints, bandages, tourniquets, the Gas analyzer and UV lamp of Therapist's Grizzly barter) |
+| It only drops during the event | x0.75 | SPT's own Christmas and Halloween item lists (Santa hats, ornaments, Olivier salad, Halloween masks). An item in two rows gets both: an ornament ends up at about x1.05 |
+| Warm hats at Christmas | x1.5 | `winterWearItems`: ushankas, beanies, the Pompon hat, ski hat, plain balaclavas |
+
+A rise stops at what a trader sells the item for, like every other rise, so buying from a trader to list on the flea
+never pays.
 
 ### The floor
 

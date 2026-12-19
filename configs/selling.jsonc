@@ -115,6 +115,17 @@
     "fenceMultiplier": 3             // 1 item bought from Fence counts as this many
   },
 
+  // Something bought from a trader (cash, barter or Fence) can't be flipped on the flea for a sure profit. To the flea's buyers
+  // it's worth what it cost, plus the rest of its flea price only in the share of players who can't buy it from that trader
+  // yet (under the player level its loyalty level needs; the server's level comes from the Wipe Cycle, or 30 with that off).
+  // Listed over that it counts as overpriced: early in a wipe an LL4 item still sells now and then, slowly; late, or an LL1
+  // item, it sells for about what it cost. A barter counts what was handed over, as it was (a used key at its uses left).
+  // The flea's own offers of the item aren't touched. Saved in data\trader-resale.json.
+  // Off by default: the player can't see why such an offer sells slowly.
+  "traderResale": {
+    "enabled": false
+  },
+
   // true = items bought from a trader (also Fence) can never be sold on the Flea Market.
   // Players can still use them, or sell them to a trader.
   // Parts on a bought gun are also locked.

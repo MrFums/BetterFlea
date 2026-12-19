@@ -293,8 +293,7 @@ public class LockPurchasePatch : AbstractPatch
     }
 }
 
-// GET /betterflea/client-data for the client plugin: flea-banned types, the caller's trader-bought items and level.
-// GET /betterflea/item-levels: the level each item unlocks at, asked for only when LevelsVersion changes.
+// GET /betterflea/client-data for the client plugin: flea-banned types and the caller's trader-bought items.
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload)]
 public class ClientDataRoute(
     TemplateTable templates,
@@ -305,7 +304,6 @@ public class ClientDataRoute(
     RequestEncryptionUtil encryption) : IHttpListener
 {
     public const string Path = "/betterflea/client-data";
-    public const string LevelsPath = "/betterflea/item-levels";
 
     // Items the game won't let anyone list (the Death Shadow mask, many ammo boxes) get the icon. Things nobody
     // expects to list get none: money, quest items, dogtags, armbands and secure containers.
@@ -321,26 +319,19 @@ public class ClientDataRoute(
 
     public bool CanHandle(HttpContext context)
     {
-        return context.Request.Path.Equals(Path, StringComparison.OrdinalIgnoreCase)
-            || context.Request.Path.Equals(LevelsPath, StringComparison.OrdinalIgnoreCase);
+        return context.Request.Path.Equals(Path, StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task HandleAsync(MongoId sessionId, HttpContext context, CancellationToken cancellationToken)
     {
-        var body = context.Request.Path.Equals(LevelsPath, StringComparison.OrdinalIgnoreCase)
-            ? jsonUtil.Serialize(Flea.LevelLock.ForClient())
-            : jsonUtil.Serialize(new ClientData
-            {
-                FleaBanned = FleaBanned(),
-                BoughtFromTrader = PurchaseLock.LockedIds(sessionId),
-                PurchaseLockOn = PurchaseLock.IsOn,
-                SellingOff = !configManager.Mod.PlayerSelling.Enabled,
-                LevelLockOn = Flea.LevelLock.On,
-                LevelLockSelling = Flea.LevelLock.LockSelling,
-                LevelsVersion = Flea.LevelLock.Version,
-                PlayerLevel = Flea.LevelLock.PlayerLevel(sessionId),
-                NotificationsOff = !configManager.Mod.PlayerSelling.Notifications
-            });
+        var body = jsonUtil.Serialize(new ClientData
+        {
+            FleaBanned = FleaBanned(),
+            BoughtFromTrader = PurchaseLock.LockedIds(sessionId),
+            PurchaseLockOn = PurchaseLock.IsOn,
+            SellingOff = !configManager.Mod.PlayerSelling.Enabled,
+            NotificationsOff = !configManager.Mod.PlayerSelling.Notifications
+        });
 
         await ClientWire.WriteJsonAsync(context, encryption, body, cancellationToken);
     }
@@ -382,14 +373,6 @@ public class ClientDataRoute(
         public bool PurchaseLockOn { get; set; }
 
         public bool SellingOff { get; set; }
-
-        public bool LevelLockOn { get; set; }
-
-        public bool LevelLockSelling { get; set; }
-
-        public int LevelsVersion { get; set; }
-
-        public int PlayerLevel { get; set; }
 
         // True = the plugin shows no pop-ups (selling.jsonc notifications false). Older servers leave it out: shown.
         public bool NotificationsOff { get; set; }

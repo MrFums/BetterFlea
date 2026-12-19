@@ -15,6 +15,9 @@ public record PricesConfig
     [JsonPropertyName("floor")]
     public PriceFloorConfig Floor { get; set; } = new();
 
+    [JsonPropertyName("traderFlip")]
+    public TraderFlipConfig TraderFlip { get; set; } = new();
+
     [JsonPropertyName("traderSellFloor")]
     public TraderSellFloorConfig TraderSellFloor { get; set; } = new();
 
@@ -51,7 +54,7 @@ public record UnusableKeysConfig
     public bool Enabled { get; set; } = true;
 
     [JsonPropertyName("pricePercent")]
-    public double PricePercent { get; set; } = 10;
+    public double PricePercent { get; set; } = 100;
 
     [JsonPropertyName("keys")]
     public List<string> Keys { get; set; } =
@@ -208,7 +211,7 @@ public record PriceSpreadConfig
     public double MinPercent { get; set; } = -4;
 
     [JsonPropertyName("maxPercent")]
-    public double MaxPercent { get; set; } = 15;
+    public double MaxPercent { get; set; } = 35;
 }
 
 // Buying up an item makes it dearer for a while; players listing a lot of one item now and then make it cheaper.
@@ -242,10 +245,10 @@ public record PriceDriftConfig
     public bool Enabled { get; set; } = true;
 
     [JsonPropertyName("maxDriftPercent")]
-    public double MaxDriftPercent { get; set; } = 20;
+    public double MaxDriftPercent { get; set; } = 30;
 
     [JsonPropertyName("stepPercent")]
-    public double StepPercent { get; set; } = 4;
+    public double StepPercent { get; set; } = 5;
 
     [JsonPropertyName("updateMinutes")]
     public double UpdateMinutes { get; set; } = 45;
@@ -257,7 +260,7 @@ public record SellerPricingConfig
     public bool Enabled { get; set; } = true;
 
     [JsonPropertyName("overpriceChance")]
-    public double OverpriceChance { get; set; } = 0.1;
+    public double OverpriceChance { get; set; } = 0.28;
 
     [JsonPropertyName("wornOverpriceChance")]
     public double WornOverpriceChance { get; set; } = 0.3;
@@ -266,7 +269,11 @@ public record SellerPricingConfig
     public double OverpriceMinPercent { get; set; } = 10;
 
     [JsonPropertyName("overpriceMaxPercent")]
-    public double OverpriceMaxPercent { get; set; } = 50;
+    public double OverpriceMaxPercent { get; set; } = 200;
+
+    // The same for guns, whose sellers dream bigger.
+    [JsonPropertyName("overpriceGunMaxPercent")]
+    public double OverpriceGunMaxPercent { get; set; } = 250;
 
     [JsonPropertyName("quickSellChance")]
     public double QuickSellChance { get; set; } = 0.004;
@@ -278,18 +285,34 @@ public record SellerPricingConfig
     public double QuickSellMaxPercent { get; set; } = 25;
 
     [JsonPropertyName("roundPriceChance")]
-    public double RoundPriceChance { get; set; } = 0.75;
+    public double RoundPriceChance { get; set; } = 0.9;
 
     // Troll prices: 5 to 15 times normal, at the end of the list. Guns get more of them.
     [JsonPropertyName("trollChance")]
-    public double TrollChance { get; set; } = 0.004;
+    public double TrollChance { get; set; } = 0.019;
 
     [JsonPropertyName("trollGunChance")]
-    public double TrollGunChance { get; set; } = 0.04;
+    public double TrollGunChance { get; set; } = 0.07;
 
     [JsonPropertyName("trollMinMultiplier")]
-    public double TrollMinMultiplier { get; set; } = 5;
+    public double TrollMinMultiplier { get; set; } = 4;
 
     [JsonPropertyName("trollMaxMultiplier")]
-    public double TrollMaxMultiplier { get; set; } = 15;
+    public double TrollMaxMultiplier { get; set; } = 18;
+}
+
+// With found in raid only off, anything a trader sells for money can be bought there and listed on the flea, so its
+// flea price stays near the trader's: the trader's price plus the share of the gap its unlock keeps (Weapons tab,
+// fleaShareByLoyalty and fleaShareByDifficulty), or allowancePerRestock spread over the buy limit if that's more,
+// never more than maxPerRestock over the buy limit. Unlimited stock gets no allowance and no room.
+public record TraderFlipConfig
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; } = true;
+
+    [JsonPropertyName("allowancePerRestock")]
+    public double AllowancePerRestock { get; set; } = 10000;
+
+    [JsonPropertyName("maxPerRestock")]
+    public double MaxPerRestock { get; set; } = 30000;
 }

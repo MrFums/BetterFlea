@@ -9,7 +9,7 @@ Better Flea is a server mod with a small client plugin.
 | Part | Folder | Who needs it | What it does |
 |---|---|---|---|
 | Server mod | `SPT_Runtime/user/mods/BetterFlea/` | The server | Every rule: offers, prices, bans, selling |
-| BepInEx plugin | `BepInEx/plugins/BetterFlea/` | Every real player | Shows the server's rules in game: icons, greyed-out items, unlock levels, the flip penalty pop-up |
+| BepInEx plugin | `BepInEx/plugins/BetterFlea/` | Every real player | Shows the server's rules in game: icons, greyed-out items, the flip penalty pop-up |
 
 The server decides everything. The plugin only shows it. A player without the plugin still can't sell what the
 server forbids, but gets SPT's error message instead of a small warning.
@@ -75,8 +75,8 @@ on the tabs. A style leaves the Bans tab, Debug, Flea access (Selling tab) and y
 
 | Style | What it's for |
 |---|---|
-| **Better Flea (recommended)** (default) | Better Flea as it ships: its own prices and a live-like flea, without item unlock levels or the Wipe Cycle. |
-| **Live progression** | Better Flea (recommended) plus item unlock levels and the Wipe Cycle. As close to the live flea as it gets. |
+| **Better Flea (recommended)** (default) | Better Flea as it ships: the game's own flea rules, with Better Flea's prices and live-like offers on top. |
+| **Live progression** | Better Flea (recommended) plus the Wipe Cycle: prices follow the wipe. |
 | **Base SPT** | Better Flea's flea changes off, so the flea works like plain SPT (the memory saver stays on). Useful to compare. |
 | **Rough market** | Fewer offers and most of them worn out, stripped or broken. Good deals get snapped up fast, and your own items sell slower. |
 | **Overpriced** | Everything costs about 50% more, quick sells are gone and guns cost more than at the traders. |

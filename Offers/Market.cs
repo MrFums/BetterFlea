@@ -169,17 +169,21 @@ internal static class OfferLifecycle
             return Between(low, high);
         }
 
+        // Live, the more is in an offer the longer it's up.
+        var fullStack = Math.Max(1, root is null ? 1 : _itemHelper!.GetItem(root.Template).Value?.Properties?.StackMaxSize ?? 1);
+        var extra = (Math.Ceiling(Math.Max(1, offer.Quantity) / (double)fullStack) - 1) * Math.Max(0, expiry.HoursPerExtraItem) * 3600;
+
         var pick = Random.Shared.NextDouble() * hours.Sum(entry => entry.Weight);
         foreach (var (seconds, weight) in hours)
         {
             pick -= weight;
             if (pick < 0)
             {
-                return seconds;
+                return Math.Min(high, seconds + extra);
             }
         }
 
-        return hours[^1].Seconds;
+        return Math.Min(high, hours[^1].Seconds + extra);
     }
 
     private const double DaySeconds = 86400;
@@ -248,9 +252,34 @@ internal static class OfferLifecycle
 
     private static readonly ConcurrentDictionary<string, Seller> Sellers = new(StringComparer.Ordinal);
 
-    public static void ForgetSellers() => Sellers.Clear();
+    public static void ForgetSellers()
+    {
+        Sellers.Clear();
+        lock (WellRatedNames)
+        {
+            WellRatedNames.Clear();
+            TopRatedNames.Clear();
+        }
+    }
 
-    public static void SetSeller(RagfairOffer offer)
+    private const double WellRatedFrom = 100;
+    private const double TopRatedFrom = 500;
+    private const double StackRegularShare = 0.15;
+    private const double BigStackRegularShare = 0.45;
+    private static readonly List<string> WellRatedNames = [];
+    private static readonly List<string> TopRatedNames = [];
+
+    // A big stack often goes to one of the top sellers (500+), the people who list by the hundred.
+    private static string? WellRated(bool bigStack)
+    {
+        lock (WellRatedNames)
+        {
+            var pool = bigStack && TopRatedNames.Count > 0 && Random.Shared.NextDouble() < 0.5 ? TopRatedNames : WellRatedNames;
+            return pool.Count == 0 ? null : pool[Random.Shared.Next(pool.Count)];
+        }
+    }
+
+    public static void SetSeller(RagfairOffer offer, bool keepName = false)
     {
         if (offer.User is not { } user)
         {
@@ -258,13 +287,37 @@ internal static class OfferLifecycle
         }
 
         var wipeLevel = BetterFlea.Prices.WipeEconomy.Level > 0 ? BetterFlea.Prices.WipeEconomy.Level : 15;
+        // Live, the bigger the stack, the higher the seller's standing: big stacks come from the people who trade a
+        // lot. Some of them go up under one of the well-rated sellers' names.
+        var bulkShare = offer.Quantity >= 10 ? BigStackRegularShare : offer.Quantity >= 2 ? StackRegularShare : 0;
+        if (!keepName && bulkShare > 0 && Random.Shared.NextDouble() < bulkShare && WellRated(offer.Quantity >= 10) is { } regular
+            && !RegularSellers.All.Any(entry => entry.Name == user.Nickname))
+        {
+            user.Nickname = regular;
+        }
+
         var name = user.Nickname ?? "";
         if (!Sellers.TryGetValue(name, out var seller) || seller.WipeLevel != wipeLevel)
         {
             var roll = new Random(StableHash(name));
             var badge = RollBadge(roll);
-            seller = new Seller(wipeLevel, RollRating(roll, wipeLevel, Math.Max(1, offer.Quantity)), badge);
+            seller = new Seller(wipeLevel, ByBadge(RollRating(roll, wipeLevel, Math.Max(1, offer.Quantity)), badge), badge);
             Sellers[name] = seller;
+            if (seller.Rating >= WellRatedFrom)
+            {
+                lock (WellRatedNames)
+                {
+                    if (WellRatedNames.Count < 2000)
+                    {
+                        WellRatedNames.Add(name);
+                    }
+
+                    if (seller.Rating >= TopRatedFrom && TopRatedNames.Count < 500)
+                    {
+                        TopRatedNames.Add(name);
+                    }
+                }
+            }
         }
 
         if (seller.Rating is { } rating)
@@ -304,6 +357,21 @@ internal static class OfferLifecycle
 
     // Mostly everyday players with low ratings, some regulars up to max. Bulk sellers are mostly regulars.
     // Null leaves SPT's.
+    // Live, players who paid for Unheard average a third more standing than the rest, EoD a little more, plain
+    // accounts less (median 42, 51 and 25).
+    // Kept under max: going above it stays the rare far-above roll.
+    private static double? ByBadge(double? rating, MemberCategory badge)
+    {
+        var max = _config!.Mod.GeneratedOffers.SellerRating.Max;
+        if (rating is not { } value || value <= 0 || value > max)
+        {
+            return rating;
+        }
+
+        var factor = badge == MemberCategory.Unheard ? 1.27 : badge == MemberCategory.UniqueId ? 1.1 : 0.85;
+        return Math.Round(Math.Min(value * factor, max), 2);
+    }
+
     private static double? RollRating(Random roll, int wipeLevel, int quantity)
     {
         var settings = _config!.Mod.GeneratedOffers.SellerRating;
@@ -338,8 +406,8 @@ internal static class OfferLifecycle
         var regularChance = quantity == 1 ? settings.RegularChance : Math.Min(0.9, settings.FlipperChance + 0.03 * (quantity - 2));
         regularChance += (0.5 - regularChance) * 0.6 * grown;
         var regular = regularRoll < regularChance;
-        var everydayMax = Math.Max(settings.Min, Math.Min(settings.EverydayMax * (1 + grown), settings.Max));
-        var everydayMin = settings.Min + (Math.Min(5, everydayMax) - settings.Min) * grown;
+        var everydayMax = Math.Max(settings.Min, Math.Min(settings.EverydayMax * (1 + 0.1 * grown), settings.Max));
+        var everydayMin = settings.Min + (Math.Min(3, everydayMax) - settings.Min) * grown;
         var (low, high, bias) = regular
             ? (Math.Min(20, settings.Max), settings.Max, 1.8 - 0.4 * grown)
             : (everydayMin, everydayMax, 1.0 - 0.3 * grown);
@@ -561,6 +629,8 @@ internal static class BarterOffers
             .OrderBy(entry => entry.Price)
             .ToList());
 
+    private static double PriceOf(MongoId tpl) => Wanted.Value.FirstOrDefault(entry => entry.Tpl == tpl).Price;
+
     // Null = stay a money offer.
     public static List<BarterScheme>? SchemeFor(List<Item> offerItems, BarterDetails barterConfig)
     {
@@ -610,7 +680,9 @@ internal static class BarterOffers
             scheme.Add(new BarterScheme { Template = tpl, Count = Math.Clamp(Math.Round(share / each), 1, 20) });
         }
 
-        if (scheme.Count == 0)
+        // At most 20 of the dearest common or rare barter item can be worth far less than a very dear item (20 water
+        // filters, 2.2M, for a 12M T-7 thermal): that stays a money offer.
+        if (scheme.Count == 0 || scheme.Sum(barter => barter.Count!.Value * PriceOf(barter.Template)) < target * 0.75)
         {
             return null;
         }
@@ -791,11 +863,6 @@ internal static class SoldBeforeYou
 
         foreach (var wanted in request.Offers)
         {
-            if (wanted.Id is { } id && _offers!.GetOfferByOfferId(id) is { } offer && Flea.LevelLock.BuyRefusal(sessionId, offer) is { } tooLow)
-            {
-                return Refuse(sessionId, tooLow);
-            }
-
             // Hidden from searches, but a list opened before the setting changed can still show one.
             if (wanted.Id is { } bannedId && _offers!.GetOfferByOfferId(bannedId) is { } banned
                 && BetterFlea.Selling.FleaSellingGate.IsBuyBanned(banned, sessionId))

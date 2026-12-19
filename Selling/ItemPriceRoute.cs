@@ -117,7 +117,7 @@ public class ItemPricesRoute(JsonUtil jsonUtil, ItemHelper itemHelper, RequestEn
 // console. They're left out of it; every other request is still logged.
 public class QuietClientRoutesPatch : AbstractPatch
 {
-    private static readonly string[] Quiet = [ItemPriceRoute.Path, ItemPricesRoute.Path, ClientDataRoute.Path, ClientDataRoute.LevelsPath, FlipNoticeRoute.Path];
+    private static readonly string[] Quiet = [ItemPriceRoute.Path, ItemPricesRoute.Path, ClientDataRoute.Path, FlipNoticeRoute.Path];
 
     protected override MethodBase GetTargetMethod()
     {

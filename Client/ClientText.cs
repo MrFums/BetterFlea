@@ -6,7 +6,7 @@ using EFT.Settings;
 namespace BetterFlea.Client;
 
 // What the client shows, in the game's own language (Settings > Game > Language). English when the language
-// isn't one Better Flea has, or the setting can't be read. "{0}" is filled in: a level or an item name.
+// isn't one Better Flea has, or the setting can't be read. "{0}" is filled in: an item name or a number.
 internal static class ClientText
 {
     private static string _language;
@@ -122,23 +122,11 @@ internal static class ClientText
             ["fr"] = "Acheté chez un marchand - mise en vente impossible", ["es"] = "Comprado a un vendedor - no se puede vender", ["pt"] = "Comprado de um comerciante - não pode ser anunciado",
             ["pl"] = "Kupione u handlarza - nie można wystawić", ["ja"] = "トレーダーから購入 - 出品できません", ["ko"] = "상인에게서 구매함 - 등록할 수 없음"
         },
-        ["Unlocks on the Flea Market at level {0}"] = new()
-        {
-            ["ru"] = "Открывается на Барахолке с уровня {0}", ["zh"] = "{0} 级后在跳蚤市场解锁", ["de"] = "Auf dem Flohmarkt ab Stufe {0} freigeschaltet",
-            ["fr"] = "Débloqué au Marché au niveau {0}", ["es"] = "Se desbloquea en el Mercadillo al nivel {0}", ["pt"] = "Desbloqueia no Mercado no nível {0}",
-            ["pl"] = "Odblokowuje się na Pchlim Targu od poziomu {0}", ["ja"] = "フリーマーケットでレベル {0} から解放", ["ko"] = "플리마켓에서 레벨 {0}부터 해금"
-        },
         ["Contains {0} - cannot be listed"] = new()
         {
             ["ru"] = "Содержит {0} - нельзя выставить", ["zh"] = "包含 {0} - 无法上架", ["de"] = "Enthält {0} - kann nicht angeboten werden",
             ["fr"] = "Contient {0} - mise en vente impossible", ["es"] = "Contiene {0} - no se puede vender", ["pt"] = "Contém {0} - não pode ser anunciado",
             ["pl"] = "Zawiera {0} - nie można wystawić", ["ja"] = "{0} が入っています - 出品できません", ["ko"] = "{0} 포함 - 등록할 수 없음"
-        },
-        ["This item can only be sold at the Flea Market from level {0}."] = new()
-        {
-            ["ru"] = "Этот предмет можно продать на Барахолке только с уровня {0}.", ["zh"] = "该物品需达到 {0} 级才能在跳蚤市场出售。", ["de"] = "Dieser Gegenstand kann erst ab Stufe {0} auf dem Flohmarkt verkauft werden.",
-            ["fr"] = "Cet objet ne peut être vendu au Marché qu'à partir du niveau {0}.", ["es"] = "Este objeto solo se puede vender en el Mercadillo a partir del nivel {0}.", ["pt"] = "Este item só pode ser vendido no Mercado a partir do nível {0}.",
-            ["pl"] = "Ten przedmiot można sprzedać na Pchlim Targu dopiero od poziomu {0}.", ["ja"] = "このアイテムはレベル {0} からフリーマーケットで売れます。", ["ko"] = "이 아이템은 레벨 {0}부터 플리마켓에서 판매할 수 있습니다."
         },
         ["Flea banned"] = new()
         {
@@ -155,22 +143,6 @@ internal static class ClientText
             ["ru"] = "Нельзя выставить на Барахолку", ["zh"] = "无法在跳蚤市场上架", ["de"] = "Kann nicht auf dem Flohmarkt angeboten werden",
             ["fr"] = "Ne peut pas être mis en vente au Marché", ["es"] = "No se puede vender en el Mercadillo", ["pt"] = "Não pode ser anunciado no Mercado",
             ["pl"] = "Nie można wystawić na Pchlim Targu", ["ja"] = "フリーマーケットに出品できません", ["ko"] = "플리마켓에 등록할 수 없음"
-        },
-        ["Unlocks on flea market"] = new()
-        {
-            ["ru"] = "Открывается на Барахолке", ["zh"] = "跳蚤市场解锁", ["de"] = "Flohmarkt-Freischaltung", ["fr"] = "Déblocage au Marché", ["es"] = "Desbloqueo en el Mercadillo",
-            ["pt"] = "Desbloqueio no Mercado", ["pl"] = "Odblokowanie na Pchlim Targu", ["ja"] = "フリーマーケット解放", ["ko"] = "플리마켓 해금"
-        },
-        ["{0} Level"] = new()
-        {
-            ["ru"] = "Уровень {0}", ["zh"] = "{0} 级", ["de"] = "Stufe {0}", ["fr"] = "Niveau {0}", ["es"] = "Nivel {0}",
-            ["pt"] = "Nível {0}", ["pl"] = "Poziom {0}", ["ja"] = "レベル {0}", ["ko"] = "레벨 {0}"
-        },
-        ["Can be bought and sold on the Flea Market from level {0}."] = new()
-        {
-            ["ru"] = "Можно покупать и продавать на Барахолке с уровня {0}.", ["zh"] = "达到 {0} 级后可在跳蚤市场买卖。", ["de"] = "Kann ab Stufe {0} auf dem Flohmarkt gekauft und verkauft werden.",
-            ["fr"] = "Peut être acheté et vendu au Marché à partir du niveau {0}.", ["es"] = "Se puede comprar y vender en el Mercadillo a partir del nivel {0}.", ["pt"] = "Pode ser comprado e vendido no Mercado a partir do nível {0}.",
-            ["pl"] = "Można kupować i sprzedawać na Pchlim Targu od poziomu {0}.", ["ja"] = "レベル {0} からフリーマーケットで売買できます。", ["ko"] = "레벨 {0}부터 플리마켓에서 사고팔 수 있습니다."
         },
         ["Trader items can't be sold at the Flea Market."] = new()
         {

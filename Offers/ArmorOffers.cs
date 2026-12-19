@@ -260,7 +260,7 @@ internal static class ArmorOffers
         var bestKit = sides.Count > 0 && Random.Shared.NextDouble() < settings.BestKitChance
             && sides.All(side => Options(side, 6).Count > 0) && front is not null && Options(front, 4).Count > 0;
 
-        var (wantFront, wantBack) = bestKit ? (true, true) : PickMix(settings.Plates);
+        var (wantFront, wantBack) = bestKit ? (true, true) : PickMix(_itemHelper!.IsOfBaseclass(carrier.Template, RigBase) ? settings.RigPlates : settings.Plates);
         var frontClass = Random.Shared.NextDouble() < settings.Class3Chance ? 3 : 4;
         var backClass = frontClass;
         if (!bestKit && Random.Shared.NextDouble() < settings.MixedClassChance)
@@ -308,7 +308,7 @@ internal static class ArmorOffers
             Add(items, carrier, back, backPick);
         }
 
-        if (sides.Count > 0 && (bestKit || Random.Shared.NextDouble() < settings.SidePlateChance))
+        if (sides.Count > 0 && (bestKit || Random.Shared.NextDouble() < settings.SidePlateChance * (_itemHelper!.IsOfBaseclass(carrier.Template, RigBase) ? 0.15 : 1)))
         {
             // Usually a pair, sometimes mixed or one missing.
             var sideClass = bestKit ? 6 : Random.Shared.NextDouble() < 0.5 ? 5 : 6;
@@ -516,6 +516,13 @@ internal static class ArmorOffers
             var damage = Math.Clamp(settings.HelmetDamage, 0, 1);
             weights = weights with { Mint = weights.Mint * HelmetMintShare, Destroyed = weights.Destroyed * damage, Obliterated = weights.Obliterated * damage };
         }
+        // People sell a rig for its pockets: it's hardly ever shot up. Nor is a loose plate or a face shield.
+        else if (_itemHelper.IsOfBaseclass(template.Id, RigBase) || items.Count == 1)
+        {
+            var damage = Math.Clamp(settings.RigDamage, 0, 1);
+            weights = weights with { Destroyed = weights.Destroyed * damage, Obliterated = weights.Obliterated * damage };
+        }
+
         var bestKit = BestKits.TryRemove(root.Id, out _);
 
         // Taken off a boss or guard: they were shot until they dropped, so a good max but a low current.
@@ -524,10 +531,10 @@ internal static class ArmorOffers
             : PickCondition(weights);
 
         // Soft armor mostly follows the plates; mint often comes out a bit worn.
-        var softWeights = weights with { Mint = weights.Mint / 2, Worn = weights.Worn + weights.Mint / 2 };
+        var softWeights = weights;
         var soft = bestKit ? Condition.Mint
             : Random.Shared.NextDouble() < SoftOwnRollChance ? PickCondition(softWeights)
-            : overall == Condition.Mint && Random.Shared.NextDouble() < 0.5 ? Condition.Worn
+            : overall == Condition.Mint && Random.Shared.NextDouble() < 0.1 ? Condition.Worn
             : overall;
 
         foreach (var item in items)
@@ -546,9 +553,10 @@ internal static class ArmorOffers
         }
     }
 
-    private const double HelmetMintShare = 0.6;
-    private const double SoftOwnRollChance = 0.3;
-    private const double PieceOddOneOutChance = 0.2;
+    private static readonly MongoId RigBase = new("5448e5284bdc2dcb718b4567");
+    private const double HelmetMintShare = 0.95;
+    private const double SoftOwnRollChance = 0.1;
+    private const double PieceOddOneOutChance = 0.05;
 
     private static Condition PickMild(ArmorConditionWeights weights) =>
         Random.Shared.NextDouble() * (weights.Mint + weights.Worn) < weights.Mint ? Condition.Mint : Condition.Worn;
@@ -585,10 +593,10 @@ internal static class ArmorOffers
         double Between(double low, double high) => low + Random.Shared.NextDouble() * (high - low);
         var (max, current) = state switch
         {
-            Condition.Worn when helmet => Worn(full * Between(0.8, 0.98), Between(0.6, 0.97)),
+            Condition.Worn when helmet => Worn(full * Between(0.94, 1.0), 1 - 0.4 * Math.Pow(Random.Shared.NextDouble(), 2)),
             Condition.Shot => Worn(full * Between(0.88, 1.0), Between(0.2, 0.55)),
-            Condition.Worn => Worn(full * Between(0.85, 1.0), Between(0.45, 0.98)),
-            Condition.Destroyed => Worn(full * Between(0.8, 1.0), Between(0.15, 0.35)),
+            Condition.Worn => Worn(full * Between(0.93, 1.0), 1 - 0.55 * Math.Pow(Random.Shared.NextDouble(), 2.5)),
+            Condition.Destroyed => Worn(full * Between(0.9, 1.0), Between(0.02, 0.38)),
             Condition.Obliterated => Worn(full * Between(0.25, 0.45), Between(0.35, 0.55)),
             _ => (full, full)
         };

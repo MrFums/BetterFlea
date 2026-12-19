@@ -39,12 +39,9 @@ public class Plugin : BasePlugin
         Enable(() => new CompoundItemCanSellOnRagfairPatch());
         Enable(() => new AmmoBoxCanSellOnRagfairPatch());
         Enable(() => new RagfairSelectPatch());
+        Enable(() => new AddOfferHoverPatch());
         Enable(() => new AddOfferPatch());
         Enable(() => new InventoryChangedPatch());
-        Enable(() => new InspectUnlockPrefixPatch());
-        Enable(() => new CategoryLevelPatch());
-        Enable(() => new CategorySelectPatch());
-        Enable(() => new CategoryDeselectPatch());
         Enable(() => new MedPricePatch());
 
         AddComponent<Ticker>();

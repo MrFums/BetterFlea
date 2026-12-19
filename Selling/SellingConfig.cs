@@ -28,6 +28,9 @@ public record PlayerSellingConfig
     [JsonPropertyName("purchaseLock")]
     public PurchaseLockConfig PurchaseLock { get; set; } = new();
 
+    [JsonPropertyName("traderResale")]
+    public TraderResaleConfig TraderResale { get; set; } = new();
+
     [JsonPropertyName("undercut")]
     public UndercutConfig Undercut { get; set; } = new();
 
@@ -275,6 +278,12 @@ public record FlipPenaltyConfig
 
     [JsonPropertyName("fenceMultiplier")]
     public double FenceMultiplier { get; set; } = 3;
+}
+
+public record TraderResaleConfig
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; }
 }
 
 public record PurchaseLockConfig

@@ -66,7 +66,15 @@ public record ListingsConfig
     public bool Enabled { get; set; } = true;
 
     [JsonPropertyName("multiplier")]
-    public double Multiplier { get; set; } = 3.0;
+    public double Multiplier { get; set; } = 1.5;
+
+    // How uneven the counts are from item to item: 0 = an item's kind and rarity decide, 1 = some get many times more.
+    [JsonPropertyName("popularitySpread")]
+    public double PopularitySpread { get; set; } = 0.6;
+
+    // Each item as the live flea has it: how listed it is, how often used, how much is left, several to an offer.
+    [JsonPropertyName("itemPatterns")]
+    public bool ItemPatterns { get; set; } = true;
 
     [JsonPropertyName("currencyMultiplier")]
     public double CurrencyMultiplier { get; set; } = 0.02;
@@ -74,36 +82,73 @@ public record ListingsConfig
     [JsonPropertyName("categoryMultipliers")]
     public Dictionary<string, double> CategoryMultipliers { get; set; } = new()
     {
-        ["gear.armorPlates"] = 3.0,
-        ["keys.markedKeys"] = 2.0,
-        ["medical.medkits"] = 3.0,
-        ["medical.bandagesAndSplints"] = 3.0,
-        ["medical.painkillers"] = 3.0,
-        ["medical.stimulants"] = 3.0
+        ["ammo.ammoBoxes"] = 10,
+        ["ammo.rounds"] = 0.56,
+        ["gear.armbands"] = 2.35,
+        ["gear.armorPlates"] = 1.625,
+        ["gear.armoredRigs"] = 2.15,
+        ["gear.backpacks"] = 2.025,
+        ["gear.bodyArmor"] = 2.1,
+        ["gear.chestRigs"] = 1.4,
+        ["gear.containers"] = 2,
+        ["gear.eyewear"] = 1.4,
+        ["gear.faceCovers"] = 2.125,
+        ["gear.headphones"] = 2.05,
+        ["gear.headwear"] = 1.9,
+        ["gear.helmetAttachments"] = 1.9,
+        ["keys.keycards"] = 0.91,
+        ["keys.markedKeys"] = 1.04,
+        ["keys.mechanicalKeys"] = 1.07,
+        ["medical.bandagesAndSplints"] = 1.99,
+        ["medical.medkits"] = 2.6,
+        ["medical.painkillers"] = 1.87,
+        ["medical.stimulants"] = 2.43,
+        ["other.barterItems"] = 1.92,
+        ["other.foodAndDrink"] = 2.59,
+        ["other.maps"] = 0.68,
+        ["other.posters"] = 1.91,
+        ["other.specialEquipment"] = 0.97,
+        ["weaponParts.magazines"] = 0.39,
+        ["weaponParts.otherParts"] = 0.34,
+        ["weaponParts.sights"] = 0.36,
+        ["weaponParts.suppressors"] = 0.38,
+        ["weapons.guns"] = 1.15,
+        ["weapons.melee"] = 1.13,
+        ["weapons.throwables"] = 1.28
     };
 
     [JsonPropertyName("minimumOffers")]
     public Dictionary<string, int> MinimumOffers { get; set; } = new()
     {
-        ["all"] = 30,
-        ["keys.markedKeys"] = 20,
-        ["keys.keycards"] = 20,
-        ["keys.mechanicalKeys"] = 20,
-        ["weapons.guns"] = 60
+        ["all"] = 8,
+        ["weapons.guns"] = 20,
+        // Gear 2.5 times the usual minimum, with its multipliers: the flea looked short of gear (user, 16 Dec 2026).
+        ["gear.armbands"] = 20,
+        ["gear.armorPlates"] = 20,
+        ["gear.armoredRigs"] = 20,
+        ["gear.backpacks"] = 20,
+        ["gear.bodyArmor"] = 20,
+        ["gear.chestRigs"] = 20,
+        ["gear.containers"] = 20,
+        ["gear.eyewear"] = 20,
+        ["gear.faceCovers"] = 20,
+        ["gear.headphones"] = 20,
+        ["gear.headwear"] = 20,
+        ["gear.helmetAttachments"] = 20
     };
 
     [JsonPropertyName("superrareMinimumOffers")]
     public Dictionary<string, int> SuperrareMinimumOffers { get; set; } = new()
     {
-        ["weapons.guns"] = 30
+        ["all"] = 3
     };
 
     [JsonPropertyName("rarityMultipliers")]
     public Dictionary<string, double> RarityMultipliers { get; set; } = new()
     {
-        ["Common"] = 1.5,
-        ["Rare"] = 1.0,
-        ["Superrare"] = 0.6
+        ["Common"] = 0.8,
+        ["Rare"] = 1,
+        ["Superrare"] = 1.25
     };
 
     [JsonPropertyName("onDemand")]
@@ -237,6 +282,12 @@ public record ArmorOffersConfig
     [JsonPropertyName("plates")]
     public ArmorPlateMixConfig Plates { get; set; } = new();
 
+    [JsonPropertyName("rigPlates")]
+    public ArmorPlateMixConfig RigPlates { get; set; } = new() { Both = 0.24, FrontOnly = 0.03, BackOnly = 0.02, None = 0.71 };
+
+    [JsonPropertyName("rigDamage")]
+    public double RigDamage { get; set; } = 0.25;
+
     [JsonPropertyName("mixedClassChance")]
     public double MixedClassChance { get; set; } = 0.2;
 
@@ -244,7 +295,7 @@ public record ArmorOffersConfig
     public double Class3Chance { get; set; } = 0.15;
 
     [JsonPropertyName("sidePlateChance")]
-    public double SidePlateChance { get; set; } = 0.3;
+    public double SidePlateChance { get; set; } = 0.29;
 
     [JsonPropertyName("bestKitChance")]
     public double BestKitChance { get; set; } = 0.05;
@@ -271,7 +322,7 @@ public record ArmorOffersConfig
     // Helmets are rarely badly damaged.
     // 1 = like the rest, 0 = never badly damaged.
     [JsonPropertyName("helmetDamage")]
-    public double HelmetDamage { get; set; } = 0.5;
+    public double HelmetDamage { get; set; } = 0.6;
 
     // A helmet a boss or guard can wear sometimes comes off one: good max, low current (they were shot to death).
     [JsonPropertyName("bossHelmetChance")]
@@ -284,25 +335,25 @@ public record ArmorOffersConfig
     [JsonPropertyName("conditionByRarity")]
     public Dictionary<string, ArmorConditionWeights> ConditionByRarity { get; set; } = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["Common"] = new() { Mint = 0.3, Worn = 0.55, Destroyed = 0.1, Obliterated = 0.05 },
-        ["Rare"] = new() { Mint = 0.4, Worn = 0.48, Destroyed = 0.08, Obliterated = 0.04 },
-        ["Superrare"] = new() { Mint = 0.55, Worn = 0.37, Destroyed = 0.05, Obliterated = 0.03 }
+        ["Common"] = new() { Mint = 0.42, Worn = 0.33, Destroyed = 0.23, Obliterated = 0.02 },
+        ["Rare"] = new() { Mint = 0.43, Worn = 0.33, Destroyed = 0.22, Obliterated = 0.02 },
+        ["Superrare"] = new() { Mint = 0.51, Worn = 0.27, Destroyed = 0.2, Obliterated = 0.02 }
     };
 }
 
 public record ArmorPlateMixConfig
 {
     [JsonPropertyName("both")]
-    public double Both { get; set; } = 0.45;
+    public double Both { get; set; } = 0.3;
 
     [JsonPropertyName("frontOnly")]
     public double FrontOnly { get; set; } = 0.09;
 
     [JsonPropertyName("backOnly")]
-    public double BackOnly { get; set; } = 0.06;
+    public double BackOnly { get; set; } = 0.02;
 
     [JsonPropertyName("none")]
-    public double None { get; set; } = 0.4;
+    public double None { get; set; } = 0.59;
 }
 
 public record ArmorConditionWeights
@@ -347,31 +398,31 @@ public record PresetOffersConfig
     public double RandomBuildChance { get; set; } = 1.0;
 
     [JsonPropertyName("stripped")]
-    public WeaponTierConfig Stripped { get; set; } = new() { Weight = 0.3, DearWeight = 0.06, Magazine = 0.2, Scope = 0, Muzzle = 0.05, Suppressor = 0.02, Stock = 0.3, Grip = 0.3, Other = 0.2, Factory = 0.7, BarrelSwap = 0.1, StripMin = 4, StripMax = 5, StatFocus = 0, ColourMatch = 0, BestOf = 1 };
+    public WeaponTierConfig Stripped { get; set; } = new() { Weight = 0.21, DearWeight = 0.06, Magazine = 0.2, Scope = 0, Muzzle = 0.05, Suppressor = 0.02, Stock = 0.3, Grip = 0.3, Other = 0.2, Factory = 0.7, BarrelSwap = 0.1, StripMin = 4, StripMax = 5, StatFocus = 0, ColourMatch = 0, BestOf = 1, GoodMagazineChance = 0.02 };
 
     [JsonPropertyName("stock")]
-    public WeaponTierConfig Stock { get; set; } = new() { Weight = 0.35, DearWeight = 0.15, Magazine = 0.5, Scope = 0.1, Muzzle = 0.2, Suppressor = 0.1, Stock = 0.9, Grip = 0.8, Other = 0.6, Factory = 0.85, BarrelSwap = 0.05, StripMin = 0, StripMax = 1, StatFocus = 0.5, ColourMatch = 0.2, BestOf = 1, GoodMagazineChance = 0.03 };
+    public WeaponTierConfig Stock { get; set; } = new() { Weight = 0.22, DearWeight = 0.12, Magazine = 0.5, Scope = 0.1, Muzzle = 0.2, Suppressor = 0.1, Stock = 0.9, Grip = 0.8, Other = 0.6, Factory = 0.85, BarrelSwap = 0.05, StripMin = 0, StripMax = 1, StatFocus = 0.5, ColourMatch = 0.2, BestOf = 1, GoodMagazineChance = 0.03 };
 
     [JsonPropertyName("found")]
-    public WeaponTierConfig Found { get; set; } = new() { Weight = 0.3, Magazine = 0.6, Scope = 0.85, Muzzle = 0.45, Suppressor = 0.4, Stock = 0.8, Grip = 0.75, Other = 0.8, Factory = 0.2, BarrelSwap = 0.4, StripMin = 0, StripMax = 2, StatFocus = 1.5, ColourMatch = 0.6, BestOf = 1, GoodMagazineChance = 0.15 };
+    public WeaponTierConfig Found { get; set; } = new() { Weight = 0.3, Magazine = 0.6, Scope = 0.85, Muzzle = 0.45, Suppressor = 0.4, Stock = 0.8, Grip = 0.85, Other = 0.85, Factory = 0.16, BarrelSwap = 0.4, StripMin = 0, StripMax = 2, StatFocus = 1.5, ColourMatch = 0.6, BestOf = 1, GoodMagazineChance = 0.22 };
 
     [JsonPropertyName("modded")]
-    public WeaponTierConfig Modded { get; set; } = new() { Weight = 0.12, DearWeight = 0.35, Magazine = 0.85, Scope = 0.9, Muzzle = 0.6, Suppressor = 0.8, Stock = 0.9, Grip = 0.9, Other = 0.8, Factory = 0.1, BarrelSwap = 0.9, StripMin = 0, StripMax = 0, StatFocus = 4, ColourMatch = 0.95, BestOf = 3, GoodMagazineChance = 0.4 };
+    public WeaponTierConfig Modded { get; set; } = new() { Weight = 0.28, DearWeight = 0.52, Magazine = 0.85, Scope = 0.9, Muzzle = 0.6, Suppressor = 0.8, Stock = 0.9, Grip = 0.95, Other = 0.88, Factory = 0.1, BarrelSwap = 0.9, StripMin = 0, StripMax = 0, StatFocus = 4, ColourMatch = 0.95, BestOf = 3, GoodMagazineChance = 0.5 };
 
     [JsonPropertyName("broken")]
-    public WeaponTierConfig Broken { get; set; } = new() { Weight = 0.25, Magazine = 0, Scope = 0, Muzzle = 0.1, Suppressor = 0.05, Stock = 0.5, Grip = 0.5, Other = 0.4, Factory = 0.7, BarrelSwap = 0.15, StripMin = 1, StripMax = 4, StatFocus = 0, ColourMatch = 0, BestOf = 1 };
+    public WeaponTierConfig Broken { get; set; } = new() { Weight = 0.16, Magazine = 0, Scope = 0, Muzzle = 0.1, Suppressor = 0.05, Stock = 0.5, Grip = 0.5, Other = 0.4, Factory = 0.7, BarrelSwap = 0.15, StripMin = 1, StripMax = 4, StatFocus = 0, ColourMatch = 0, BestOf = 1 };
 
     [JsonPropertyName("gutted")]
-    public WeaponTierConfig Gutted { get; set; } = new() { Weight = 0.06, Magazine = 0, Scope = 0, Muzzle = 0, Suppressor = 0, Stock = 0.5, Grip = 0.3, Other = 0.2, Factory = 0.8, BarrelSwap = 0.1, StripMin = 0, StripMax = 0, StatFocus = 0, ColourMatch = 0, BestOf = 1 };
+    public WeaponTierConfig Gutted { get; set; } = new() { Weight = 0.04, Magazine = 0, Scope = 0, Muzzle = 0, Suppressor = 0, Stock = 0.5, Grip = 0.3, Other = 0.2, Factory = 0.8, BarrelSwap = 0.1, StripMin = 0, StripMax = 0, StatFocus = 0, ColourMatch = 0, BestOf = 1 };
 
     [JsonPropertyName("budget")]
-    public WeaponTierConfig Budget { get; set; } = new() { Weight = 0.3, DearWeight = 0.25, Magazine = 0.7, Scope = 0.9, Muzzle = 0.4, Suppressor = 0.25, Stock = 0.9, Grip = 0.8, Other = 0.7, Factory = 0.15, BarrelSwap = 0.3, StripMin = 0, StripMax = 0, StatFocus = 2.5, ColourMatch = 0.3, BestOf = 2, GoodMagazineChance = 0 };
+    public WeaponTierConfig Budget { get; set; } = new() { Weight = 0.32, DearWeight = 0.25, Magazine = 0.7, Scope = 0.9, Muzzle = 0.4, Suppressor = 0.25, Stock = 0.9, Grip = 0.8, Other = 0.7, Factory = 0.15, BarrelSwap = 0.3, StripMin = 0, StripMax = 0, StatFocus = 2.5, ColourMatch = 0.3, BestOf = 2, GoodMagazineChance = 0 };
 
     [JsonPropertyName("ground")]
-    public WeaponTierConfig Ground { get; set; } = new() { Weight = 0.45, DearWeight = 0.25, Magazine = 0.85 };
+    public WeaponTierConfig Ground { get; set; } = new() { Weight = 0.65, DearWeight = 0.55, Magazine = 0.91 };
 
     [JsonPropertyName("loadedMagazineChance")]
-    public double LoadedMagazineChance { get; set; } = 0.3;
+    public double LoadedMagazineChance { get; set; } = 0.38;
 
     [JsonPropertyName("metaBuildChance")]
     public double MetaBuildChance { get; set; } = 0.3;
@@ -400,10 +451,10 @@ public record PresetOffersConfig
 
     // Near-stock offers on top of a gun's others: the factory gun, now and then with a cheap sight or no magazine.
     [JsonPropertyName("nearStockMin")]
-    public int NearStockMin { get; set; } = 5;
+    public int NearStockMin { get; set; } = 3;
 
     [JsonPropertyName("nearStockMax")]
-    public int NearStockMax { get; set; } = 15;
+    public int NearStockMax { get; set; } = 10;
 
     // A seller who forgot the scope was on it: the build priced as if it weren't.
     [JsonPropertyName("forgotScopeChance")]
@@ -422,7 +473,7 @@ public record PresetOffersConfig
     public int MaxTacticalDevices { get; set; } = 2;
 
     [JsonPropertyName("comboTacticalWeight")]
-    public double ComboTacticalWeight { get; set; } = 3;
+    public double ComboTacticalWeight { get; set; } = 2;
 
     [JsonPropertyName("laserLightChance")]
     public double LaserLightChance { get; set; } = 0.35;
@@ -457,14 +508,18 @@ public record OfferExpiryConfig
     // How long people list for, in hours, by weight. Live, nearly everyone picks 12 or 24. Empty = any time from
     // minMinutes to maxMinutes.
     [JsonPropertyName("hours")]
-    public Dictionary<string, double> Hours { get; set; } = new() { ["12"] = 0.3, ["24"] = 0.7 };
+    public Dictionary<string, double> Hours { get; set; } = new() { ["12"] = 1 };
 
     // A big stack (this many or more of an item that doesn't stack) is often listed for days, up to maxMinutes.
+    // Each item (or full stack of rounds) after the first adds this many hours, up to maxMinutes.
+    [JsonPropertyName("hoursPerExtraItem")]
+    public double HoursPerExtraItem { get; set; } = 3;
+
     [JsonPropertyName("longStackMin")]
     public int LongStackMin { get; set; } = 10;
 
     [JsonPropertyName("longChance")]
-    public double LongChance { get; set; } = 0.35;
+    public double LongChance { get; set; } = 0;
 
     // How fresh offers are when found. 1 = anywhere in their time, higher = most just listed, so few show the red
     // "under 10 hours" time. Deals are fresher still, overpriced offers older.
@@ -478,7 +533,7 @@ public record PackOffersConfig
     public bool Enabled { get; set; } = true;
 
     [JsonPropertyName("chancePercent")]
-    public int ChancePercent { get; set; } = 3;
+    public int ChancePercent { get; set; } = 0;
 
     [JsonPropertyName("min")]
     public int Min { get; set; } = 2;
@@ -502,7 +557,7 @@ public record PackOffersConfig
 public record BarterOffersConfig
 {
     [JsonPropertyName("chance")]
-    public double Chance { get; set; } = 0.005;
+    public double Chance { get; set; } = 0;
 
     [JsonPropertyName("valueMin")]
     public double ValueMin { get; set; } = 0.85;
@@ -540,7 +595,7 @@ public record SellerRatingConfig
 
     // A few sellers are far above max (live: 522 up to 2,893, seldom): mostly flippers and bulk sellers.
     [JsonPropertyName("topMax")]
-    public double TopMax { get; set; } = 3000;
+    public double TopMax { get; set; } = 10000;
 
     [JsonPropertyName("topChance")]
     public double TopChance { get; set; } = 0.01;
@@ -567,10 +622,10 @@ public record SellerBadgesConfig
     public bool Enabled { get; set; } = true;
 
     [JsonPropertyName("edgeOfDarknessChance")]
-    public double EdgeOfDarknessChance { get; set; } = 0.25;
+    public double EdgeOfDarknessChance { get; set; } = 0.15;
 
     [JsonPropertyName("unheardChance")]
-    public double UnheardChance { get; set; } = 0.20;
+    public double UnheardChance { get; set; } = 0.3;
 
     [JsonPropertyName("specialChance")]
     public double SpecialChance { get; set; } = 0.001;
@@ -652,13 +707,13 @@ public record SimulatedSalesConfig
 public record OfferCurrencyConfig
 {
     [JsonPropertyName("roubles")]
-    public double Roubles { get; set; } = 100;
+    public double Roubles { get; set; } = 96.8;
 
     [JsonPropertyName("dollars")]
-    public double Dollars { get; set; } = 1;
+    public double Dollars { get; set; } = 2.4;
 
     [JsonPropertyName("euros")]
-    public double Euros { get; set; } = 1;
+    public double Euros { get; set; } = 0.8;
 }
 
 public record OfferQuantityConfig
@@ -670,47 +725,53 @@ public record OfferQuantityConfig
     public bool ArmoredRigsSingle { get; set; } = true;
 
     [JsonPropertyName("bulk")]
-    public QuantityProfile Bulk { get; set; } = new() { Max = 35, Falloff = 0.8 };
+    public QuantityProfile Bulk { get; set; } = new() { Single = 0.4, Max = 35, Falloff = 0.8 };
 
     [JsonPropertyName("stock")]
-    public QuantityProfile Stock { get; set; } = new() { Max = 6, Falloff = 0.55 };
+    public QuantityProfile Stock { get; set; } = new() { Single = 0.5, Max = 12, Falloff = 0.8 };
 
     [JsonPropertyName("few")]
-    public QuantityProfile Few { get; set; } = new() { Max = 3, Falloff = 0.3 };
+    public QuantityProfile Few { get; set; } = new() { Single = 0.75, Max = 10, Falloff = 0.7 };
 
     [JsonPropertyName("signalFlares")]
     public QuantityProfile SignalFlares { get; set; } = new() { Max = 2, Falloff = 0.1 };
 
     [JsonPropertyName("ammoBoxes")]
-    public QuantityProfile AmmoBoxes { get; set; } = new() { Max = 3, Falloff = 0.5 };
+    public QuantityProfile AmmoBoxes { get; set; } = new() { Single = 0.7, Max = 8, Falloff = 0.7 };
 
     // Empty magazines: spares get cleared out by the handful, often 5 or 10 at once. Superrare ones stay "few".
     [JsonPropertyName("magazines")]
-    public QuantityProfile Magazines { get; set; } = new() { Max = 10, Falloff = 0.8 };
+    public QuantityProfile Magazines { get; set; } = new() { Single = 0.3, Max = 10, Falloff = 0.8 };
 
     // Loose rounds keep SPT's own roll (10-600% of a stack: up to about 360). Now and then someone dumps a heap.
+    [JsonPropertyName("ammoRounds")]
+    public AmmoRoundsConfig AmmoRounds { get; set; } = new();
+
+    [JsonPropertyName("hoards")]
+    public BulkOfferConfig Hoards { get; set; } = new() { Chance = 0.07, Min = 10, Max = 150 };
+
     [JsonPropertyName("ammoDumps")]
-    public BulkOfferConfig AmmoDumps { get; set; } = new() { Chance = 0.03, Min = 600, Max = 2000 };
+    public BulkOfferConfig AmmoDumps { get; set; } = new() { Chance = 0, Min = 600, Max = 2000 };
 
     [JsonPropertyName("grenadeWeights")]
-    public List<double> GrenadeWeights { get; set; } = new() { 1, 4, 3, 1, 0.5, 0.25, 0.1, 0.05 };
+    public List<double> GrenadeWeights { get; set; } = [19, 10, 8, 6, 10, 5, 4, 3, 2, 9];
 
     [JsonPropertyName("grenadeBulk")]
-    public BulkOfferConfig GrenadeBulk { get; set; } = new() { Chance = 0.04, Min = 6, Max = 12 };
+    public BulkOfferConfig GrenadeBulk { get; set; } = new() { Chance = 0.42, Min = 10, Max = 300 };
 
     [JsonPropertyName("stimBulk")]
-    public BulkOfferConfig StimBulk { get; set; } = new() { Chance = 0.03, Min = 3, Max = 6 };
+    public BulkOfferConfig StimBulk { get; set; } = new() { Chance = 0.45, Min = 2, Max = 12 };
 
     // Rarely someone sells off a whole batch of one stim they had stored (a dozen Propitals).
     [JsonPropertyName("stimBatch")]
-    public BulkOfferConfig StimBatch { get; set; } = new() { Chance = 0.01, Min = 8, Max = 12 };
+    public BulkOfferConfig StimBatch { get; set; } = new() { Chance = 0.15, Min = 12, Max = 150 };
 
     [JsonPropertyName("fullMedWeights")]
-    public List<double> FullMedWeights { get; set; } = new() { 70, 16, 8, 3.5, 1.5, 1 };
+    public List<double> FullMedWeights { get; set; } = [45, 14, 8, 5, 11, 3, 2, 2, 1, 6];
 
     // Now and then someone dumps a big stack of full meds or drinks (an IFAK x30, water x31).
     [JsonPropertyName("fullStacks")]
-    public BulkOfferConfig FullStacks { get; set; } = new() { Chance = 0.03, Min = 10, Max = 30 };
+    public BulkOfferConfig FullStacks { get; set; } = new() { Chance = 0.12, Min = 10, Max = 120 };
 
     // Factory guns as found (ground loot) now and then several to an offer: people farming a boss list their haul.
     [JsonPropertyName("stockGunStacks")]
@@ -742,13 +803,31 @@ public record BulkOfferConfig
     public int Max { get; set; } = 2;
 }
 
+public record AmmoRoundsConfig
+{
+    // Half the offers have fewer rounds than this, half more.
+    [JsonPropertyName("typical")]
+    public int Typical { get; set; } = 115;
+
+    // 0 = always typical. 2 = from a handful to many thousands.
+    [JsonPropertyName("spread")]
+    public double Spread { get; set; } = 2.1;
+
+    [JsonPropertyName("max")]
+    public int Max { get; set; } = 25000;
+}
+
 public record QuantityProfile
 {
+    // Chance the offer is just one, before max and falloff.
+    [JsonPropertyName("single")]
+    public double Single { get; set; }
+
     [JsonPropertyName("max")]
-    public int Max { get; set; } = 3;
+    public int Max { get; set; } = 10;
 
     [JsonPropertyName("falloff")]
-    public double Falloff { get; set; } = 0.3;
+    public double Falloff { get; set; } = 0.7;
 }
 
 public record UsedListingsConfig
@@ -760,29 +839,29 @@ public record UsedListingsConfig
     [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public KeyListingSettings Keys { get; set; } = new()
     {
-        UsedChance = 0.12, UsesLeftFalloff = 1.05, OneUsePricePercent = 20,
+        UsedChance = 0.3, UsesLeftFalloff = 0.7, OneUsePricePercent = 25,
         UsedChanceByRarity = new(StringComparer.OrdinalIgnoreCase) { ["Common"] = 0.5, ["Rare"] = 1, ["Superrare"] = 2 }
     };
 
     [JsonPropertyName("markedKeys")]
     [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
-    public KeyListingSettings MarkedKeys { get; set; } = new() { UsedChance = 0.88, UsesLeftFalloff = 0.6, OneUsePricePercent = 35, OneDownChance = 0.1 };
+    public KeyListingSettings MarkedKeys { get; set; } = new() { UsedChance = 0.88, UsesLeftFalloff = 0.6, OneUsePricePercent = 40, OneDownChance = 0.1 };
 
     [JsonPropertyName("keycards")]
     [JsonObjectCreationHandling(JsonObjectCreationHandling.Populate)]
     public KeyListingSettings Keycards { get; set; } = new() { UsedChance = 0.4, UsesLeftFalloff = 0.9, OneUsePricePercent = 20 };
 
     [JsonPropertyName("meds")]
-    public ResourceListingSettings Meds { get; set; } = new() { UsedChance = 0.15, LowAmountBias = 1.3, UsedPricePercent = 90, AmountPriceWeight = 0.5 };
+    public ResourceListingSettings Meds { get; set; } = new() { UsedChance = 0.15, LowAmountBias = 1.3, UsedPricePercent = 100, AmountPriceWeight = 1 };
 
     [JsonPropertyName("foodAndDrink")]
-    public ResourceListingSettings FoodAndDrink { get; set; } = new() { UsedChance = 0.08, LowAmountBias = 1.3, UsedPricePercent = 68, AmountPriceWeight = 0.15 };
+    public ResourceListingSettings FoodAndDrink { get; set; } = new() { UsedChance = 0.08, LowAmountBias = 1.3, UsedPricePercent = 95, AmountPriceWeight = 0.05 };
 
     [JsonPropertyName("fuel")]
-    public ResourceListingSettings Fuel { get; set; } = new() { UsedChance = 0.5, LowAmountBias = 1.5, EmptyChance = 0.06, UsedPricePercent = 85, AmountPriceWeight = 0.2 };
+    public ResourceListingSettings Fuel { get; set; } = new() { UsedChance = 0.5, LowAmountBias = 1.5, UsedPricePercent = 80, AmountPriceWeight = 0.67, EmptyChance = 0.06, EmptyScamChance = 0.3 };
 
     [JsonPropertyName("repairKits")]
-    public ResourceListingSettings RepairKits { get; set; } = new() { UsedChance = 0.55, LowAmountBias = 2.0 };
+    public ResourceListingSettings RepairKits { get; set; } = new() { UsedChance = 0.55, LowAmountBias = 2, UsedPricePercent = 100, AmountPriceWeight = 1 };
 
     [JsonPropertyName("guns")]
     public GunDurabilityConfig Guns { get; set; } = new();
@@ -806,18 +885,18 @@ public record GunDurabilityConfig
 
     // Share of worn guns whose max is lowered. A gun nobody has used has never been repaired.
     [JsonPropertyName("lowMaxChance")]
-    public double LowMaxChance { get; set; } = 0.85;
+    public double LowMaxChance { get; set; } = 0.75;
 
     // Mostly near lowMaxMax. Around 93 a gun starts to jam, so most are sold before that.
     [JsonPropertyName("lowMaxMin")]
-    public double LowMaxMin { get; set; } = 93;
+    public double LowMaxMin { get; set; } = 85;
 
     [JsonPropertyName("lowMaxMax")]
     public double LowMaxMax { get; set; } = 99;
 
     // A gun repaired down (lower max) now and then has a repair kit bonus (the gold background). Very rare.
     [JsonPropertyName("repairBuffChance")]
-    public double RepairBuffChance { get; set; } = 0.03;
+    public double RepairBuffChance { get; set; } = 0.13;
 
     // Guns only bosses and their guards carry (M60E6, PKP, Mk 43, AK-50): people farm the boss and list them as
     // found. This share is listed as ground loot, and the rest are worn this much as often (0.15 = 15%).
@@ -882,7 +961,7 @@ public record ResourceListingSettings
     public double EmptyChance { get; set; }
 
     [JsonPropertyName("emptyScamChance")]
-    public double EmptyScamChance { get; set; } = 0.3;
+    public double EmptyScamChance { get; set; } = 0.05;
 
     // Price of a used one, in % of a full one, and how much the amount left counts on top (0 = not at all,
     // 1 = all of it). 100 and 1 = SPT's own: price follows the amount left.

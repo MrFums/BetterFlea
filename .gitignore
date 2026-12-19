@@ -8,10 +8,31 @@ dist/
 .vscode/
 *.user
 
-# Local only: extracted game art, local build settings, and server data written at runtime
-Directory.Build.targets
+# Local only: reference material, extracted game art, and server data written at runtime
+_References/
 Assets/
 data/
+out/
 
-# Local only: this PC's SPT 5.0 folder
+# Local only: this PC's SPT 5.0 folder, throwaway IL2CPP tests, and bug notes for SPT (they get logs pasted in)
 spt-path.txt
+Spike/
+SPT-ISSUES.md
+FLEA-4.1-VS-5.0.md
+
+# Local only: live capture analysis scripts (they name local folders)
+Research/_live/
+Research/LIVE-CAPTURE-FORMAT.md
+
+# Local only: notes for this PC and its assistant, local build settings
+CLAUDE.md
+CONVERSATION_CONTEXT.md
+FLEA_OBSERVATIONS.md
+PROJECT_SPEC.md
+to-do.txt
+Directory.Build.targets
+__pycache__/
+
+# Local only (SPT 5.0 port): debug symbols, throwaway test folders
+*.pdb
+Probe/

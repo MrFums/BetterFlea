@@ -16,9 +16,11 @@ There are three kinds of offer on the flea:
 | Generated offers | SPT's offer generator, with Better Flea's patches | The NPC sellers. Everything on this page is about these |
 | Player offers | Real players | Measured against the same normal price; see [Selling](07-selling.md) |
 
-**How many.** SPT makes 7 to 30 offers per item. Better Flea makes 3 times that by default, more for common items and
-fewer for rare ones (1.5x and 0.6x), with extra for plates and meds (3x) and marked keys (2x), and a minimum per kind
-(30 for most items, 60 for guns, 20 for keys). Money itself (dollars, euros) almost never has an offer, like live.
+**How many.** SPT makes 7 to 30 offers per item. Better Flea follows the shape of the live flea of December 2026
+(which items have more and which fewer), filled out so it never looks empty (`multiplier` 1.5): at least 8 offers of
+every item and 20 of every gun, 3 of a very rare item, and far more of common things (a barter item about 60, a medkit
+about 90). It's uneven on purpose (`popularitySpread`). Money itself (dollars, euros) almost never
+has an offer, like live.
 
 **Made when someone looks.** Making all of those up front would take far more memory. So at startup each item gets 15%
 of its offers (at least 3), and the rest are made when a player opens its category or searches for it. Players see the
@@ -34,8 +36,8 @@ our tests.
 
 ## How long offers last
 
-Live, people list for 12 or 24 hours (30% and 70% here), and a big stack is often up for days. A stack of 10 or more of
-a non-stacking item is listed for 1.5 days up to 5 days 35% of the time.
+Live, an offer is up for 12 hours plus 3 hours for each extra item (or full stack of rounds), up to 5 days, and
+that is the rule here too (`hoursPerExtraItem`). So a single item is up for 12 hours and a stack of 10 for 39.
 
 Each offer is found partway through its time, and mostly soon after it went up (`freshness`), so few offers show the
 red "under 10 hours". Good deals are fresher still, because they don't last; overpriced ones are older, because nobody
@@ -87,11 +89,13 @@ and on the trader's own screen.
 
 ## Sellers
 
-**Ratings.** Generated sellers have flea ratings from 2 to 300 (SPT's own go -2 to 20):
-- Everyday players run up to 100, most in double digits.
-- Regulars run 20 to 300, the high end rarer. A quarter of single-item sellers are regulars.
-- Someone selling several of one item is usually a flipper: 65% are regulars, more for bigger stacks (90% at most).
-- 5% of single-item sellers are new to the flea, at -2 to 1.
+**Ratings.** Generated sellers have flea ratings from 2 to 350 (SPT's own go -2 to 20), set from the live PvE flea:
+- Everyday players run up to 75, most in double digits.
+- Regulars run 20 to 350, the high end rarer. A fifth of single-item sellers are regulars.
+- Someone selling several of one item is usually a flipper: half are regulars, more for bigger stacks (90% at most). Many stacks go up under the name of a seller rated 100 or more, big stacks mostly under one rated 500 or more.
+- 15% of single-item sellers are new to the flea, at -0.4 to 1.
+- Now and then a seller is far above 350, up to 10,000: nearly always someone selling in bulk.
+- Unheard players run about a quarter higher, EoD a tenth higher, plain accounts lower (live medians 42, 51 and 25).
 
 **Badges.** 25% of sellers show an Edge of Darkness badge and 20% an Unheard badge, like live. 1 in 1000 has a special
 one (Developer, Sherpa or Emissary). Never a trader's or system badge.
@@ -106,7 +110,7 @@ the time. Saved builds turn up very rarely. See [Guns](04-guns-and-attachments.m
 Some sellers stay around (`regularSellers`, on). There are 30 regulars, made the first time from the flea's own seller
 names and kept in `data/regular-sellers.json`:
 
-- **Ratings and badges:** high ratings, mostly a few hundred and now and then over 2,000. Nearly half have an Edge of
+- **Ratings and badges:** high ratings, mostly 120 to 500 and now and then up to 2,000. Nearly half have an Edge of
   Darkness badge and nearly a third an Unheard one. Each keeps the same name, rating, badge and seller id on every offer, for
   good.
 - **What they deal in:** one or two kinds of item each, such as barter goods, ammo, keys, meds, weapon parts, gear, guns

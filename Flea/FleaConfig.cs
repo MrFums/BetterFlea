@@ -40,21 +40,13 @@ public record FleaConfig
     [JsonPropertyName("modItemOverrides")]
     public Dictionary<string, Dictionary<string, string>> ModItemOverrides { get; set; } = new();
 
-    [JsonPropertyName("levelLock")]
-    public LevelLockConfig LevelLock { get; set; } = new();
+    // The game's own unlock level per item (UnlockLevels). Not called levelLock like 4.1's: that one was off by default
+    // in every settings file, and would have switched the game's off too.
+    [JsonPropertyName("itemUnlockLevels")]
+    public bool ItemUnlockLevels { get; set; } = true;
 
     [JsonExtensionData]
     public Dictionary<string, JsonElement>? Unknown { get; set; }
-}
-
-public record LevelLockConfig
-{
-    [JsonPropertyName("enabled")] public bool Enabled { get; set; }
-    [JsonPropertyName("allowSellingBelowLevel")] public bool AllowSellingBelowLevel { get; set; }
-    [JsonPropertyName("moddedItems")] public bool ModdedItems { get; set; } = true;
-
-    // Item or category ID -> the level it unlocks at, in place of the real game's. 0 = no level needed.
-    [JsonPropertyName("levels")] public Dictionary<string, int> Levels { get; set; } = new();
 }
 
 public record BanFromFleaConfig

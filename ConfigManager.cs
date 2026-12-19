@@ -38,7 +38,7 @@ public class ConfigManager(
         Validate();
         DebugLog.BindSummaries(this, message => logger.Info(message));
         DataFiles.Bind(ModPath, jsonUtil, message => logger.Warning(message));
-        if (MoveOldDefaults() | MoveMarkedKeyMultiplier())
+        if (MoveOldDefaults() | MoveOldLists() | MoveMarkedKeyMultiplier())
         {
             Mod = LoadSplit();
             Validate();
@@ -102,7 +102,7 @@ public class ConfigManager(
 
     // Defaults a version changed, as (update, file, setting, old default, new default). A setting still at its old
     // default takes the new one once; one the user changed is left alone. Old = NaN: a new entry in a table, added
-    // once if it isn't there.
+    // once if it isn't there. New = NaN: a table entry still at its old value is taken out.
     private static readonly (string Update, string File, string[] Path, double Old, double New)[] ChangedDefaults =
     [
         ("2.3.0", "prices.jsonc", ["sellers", "quickSellChance"], 0.03, 0.004),
@@ -179,10 +179,374 @@ public class ConfigManager(
         ("2.6.0a", "armor.jsonc", ["plates", "backOnly"], 0.08, 0.06),
         ("2.6.0a", "armor.jsonc", ["plates", "none"], 0.2, 0.4),
         // The flip penalty (and the 48-hour rule with it) is off by default. 1 = true, 0 = false.
-        ("2.6.0b", "selling.jsonc", ["flipPenalty", "enabled"], 1, 0)
+        ("2.6.0b", "selling.jsonc", ["flipPenalty", "enabled"], 1, 0),
+        // Used items priced as on the live flea of December 2026.
+        ("3.0.0", "condition.jsonc", ["keys", "oneUsePricePercent"], 20, 40),
+        ("3.0.0", "condition.jsonc", ["markedKeys", "oneUsePricePercent"], 35, 45),
+        ("3.0.0", "condition.jsonc", ["keycards", "oneUsePricePercent"], 20, 25),
+        ("3.0.0", "condition.jsonc", ["meds", "usedPricePercent"], 90, 100),
+        ("3.0.0", "condition.jsonc", ["meds", "amountPriceWeight"], 0.5, 0.85),
+        ("3.0.0", "condition.jsonc", ["foodAndDrink", "usedPricePercent"], 68, 95),
+        ("3.0.0", "condition.jsonc", ["foodAndDrink", "amountPriceWeight"], 0.15, 0.05),
+        ("3.0.0", "condition.jsonc", ["fuel", "usedPricePercent"], 85, 80),
+        ("3.0.0", "condition.jsonc", ["fuel", "amountPriceWeight"], 0.2, 0.67),
+        // Everything else the live flea of December 2026 does differently: offer counts, amounts, prices, wear, builds.
+        ("3.0.0-live", "armor.jsonc", ["plates", "both"], 0.45, 0.31),
+        ("3.0.0-live", "armor.jsonc", ["plates", "frontOnly"], 0.09, 0.1),
+        ("3.0.0-live", "armor.jsonc", ["plates", "backOnly"], 0.06, 0.02),
+        ("3.0.0-live", "armor.jsonc", ["plates", "none"], 0.4, 0.57),
+        ("3.0.0-live", "armor.jsonc", ["sidePlateChance"], 0.3, 0.28),
+        ("3.0.0-live", "armor.jsonc", ["helmetDamage"], 0.5, 0.65),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Common", "mint"], 0.3, 0.45),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Common", "worn"], 0.55, 0.26),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Common", "destroyed"], 0.1, 0.28),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Common", "obliterated"], 0.05, 0.01),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Rare", "mint"], 0.4, 0.45),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Rare", "worn"], 0.48, 0.27),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Rare", "destroyed"], 0.08, 0.27),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Rare", "obliterated"], 0.04, 0.01),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Superrare", "mint"], 0.55, 0.5),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Superrare", "worn"], 0.37, 0.24),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Superrare", "destroyed"], 0.05, 0.25),
+        ("3.0.0-live", "armor.jsonc", ["conditionByRarity", "Superrare", "obliterated"], 0.03, 0.01),
+        ("3.0.0-live", "condition.jsonc", ["keys", "usedChance"], 0.12, 0.055),
+        ("3.0.0-live", "condition.jsonc", ["keys", "usesLeftFalloff"], 1.05, 1.4),
+        ("3.0.0-live", "condition.jsonc", ["markedKeys", "usedChance"], 0.88, 0.28),
+        ("3.0.0-live", "condition.jsonc", ["markedKeys", "oneDownChance"], 0.1, 0.3),
+        ("3.0.0-live", "condition.jsonc", ["keycards", "usedChance"], 0.4, 0.33),
+        ("3.0.0-live", "condition.jsonc", ["keycards", "usesLeftFalloff"], 0.9, 1.2),
+        ("3.0.0-live", "condition.jsonc", ["meds", "usedChance"], 0.15, 0.2),
+        ("3.0.0-live", "condition.jsonc", ["meds", "lowAmountBias"], 1.3, 0.7),
+        ("3.0.0-live", "condition.jsonc", ["foodAndDrink", "usedChance"], 0.08, 0.055),
+        ("3.0.0-live", "condition.jsonc", ["foodAndDrink", "lowAmountBias"], 1.3, 0.8),
+        ("3.0.0-live", "condition.jsonc", ["fuel", "usedChance"], 0.5, 0.27),
+        ("3.0.0-live", "condition.jsonc", ["fuel", "emptyChance"], 0.06, 0.85),
+        ("3.0.0-live", "condition.jsonc", ["fuel", "emptyScamChance"], 0.3, 0.05),
+        ("3.0.0-live", "condition.jsonc", ["repairKits", "usedChance"], 0.55, 0.05),
+        ("3.0.0-live", "condition.jsonc", ["repairKits", "lowAmountBias"], 2, 0.2),
+        ("3.0.0-live", "condition.jsonc", ["guns", "lowMaxChance"], 0.85, 0.75),
+        ("3.0.0-keys-back", "condition.jsonc", ["keys", "usedChance"], 0.055, 0.12),
+        ("3.0.0-keys-back", "condition.jsonc", ["keys", "usesLeftFalloff"], 1.4, 1.05),
+        ("3.0.0-keys-back", "condition.jsonc", ["repairKits", "usedChance"], 0.05, 0.55),
+        ("3.0.0-keys-back", "condition.jsonc", ["repairKits", "lowAmountBias"], 0.2, 2),
+        ("3.0.0-consumables-back", "condition.jsonc", ["markedKeys", "usedChance"], 0.28, 0.88),
+        ("3.0.0-consumables-back", "condition.jsonc", ["markedKeys", "oneDownChance"], 0.3, 0.1),
+        ("3.0.0-consumables-back", "condition.jsonc", ["keycards", "usedChance"], 0.33, 0.4),
+        ("3.0.0-consumables-back", "condition.jsonc", ["keycards", "usesLeftFalloff"], 1.2, 0.9),
+        ("3.0.0-consumables-back", "condition.jsonc", ["meds", "usedChance"], 0.2, 0.15),
+        ("3.0.0-consumables-back", "condition.jsonc", ["meds", "lowAmountBias"], 0.7, 1.3),
+        ("3.0.0-consumables-back", "condition.jsonc", ["foodAndDrink", "usedChance"], 0.055, 0.08),
+        ("3.0.0-consumables-back", "condition.jsonc", ["foodAndDrink", "lowAmountBias"], 0.8, 1.3),
+        ("3.0.0-consumables-back", "condition.jsonc", ["fuel", "usedChance"], 0.27, 0.5),
+        ("3.0.0-consumables-back", "condition.jsonc", ["fuel", "emptyChance"], 0.85, 0.06),
+        ("3.0.0-consumables-back", "condition.jsonc", ["fuel", "emptyScamChance"], 0.05, 0.3),
+        ("3.0.0-badges-back", "market.jsonc", ["sellerBadges", "edgeOfDarknessChance"], 0.22, 0.25),
+        ("3.0.0-badges-back", "market.jsonc", ["sellerBadges", "unheardChance"], 0.33, 0.2),
+        ("3.0.0-badges-b", "market.jsonc", ["sellerBadges", "edgeOfDarknessChance"], 0.25, 0.15),
+        ("3.0.0-badges-b", "market.jsonc", ["sellerBadges", "unheardChance"], 0.2, 0.3),
+        ("3.0.0-keys-c", "condition.jsonc", ["keys", "usedChance"], 0.12, 0.3),
+        ("3.0.0-keys-c", "condition.jsonc", ["keys", "usesLeftFalloff"], 1.05, 0.7),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armbands"], 0.94, 2.35),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armorPlates"], 0.65, 1.625),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armoredRigs"], 0.86, 2.15),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.backpacks"], 0.81, 2.025),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.bodyArmor"], 0.84, 2.1),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.chestRigs"], 0.56, 1.4),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.containers"], 0.8, 2),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.eyewear"], 0.56, 1.4),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.faceCovers"], 0.85, 2.125),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.headphones"], 0.82, 2.05),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.headwear"], 0.76, 1.9),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "categoryMultipliers", "gear.helmetAttachments"], 0.76, 1.9),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.armbands"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.armorPlates"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.armoredRigs"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.backpacks"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.bodyArmor"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.chestRigs"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.containers"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.eyewear"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.faceCovers"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.headphones"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.headwear"], double.NaN, 20),
+        ("3.0.0-gear-x2.5", "listings.jsonc", ["listings", "minimumOffers", "gear.helmetAttachments"], double.NaN, 20),
+        ("3.0.0-balance", "armor.jsonc", ["plates", "both"], 0.31, 0.3),
+        ("3.0.0-balance", "armor.jsonc", ["plates", "frontOnly"], 0.1, 0.09),
+        ("3.0.0-balance", "armor.jsonc", ["plates", "backOnly"], 0.02, 0.02),
+        ("3.0.0-balance", "armor.jsonc", ["plates", "none"], 0.57, 0.59),
+        ("3.0.0-balance", "armor.jsonc", ["rigPlates", "both"], 0.17, 0.24),
+        ("3.0.0-balance", "armor.jsonc", ["rigPlates", "frontOnly"], 0.01, 0.03),
+        ("3.0.0-balance", "armor.jsonc", ["rigPlates", "backOnly"], 0.01, 0.02),
+        ("3.0.0-balance", "armor.jsonc", ["rigPlates", "none"], 0.81, 0.71),
+        ("3.0.0-balance", "armor.jsonc", ["rigDamage"], 0.05, 0.25),
+        ("3.0.0-balance", "armor.jsonc", ["sidePlateChance"], 0.28, 0.29),
+        ("3.0.0-balance", "armor.jsonc", ["helmetDamage"], 0.65, 0.6),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Common", "mint"], 0.45, 0.42),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Common", "worn"], 0.26, 0.33),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Common", "destroyed"], 0.28, 0.23),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Common", "obliterated"], 0.01, 0.02),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Rare", "mint"], 0.45, 0.43),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Rare", "worn"], 0.27, 0.33),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Rare", "destroyed"], 0.27, 0.22),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Rare", "obliterated"], 0.01, 0.02),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Superrare", "mint"], 0.5, 0.51),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Superrare", "worn"], 0.24, 0.27),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Superrare", "destroyed"], 0.25, 0.2),
+        ("3.0.0-balance", "armor.jsonc", ["conditionByRarity", "Superrare", "obliterated"], 0.01, 0.02),
+        ("3.0.0-balance", "condition.jsonc", ["guns", "repairBuffChance"], 0.03, 0.13),
+        ("3.0.0-balance", "market.jsonc", ["simulatedSales", "normalSellChancePerHour"], 0.09, 0.04),
+        ("3.0.0-balance", "market.jsonc", ["simulatedSales", "dealSpeedup"], 1.5, 20),
+        ("3.0.0-balance", "market.jsonc", ["simulatedSales", "dealGoneMinMinutes"], 10, 1),
+        ("3.0.0-balance", "market.jsonc", ["simulatedSales", "dealGoneMaxMinutes"], 90, 6),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "max"], 350, 500),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "topChance"], 0.002, 0.01),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "topBulkChance"], 0.03, 0.06),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "everydayMax"], 75, 100),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "regularChance"], 0.2, 0.25),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "flipperChance"], 0.5, 0.65),
+        ("3.0.0-balance", "market.jsonc", ["sellerRating", "newSellerChance"], 0.15, 0.05),
+        ("3.0.0-balance", "prices.jsonc", ["sellers", "trollChance"], 0.012, 0.019),
+        ("3.0.0-balance", "prices.jsonc", ["sellers", "trollMaxMultiplier"], 20, 18),
+        ("3.0.0-balance", "prices.jsonc", ["guns", "offerMinPercent"], -30, -12),
+        ("3.0.0-balance", "prices.jsonc", ["guns", "offerMaxPercent"], 20, 0),
+        ("3.0.0-balance", "prices.jsonc", ["guns", "stockOfferMinPercent"], -30, -15),
+        ("3.0.0-balance", "prices.jsonc", ["guns", "stockOfferMaxPercent"], 20, -3),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "stripped", "weight"], 0.12, 0.21),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "stock", "weight"], 0.1, 0.22),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "stock", "dearWeight"], 0.08, 0.12),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "modded", "weight"], 0.45, 0.28),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "modded", "dearWeight"], 0.7, 0.52),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "broken", "weight"], 0.08, 0.16),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "gutted", "weight"], 0.02, 0.04),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "budget", "weight"], 0.35, 0.32),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "ground", "weight"], 0.85, 0.65),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "ground", "dearWeight"], 0.85, 0.55),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "ground", "magazine"], 0.97, 0.91),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "loadedMagazineChance"], 0.45, 0.38),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "nearStockMin"], 1, 3),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "nearStockMax"], 4, 10),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "modded", "grip"], 1, 0.95),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "modded", "other"], 0.95, 0.88),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "modded", "goodMagazineChance"], 0.6, 0.5),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "found", "grip"], 0.95, 0.85),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "found", "other"], 0.9, 0.85),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "found", "factory"], 0.12, 0.16),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "found", "goodMagazineChance"], 0.3, 0.22),
+        ("3.0.0-balance", "weapons.jsonc", ["presets", "comboTacticalWeight"], 1, 2),
+        ("3.0.0-live", "condition.jsonc", ["guns", "lowMaxMin"], 93, 85),
+        ("3.0.0-live", "listings.jsonc", ["listings", "multiplier"], 3, 1),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "ammo.rounds"], double.NaN, 0.56),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "ammo.ammoBoxes"], double.NaN, 10),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armbands"], double.NaN, 0.94),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armorPlates"], 3, 0.65),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armoredRigs"], double.NaN, 0.86),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.backpacks"], double.NaN, 0.81),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.bodyArmor"], double.NaN, 0.84),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.chestRigs"], double.NaN, 0.56),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.containers"], double.NaN, 0.8),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.eyewear"], double.NaN, 0.56),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.faceCovers"], double.NaN, 0.85),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.headphones"], double.NaN, 0.82),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.headwear"], double.NaN, 0.76),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "gear.helmetAttachments"], double.NaN, 0.76),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "keys.keycards"], double.NaN, 0.91),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "keys.markedKeys"], 2, 1.04),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "medical.medkits"], 3, 2.6),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "medical.bandagesAndSplints"], 3, 1.99),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "medical.painkillers"], 3, 1.87),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "medical.stimulants"], 3, 2.43),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "other.barterItems"], double.NaN, 1.92),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "other.foodAndDrink"], double.NaN, 2.59),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "other.maps"], double.NaN, 0.68),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "other.posters"], double.NaN, 1.91),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weaponParts.magazines"], double.NaN, 0.39),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weaponParts.otherParts"], double.NaN, 0.34),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weaponParts.sights"], double.NaN, 0.36),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weaponParts.suppressors"], double.NaN, 0.38),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weapons.guns"], double.NaN, 1.15),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weapons.throwables"], double.NaN, 1.28),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "other.specialEquipment"], double.NaN, 0.97),
+        ("3.0.0-live", "listings.jsonc", ["listings", "minimumOffers", "all"], 30, 1),
+        ("3.0.0-live", "listings.jsonc", ["listings", "minimumOffers", "keys.markedKeys"], 20, double.NaN),
+        ("3.0.0-live", "listings.jsonc", ["listings", "minimumOffers", "keys.keycards"], 20, double.NaN),
+        ("3.0.0-live", "listings.jsonc", ["listings", "minimumOffers", "keys.mechanicalKeys"], 20, double.NaN),
+        ("3.0.0-live", "listings.jsonc", ["listings", "minimumOffers", "weapons.guns"], 60, double.NaN),
+        ("3.0.0-live", "listings.jsonc", ["listings", "superrareMinimumOffers", "weapons.guns"], 30, double.NaN),
+        ("3.0.0-live", "listings.jsonc", ["listings", "rarityMultipliers", "Common"], 1.5, 0.8),
+        // Live counts felt empty (most gun parts had one or two offers, many none): a fuller flea, rare items still rare.
+        ("3.0.0-fuller", "listings.jsonc", ["listings", "multiplier"], 1, 1.5),
+        ("3.0.0-fuller", "listings.jsonc", ["listings", "minimumOffers", "all"], 1, 8),
+        ("3.0.0-fuller", "listings.jsonc", ["listings", "minimumOffers", "weapons.guns"], double.NaN, 20),
+        ("3.0.0-fuller", "listings.jsonc", ["listings", "superrareMinimumOffers", "all"], double.NaN, 3),
+        ("3.0.0-live", "listings.jsonc", ["listings", "rarityMultipliers", "Superrare"], 0.6, 1.25),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "max"], 500, 350),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "topChance"], 0.01, 0.002),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "topBulkChance"], 0.06, 0.03),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "newSellerChance"], 0.05, 0.15),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "bulk", "single"], 0, 0.4),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stock", "single"], 0, 0.5),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stock", "max"], 6, 12),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stock", "falloff"], 0.55, 0.8),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "few", "single"], 0, 0.75),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "few", "max"], 3, 10),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "few", "falloff"], 0.3, 0.7),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "ammoBoxes", "single"], 0, 0.7),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "ammoBoxes", "max"], 3, 8),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "ammoBoxes", "falloff"], 0.5, 0.7),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "magazines", "single"], 0, 0.3),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "ammoDumps", "chance"], 0.03, 0),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "grenadeBulk", "chance"], 0.04, 0.42),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "grenadeBulk", "min"], 6, 10),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "grenadeBulk", "max"], 12, 300),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stimBulk", "chance"], 0.03, 0.45),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stimBulk", "min"], 3, 2),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stimBulk", "max"], 6, 12),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stimBatch", "chance"], 0.01, 0.15),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stimBatch", "min"], 8, 12),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "stimBatch", "max"], 12, 150),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "fullStacks", "chance"], 0.03, 0.12),
+        ("3.0.0-live", "listings.jsonc", ["itemsPerOffer", "fullStacks", "max"], 30, 120),
+        ("3.0.0-live", "listings.jsonc", ["offerCurrency", "roubles"], 100, 96.8),
+        ("3.0.0-live", "listings.jsonc", ["offerCurrency", "dollars"], 1, 2.4),
+        ("3.0.0-live", "listings.jsonc", ["offerCurrency", "euros"], 1, 0.8),
+        ("3.0.0-live", "market.jsonc", ["offerExpiry", "hours", "12"], 0.3, 1),
+        ("3.0.0-live", "market.jsonc", ["offerExpiry", "hours", "24"], 0.7, double.NaN),
+        ("3.0.0-live", "market.jsonc", ["offerExpiry", "longChance"], 0.35, 0),
+        ("3.0.0-live", "market.jsonc", ["simulatedSales", "normalSellChancePerHour"], 0.04, 0.25),
+        ("3.0.0-live", "market.jsonc", ["simulatedSales", "dealSpeedup"], 20, 3),
+        ("3.0.0-live", "market.jsonc", ["simulatedSales", "dealGoneMinMinutes"], 1, 10),
+        ("3.0.0-live", "market.jsonc", ["simulatedSales", "dealGoneMaxMinutes"], 6, 90),
+        ("3.0.0-live", "market.jsonc", ["barterOffers", "chance"], 0.005, 0),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "topMax"], 3000, 10000),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "everydayMax"], 100, 75),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "regularChance"], 0.25, 0.2),
+        ("3.0.0-live", "market.jsonc", ["sellerRating", "flipperChance"], 0.65, 0.5),
+        ("3.0.0-live", "market.jsonc", ["sellerBadges", "edgeOfDarknessChance"], 0.25, 0.22),
+        ("3.0.0-live", "market.jsonc", ["sellerBadges", "unheardChance"], 0.2, 0.33),
+        ("3.0.0-live", "market.jsonc", ["packs", "chancePercent"], 3, 0),
+        ("3.0.0-live", "prices.jsonc", ["unusableKeys", "pricePercent"], 10, 100),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "overpriceChance"], 0.1, 0.28),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "overpriceMaxPercent"], 50, 200),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "roundPriceChance"], 0.75, 0.9),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "trollChance"], 0.004, 0.012),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "trollGunChance"], 0.04, 0.07),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "trollMinMultiplier"], 5, 4),
+        ("3.0.0-live", "prices.jsonc", ["sellers", "trollMaxMultiplier"], 15, 20),
+        ("3.0.0-live", "prices.jsonc", ["spread", "maxPercent"], 15, 35),
+        // Undo of a live-tuning step: cheap offers far under the price a player sells at made the flea a money exploit
+        // (buy, relist, profit). Back to rare quick sells and a spread that hardly goes under normal.
+        ("3.0.0-live-b", "prices.jsonc", ["sellers", "quickSellChance"], 0.12, 0.004),
+        ("3.0.0-live-b", "prices.jsonc", ["sellers", "quickSellMinPercent"], 15, 10),
+        ("3.0.0-live-b", "prices.jsonc", ["sellers", "quickSellMaxPercent"], 50, 25),
+        ("3.0.0-live-b", "prices.jsonc", ["spread", "minPercent"], -14, -4),
+        // Gun builds as on live: modded and found guns carry more rails, grips, lights and aftermarket mags, and a plain
+        // flashlight is as likely as a combo unit.
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "modded", "grip"], 0.9, 1),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "modded", "other"], 0.8, 0.95),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "modded", "goodMagazineChance"], 0.4, 0.6),
+        // Before the 3.0.0-live-c step below, or a 2.x setting at 0.75 stops at 0.9.
+        ("3.0.0-live", "weapons.jsonc", ["presets", "found", "grip"], 0.75, 0.9),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "found", "grip"], 0.9, 0.95),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "found", "other"], 0.8, 0.9),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "found", "factory"], 0.2, 0.12),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "found", "goodMagazineChance"], 0.15, 0.3),
+        ("3.0.0-live-c", "weapons.jsonc", ["presets", "comboTacticalWeight"], 3, 1),
+        // Measured on live over a day (12-13 Dec 2026): prices move more and slower, other sellers' offers sell slower.
+        ("3.0.0-live-d", "prices.jsonc", ["drift", "maxDriftPercent"], 20, 30),
+        ("3.0.0-live-d", "prices.jsonc", ["drift", "stepPercent"], 4, 5),
+        ("3.0.0-live-d", "market.jsonc", ["simulatedSales", "normalSellChancePerHour"], 0.25, 0.09),
+        ("3.0.0-live-d", "market.jsonc", ["simulatedSales", "dealSpeedup"], 3, 1.5),
+        ("3.0.0-live", "prices.jsonc", ["guns", "offerMinPercent"], -12, -30),
+        ("3.0.0-live", "prices.jsonc", ["guns", "offerMaxPercent"], 0, 20),
+        ("3.0.0-live", "prices.jsonc", ["guns", "stockOfferMinPercent"], -15, -30),
+        ("3.0.0-live", "prices.jsonc", ["guns", "stockOfferMaxPercent"], -3, 20),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "stripped", "weight"], 0.3, 0.12),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "stock", "weight"], 0.35, 0.1),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "stock", "dearWeight"], 0.15, 0.08),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "modded", "weight"], 0.12, 0.45),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "modded", "dearWeight"], 0.35, 0.7),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "broken", "weight"], 0.25, 0.08),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "gutted", "weight"], 0.06, 0.02),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "budget", "weight"], 0.3, 0.35),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "ground", "weight"], 0.45, 0.85),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "ground", "dearWeight"], 0.25, 0.85),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "ground", "magazine"], 0.85, 0.97),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "loadedMagazineChance"], 0.3, 0.45),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "nearStockMin"], 5, 1),
+        ("3.0.0-live", "weapons.jsonc", ["presets", "nearStockMax"], 15, 4),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "keys.mechanicalKeys"], double.NaN, 1.07),
+        ("3.0.0-live", "listings.jsonc", ["listings", "categoryMultipliers", "weapons.melee"], double.NaN, 1.13),
+        ("3.0.0-live", "condition.jsonc", ["keys", "oneUsePricePercent"], 40, 25),
+        ("3.0.0-live", "condition.jsonc", ["markedKeys", "oneUsePricePercent"], 45, 40),
+        ("3.0.0-live", "condition.jsonc", ["keycards", "oneUsePricePercent"], 25, 20),
+        ("3.0.0-live", "condition.jsonc", ["meds", "amountPriceWeight"], 0.85, 1)
     ];
 
     private const string UpdatesFile = "applied-updates.json";
+
+    // Lists of numbers whose default changed: a list still at the old default takes the new one once.
+    private static readonly (string Update, string File, string[] Path, double[] Old, double[] New)[] ChangedLists =
+    [
+        ("3.0.0-live-lists", "listings.jsonc", ["itemsPerOffer", "grenadeWeights"], [1, 4, 3, 1, 0.5, 0.25, 0.1, 0.05], [19, 10, 8, 6, 10, 5, 4, 3, 2, 9]),
+        ("3.0.0-live-lists", "listings.jsonc", ["itemsPerOffer", "fullMedWeights"], [70, 16, 8, 3.5, 1.5, 1], [45, 14, 8, 5, 11, 3, 2, 2, 1, 6])
+    ];
+
+    private bool MoveOldLists()
+    {
+        var applied = DataFiles.Read<List<string>>(UpdatesFile) ?? [];
+        var pending = ChangedLists.Where(change => !applied.Contains(change.Update)).ToList();
+        if (pending.Count == 0)
+        {
+            return false;
+        }
+
+        var moved = 0;
+        foreach (var group in pending.GroupBy(change => change.File))
+        {
+            try
+            {
+                if (FileValues(group.Key) is not JsonObject values)
+                {
+                    continue;
+                }
+
+                var defaults = FileDefaults(group.Key);
+                foreach (var change in group)
+                {
+                    var section = change.Path[..^1].Aggregate((JsonNode?)values, (node, key) => node?[key]) as JsonObject;
+                    var key = change.Path[^1];
+                    if (section?[key] is JsonArray list && list.Count == change.Old.Length
+                        && list.Select((node, i) => node is JsonValue value && value.TryGetValue<double>(out var number) && Math.Abs(number - change.Old[i]) < 1e-9).All(same => same))
+                    {
+                        section[key] = new JsonArray(change.New.Select(number => (JsonNode?)JsonValue.Create(number)).ToArray());
+                        (change.Path[..^1].Aggregate(defaults, (node, part) => node?[part]) as JsonObject)?.Remove(key);
+                        moved++;
+                    }
+                }
+
+                var path = Path.Combine(ModPath, ConfigFolder, group.Key);
+                var text = File.ReadAllText(path);
+                var updated = JsoncPort.Apply(text, values, defaults);
+                if (updated != text)
+                {
+                    File.WriteAllText(path, updated);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Warning($"[BetterFlea] Could not update {ConfigFolder}/{group.Key} to this version's defaults ({ex.Message})");
+            }
+        }
+
+        applied.AddRange(pending.Select(change => change.Update).Distinct());
+        DataFiles.Write(UpdatesFile, applied);
+        if (moved > 0)
+        {
+            logger.Info($"[BetterFlea] {moved} list(s) still at an old default were moved to this version's default.");
+        }
+
+        return moved > 0;
+    }
 
     private bool MoveOldDefaults()
     {
@@ -203,6 +567,7 @@ public class ConfigManager(
                     continue;
                 }
 
+                var movedHere = new List<string[]>();
                 foreach (var change in group)
                 {
                     var section = change.Path[..^1].Aggregate((JsonNode?)values, (node, key) => node?[key]) as JsonObject;
@@ -213,18 +578,27 @@ public class ConfigManager(
                         : flag is { } set ? (set ? 1 : 0) == change.Old
                         : section?[key] is JsonValue value && value.TryGetValue<double>(out var current) && Math.Abs(current - change.Old) < 1e-9)
                     {
-                        section![key] = flag is not null ? JsonValue.Create(change.New != 0) : JsonValue.Create(change.New);
                         moved++;
+                        // A new default of NaN: the entry is gone from the defaults (a table entry that now does nothing).
+                        if (double.IsNaN(change.New))
+                        {
+                            section!.Remove(key);
+                            continue;
+                        }
+
+                        section![key] = flag is not null ? JsonValue.Create(change.New != 0) : JsonValue.Create(change.New);
+                        movedHere.Add(change.Path);
                     }
                 }
 
                 var path = Path.Combine(ModPath, ConfigFolder, group.Key);
                 var text = File.ReadAllText(path);
-                // A new table entry matches its default, and the port leaves those out, so take it out of the defaults.
+                // A moved setting matches its new default, and the port leaves those out, so take it out of the defaults:
+                // a new table entry or a new key in an object the file already has would otherwise never be written.
                 var defaults = FileDefaults(group.Key);
-                foreach (var change in group.Where(change => double.IsNaN(change.Old)))
+                foreach (var movedPath in movedHere)
                 {
-                    (change.Path[..^1].Aggregate(defaults, (node, key) => node?[key]) as JsonObject)?.Remove(change.Path[^1]);
+                    (movedPath[..^1].Aggregate(defaults, (node, key) => node?[key]) as JsonObject)?.Remove(movedPath[^1]);
                 }
 
                 var updated = JsoncPort.Apply(text, values, defaults);
@@ -263,6 +637,8 @@ public class ConfigManager(
         var debug = LoadOrDefault<DebugFile>(InFolder("debug.jsonc"));
         var web = LoadOrDefault<WebConfig>(InFolder("web.jsonc"));
 
+        // Better Flea's own level lock, up to 2.x. The game has its own since SPT 5.0 (itemUnlockLevels).
+        flea.Unknown?.Remove("levelLock");
         WarnUnknown(flea.Unknown, InFolder("flea.jsonc"), "");
         WarnUnknown(listings.Unknown, InFolder("listings.jsonc"), "");
         WarnUnknown(condition.Unknown, InFolder("condition.jsonc"), "");

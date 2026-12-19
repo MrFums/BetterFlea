@@ -4,16 +4,17 @@
 
 Better Flea makes the Flea Market in SPT better. Yeah that's the best I could come up with :) :
 
+- Tuned to the live flea: offer counts, asking prices, amounts, wear and gun builds follow the patterns of 47,000 real offers from December 2026.
 - Guns are listed the way players actually sell them: stripped, stock, found, budget, modded and meta builds, broken-down guns, and guns looted off scavs and bosses. Priced against what traders sell them for.
 - Your own guns turn up: builds you save, and guns you die with, sold by whoever killed you.
 - Body armour comes with realistic plates, and gear comes in every condition from mint to wrecked.
 - Offers look real: a normal number of items in each offer, partly used keys, meds, food and fuel, and the odd scam to watch out for.
 - A living market: offers last up to 24 hours, other players buy the good deals, sellers have flea ratings and Edge of Darkness or Unheard badges, and now and then something is "sold before you".
 - Selling depends on your price: undercut and it sells fast, overprice and it sits there. Flipping is slowed down.
-- Item unlock levels like live (optional): the M4A1 from level 25, a graphics card from 40, shown in game like live.
+- The game's own item unlock levels, on by default: the M4A1 from level 25, a graphics card from 40.
 - Prices change a little over time. An offer is never cheaper than what a trader pays for the item.
 - Turn off whole groups of items on the Flea Market.
-- 3 times the base game's offers, with about the same server memory as SPT without the mod.
+- Offers shaped like the live flea and filled out (at least 8 of every item), with about the same server memory as SPT without the mod.
 - A settings page in your browser: search for any setting, pick a flea style, ban a whole mod's items, and see how the flea is doing.
 
 Everything can be turned off or tuned in the settings.
@@ -60,7 +61,7 @@ The settings page comes in English, Russian, Chinese (Simplified), German, Frenc
 
 Forgot the password? Delete `SPT_Runtime/user/mods/BetterFlea/data/admin.json` and restart the server, then make a new account. Your settings are kept.
 
-Flea styles change everything at once. **Better Flea (recommended)** is the default: Better Flea as it ships, with its own prices, without item unlock levels or the Wipe Cycle. **Live progression** is that plus item unlock levels and the Wipe Cycle (prices follow the wipe), as close to the live flea as it gets. There are also Base SPT (Better Flea's changes off), Rough market, Overpriced, Flea sale, Chaos, Random and Low memory.
+Flea styles change everything at once. **Better Flea (recommended)** is the default: Better Flea as it ships, the game's own flea rules (bans, item unlock levels, fees) with Better Flea's prices and live-like offers on top. **Live progression** is that plus the Wipe Cycle (prices follow the wipe). There are also Base SPT (Better Flea's changes off), Rough market, Overpriced, Flea sale, Chaos, Random and Low memory.
 
 ![Settings page tour](imageExamples/web-ui.gif)
 
@@ -73,20 +74,12 @@ Flea styles change everything at once. **Better Flea (recommended)** is the defa
 - Take whole types of items off the flea: guns, ammo, keys, armour, meds and the rest.
 - Ban single items, or always allow them even if their type is banned. Search for them by name.
 - Ban the items another server mod adds: all of them, or just some types (only its guns, say).
-- Item unlock levels (off by default; the Live progression flea style turns them on, or the Bans tab): some items can only be bought and sold from a certain level (the M4A1 from 25, a graphics card from 40). Items show the level they unlock at when inspected and flea categories show a lock, like live. Uses the real game's levels. A modded item unlocks with the real items of its kind that are worth about the same, so a strong modded stim needs the level the strongest real stims need. With Advanced settings on, you can set your own level for any item or whole category.
-
-![Item unlock level in the inspect window](imageExamples/levelinspect.jpg)
-
-*An item's inspect window says the level it unlocks on the Flea Market.*
-
-![Locked categories and offers](imageExamples/levellock.jpg)
-
-*Flea categories show the level they open at, and offers you can't buy yet show locked. Shown on a low-level profile.*
+- Item unlock levels (on by default): the game's own levels. Some items can only be bought and sold from a certain level (the M4A1 from 25, a graphics card from 40), and the game shows the locks itself. Modded items go by their handbook category. Turn it off and every item opens with the flea.
 
 ## 2. Offers
 
 ### How many offers
-Base SPT feels too empty to me on the Flea, this pumps it up. 3 times the offers by default.
+Base SPT feels too empty to me on the Flea, this fills it up the way the live flea looks: the same items common and rare as live, with plenty of everything.
 
 - More offers for one type of item, or a minimum per item.
 - Most offers are only made when someone looks at the item, so the server uses about as much memory as SPT without the mod. Short on RAM? Pick the Low memory flea style.
@@ -189,7 +182,7 @@ Well whats the difference between the flip penalty and the trader item lock?
 | **The player sees** | Nothing. The item only sells slower. | A grey item and a warning |
 
 ## 7. Economy
-- **Better Flea pricing (on by default):** every base-game item starts from Better Flea's own fixed price instead of SPT's, built from real PvP and PvE flea prices and trader prices with the junk taken out. It doesn't move; the rest of Better Flea's pricing goes on top. Modded items get a price worked out from similar base-game items, and the newer items WTT ContentBackport adds get Better Flea's price too (can be turned off). While it's on, live prices aren't used. How it's built: [Research/price-index.md](Research/price-index.md).
+- **Better Flea pricing (on by default):** every base-game item starts from Better Flea's own fixed price instead of SPT's, built from what offers really sold at on the live PvE flea in December 2026, with older flea and trader prices where few were up. It doesn't move; the rest of Better Flea's pricing goes on top. Modded items get a price worked out from similar base-game items, and the newer items WTT ContentBackport adds get Better Flea's price too (can be turned off). While it's on, live prices aren't used. How it's built: [Research/price-index.md](Research/price-index.md).
 - **Live prices:** every item starts from its real flea price, the 24 hour average on tarkov.dev, and the rest of Better Flea's pricing goes on top. Pick Live, PvE or Season. Prices are saved, so if tarkov.dev is down the last ones are used. Modded items get a price worked out from similar base-game items. Items from content backport mods are real game items, so they get their real price.
 - **Wipe Cycle:** prices follow how far into the wipe the players online are, based on how real flea prices moved through a whole wipe. Everything is dear right at the start, hideout and early quest items are dear before people get to them, and the best guns, ammo, armour and stims are dear late on. After the flea's level changes it stays put for 30 minutes, so swapping profiles can't be used to flip items. The Live progression flea style turns it on.
 
@@ -202,7 +195,6 @@ The server makes all the rules. The BepInEx plugin shows them to the player:
 
 - **Flea Market icon on items.** Red = banned on the Flea Market (off by default). Orange = bought from a trader (on by default, only shows when the trader item lock is on). Hover the icon to see why. Change them in the **F12 menu** (BepInEx configuration manager).
 - **These items are grey** when you add an offer on the Flea Market.
-- **Item unlock levels (when on):** items show the level they unlock at when inspected, flea categories show a lock, and offers you can't buy yet show locked, like live.
 - **Player listings turned off?** The sell button is greyed out and you get a small warning instead of the error that kicks you to the menu.
 - **Quick-sell mods** sell these items to a trader. They do not try the Flea Market first.
 
@@ -259,15 +251,6 @@ For the player making the request:
 | `BoughtFromTrader` | Item ids this player bought from a trader that the trader item lock keeps off the flea |
 | `PurchaseLockOn` | The trader item lock is on |
 | `SellingOff` | Players can't sell on the flea at all |
-| `LevelLockOn` | Item unlock levels are on |
-| `LevelLockSelling` | Unlock levels also stop players selling the item |
-| `LevelsVersion` | Changes when the unlock levels change. Get `/betterflea/item-levels` again when it does |
-| `PlayerLevel` | The player's level |
-
-### Item unlock levels
-`GET /betterflea/item-levels`
-
-The level each item unlocks at on the flea, by template id, for example `{ "5780cf7f2459777de4559322": 40 }`. Items with no unlock level aren't listed, and the list is empty when item unlock levels are off.
 
 ## Reporting issues
 Please report issues in my Discord channel on the SPT server, in this mod's comments, or on [GitHub issues](https://github.com/MrFums/BetterFlea/issues).

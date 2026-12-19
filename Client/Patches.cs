@@ -1,8 +1,10 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using SPTushonka.Reflection.Patching;
+using Comfort.Common;
 using EFT.Communications;
 using EFT.InventoryLogic;
 using EFT.UI.DragAndDrop;
@@ -39,11 +41,6 @@ internal class RagfairSelectPatch : ModulePatch
             error = Tags.BoughtFromTraderWarning;
             __result = false;
         }
-        else if (FleaStatus.SellLockLevel(item) is var level && level > 0)
-        {
-            error = Tags.LevelLockWarning(level);
-            __result = false;
-        }
         // The game's own "can't be sold" for items its data bans, worded like ours.
         else if (!__result && error == CannotBePlaced)
         {
@@ -64,6 +61,33 @@ internal class RagfairSelectPatch : ModulePatch
     }
 }
 
+// SPT 5.0: hovering a greyed item in the add-offer window shows the game's one generic text for all of them, not the
+// reason above, so the reason is put in its place.
+internal class AddOfferHoverPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return typeof(RagfairNewOfferItemView).GetMethod(nameof(RagfairNewOfferItemView.OnPointerEnter), BindingFlags.Instance | BindingFlags.Public);
+    }
+
+    [PatchPostfix]
+    public static void Postfix(RagfairNewOfferItemView __instance)
+    {
+        var context = __instance._offerContext;
+        var item = __instance.Item;
+        if (item == null || context?._ragfair == null || context._itemController == null)
+        {
+            return;
+        }
+
+        string error = null;
+        if (!context._ragfair.CanBeSelectedAtRagfair(item, context._itemController, out error) && !string.IsNullOrEmpty(error))
+        {
+            ItemUiContext.Instance?.Tooltip?.Show(error);
+        }
+    }
+}
+
 // Every listing goes through here, quick-sell mods included. A bought item is stopped with a warning
 // instead of a server error; the callback still runs so the caller can tidy up.
 internal class AddOfferPatch : ModulePatch
@@ -74,7 +98,7 @@ internal class AddOfferPatch : ModulePatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(Il2CppStringArray items, ref Il2CppSystem.Action callback)
+    public static bool Prefix(RagFair __instance, bool sellInOnePiece, ref Il2CppStringArray items, ref Il2CppSystem.Action callback)
     {
         if (FleaStatus.SellingOff)
         {
@@ -83,7 +107,13 @@ internal class AddOfferPatch : ModulePatch
             return false;
         }
 
-        if (items == null || !Enumerable.Range(0, items.Length).Any(i => FleaStatus.IsBoughtFromTrader(items[i])))
+        if (items != null && !ListingLimitCheck.Fit(__instance, sellInOnePiece, ref items))
+        {
+            callback?.Invoke();
+            return false;
+        }
+
+        if (items == null || !items.Any(id => FleaStatus.IsBoughtFromTrader(id)))
         {
             // Once listed, say if it waits longer for buyers (the flip penalty).
             callback = FlipNotice.After(callback);
@@ -97,6 +127,145 @@ internal class AddOfferPatch : ModulePatch
 
         callback?.Invoke();
         return false;
+    }
+}
+
+// Live's per-item listing limits (graphics cards, LEDX, keycards...), as the game's own add-offer window checks them.
+// Quick-sell mods (Flogger) list a whole stack in one go without asking, and the server refuses all of it. Here the
+// offer keeps as many items as fit and the player sees the game's own limit message. Items are kept in the order
+// given and the price stays per item. A pack (sell in one piece) is all or nothing, as its price is for the pack.
+// The server empties the table when its listing limits are off, so nothing is checked then.
+internal static class ListingLimitCheck
+{
+    public static bool Fit(RagFair ragFair, bool sellInOnePiece, ref Il2CppStringArray items)
+    {
+        try
+        {
+            var limits = Singleton<GlobalConfiguration>.Instance?.RagFair?.ItemRestrictions;
+            var profile = ragFair._profile;
+            if (limits == null || limits.Length == 0 || profile?.Inventory == null)
+            {
+                return true;
+            }
+
+            var wanted = new HashSet<string>(items);
+            var found = new Dictionary<string, Item>();
+            foreach (var item in Il2Cpp.Items(profile.Inventory.GetPlayerItems()))
+            {
+                if (item != null && wanted.Contains(item.Id))
+                {
+                    found.TryAdd(item.Id, item);
+                }
+            }
+
+            var kept = new List<string>();
+            Item over = null;
+            RagfairItemRestrictions overLimit = null;
+            var room = new Dictionary<string, int>();
+            foreach (var id in items)
+            {
+                if (!found.TryGetValue(id, out var item) || Limit(limits, item) is not { } limit)
+                {
+                    kept.Add(id);
+                    continue;
+                }
+
+                var tpl = item.StringTemplateId;
+                if (!room.TryGetValue(tpl, out var left))
+                {
+                    left = int.MaxValue;
+                    if (limit.MaxFleaStacked >= 0)
+                    {
+                        left = limit.MaxFleaStacked;
+                    }
+
+                    if (limit.MaxFlea >= 0)
+                    {
+                        left = Math.Min(left, Math.Max(0, limit.MaxFlea - Listed(ragFair, profile, tpl)));
+                    }
+                }
+
+                var units = Math.Max(1, item.StackObjectsCount);
+                if (units <= left)
+                {
+                    kept.Add(id);
+                    left -= units;
+                }
+                else
+                {
+                    over ??= item;
+                    overLimit ??= limit;
+                }
+
+                room[tpl] = left;
+            }
+
+            if (over == null)
+            {
+                return true;
+            }
+
+            NotificationManager.DisplayWarningNotification(string.Format("ragfair/restrictionLimits{0}{1}{2}".Localized(),
+                (over.StringTemplateId + " Name").Localized(), overLimit.MaxFlea, overLimit.MaxFleaStacked));
+            if (kept.Count == 0 || sellInOnePiece)
+            {
+                return false;
+            }
+
+            NotificationManager.DisplayMessageNotification(ClientText.Format("Listing limit: {0} of {1} listed.", kept.Count, items.Length));
+            items = new Il2CppStringArray(kept.ToArray());
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // Never stop a listing over this: the server checks the limits too.
+            Plugin.Log.LogWarning($"Listing limit check skipped: {ex.Message}");
+            return true;
+        }
+    }
+
+    // The item's own entry, else the nearest one up its parent chain.
+    private static RagfairItemRestrictions Limit(Il2CppReferenceArray<RagfairItemRestrictions> limits, Item item)
+    {
+        for (var template = item.Template; template != null; template = template.Parent)
+        {
+            var id = template._id.ToString();
+            for (var i = 0; i < limits.Length; i++)
+            {
+                if (limits[i]?.TemplateId == id)
+                {
+                    return limits[i];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // Items of this exact kind already up: the higher of the flea screen's list and the profile's.
+    private static int Listed(RagFair ragFair, Profile profile, string tpl)
+    {
+        int Units(Offer offer) => offer?.Item != null && offer.Item.StringTemplateId == tpl ? offer.TotalItemCount : 0;
+
+        var onScreen = 0;
+        if (ragFair.MyOffers is { } mine)
+        {
+            foreach (var offer in mine)
+            {
+                onScreen += Units(offer);
+            }
+        }
+
+        var inProfile = 0;
+        if (profile.RagfairInfo?.Offers is { } saved)
+        {
+            foreach (var offer in saved)
+            {
+                inProfile += Units(offer);
+            }
+        }
+
+        return Math.Max(onScreen, inProfile);
     }
 }
 
@@ -162,7 +331,7 @@ internal static class CanSellOnRagfair
 
     public static void Apply(Item item, ref bool result)
     {
-        if (result && (FleaStatus.SellingOff || FleaStatus.IsFleaBanned(item) || FleaStatus.IsBoughtFromTrader(item) || FleaStatus.SellLockLevel(item) > 0))
+        if (result && (FleaStatus.SellingOff || FleaStatus.IsFleaBanned(item) || FleaStatus.IsBoughtFromTrader(item)))
         {
             result = false;
         }

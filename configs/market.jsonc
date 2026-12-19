@@ -3,15 +3,16 @@
 // Please change these on the settings page (https://127.0.0.1:6969/betterflea), not in this file.
 // "Chance" values go from 0 (never) to 1 (always). Delete this file and restart the server to get the defaults back.
 {
-  // How long each offer is listed for. Live, people list for 12 or 24 hours, and a big stack is often up for days.
+  // How long each offer is listed for. Live, one item is up for 12 hours, and each extra one adds 3.
   // Each offer is found partway through its time, mostly soon after it went up: few show the red "under 10 hours".
   // Good deals are fresher still (they don't last), overpriced ones older (nobody bought them).
   "offerExpiry": {
     "minMinutes": 360,               // shortest and longest an offer can be up (7200 = 5 days, 10080 at most)
     "maxMinutes": 7200,
-    "hours": { "12": 0.3, "24": 0.7 }, // how long people list for, in hours, by weight. {} = any time from min to max
+    "hours": { "12": 1 }, // how long people list for, in hours, by weight. {} = any time from min to max
+    "hoursPerExtraItem": 3,          // each item (or full stack of rounds) after the first adds this many hours, up to maxMinutes
     "longStackMin": 10,              // a stack of this many or more (of an item that doesn't stack)...
-    "longChance": 0.35,              // ...is this often listed for days (1.5 days up to maxMinutes)
+    "longChance": 0,              // ...is this often listed for days (1.5 days up to maxMinutes)
     "freshness": 20                  // 1 = found anywhere in their time, higher = most just listed
   },
 
@@ -20,9 +21,9 @@
   "simulatedSales": {
     "enabled": true,
     "everyMinutes": 5,               // how often buyers come round
-    "normalSellChancePerHour": 0.04, // chance an offer at the normal price sells within an hour
+    "normalSellChancePerHour": 0.04, // chance an offer at the normal price sells within an hour. Live: 9% (6% at a third over, 3% at three times)
     "topSellChancePerHour": 0.5,     // the cheapest few offers of every item sell this often (busy items more, rare ones less) and are relisted fresh
-    "dealSpeedup": 20,               // an offer 20% under normal sells this many times as fast; 20% over, this many times slower
+    "dealSpeedup": 20,              // an offer 20% under normal sells this many times as fast; 20% over, this many times slower
     "dealGoneMinMinutes": 1,         // an offer 10% or more under normal is bought by someone else this long after it appears
     "dealGoneMaxMinutes": 6          // (random between), so a deal has to be spotted quickly
   },
@@ -34,7 +35,7 @@
   // Now and then a seller wants items instead of money: one or two kinds of barter item people actually carry (common
   // or rare, no quest items), worth a bit less than the offer's normal price. Offers under 20,000 roubles stay money.
   "barterOffers": {
-    "chance": 0.005,                 // chance an offer is a barter. 0.005 = 1 in 200
+    "chance": 0,                 // chance an offer is a barter. 0.005 = 1 in 200
     "valueMin": 0.85,                // what the asked-for items are worth, as a share of the normal price (random between)
     "valueMax": 0.97,
     "firOnly": false,                // true = a player's barter offer only takes found in raid items as payment. Money always pays
@@ -45,13 +46,13 @@
 
   // The flea rating shown next to a generated seller (SPT's own is -2 to 20). Everyday players are min up to
   // everydayMax, most in double digits; regulars are 20 up to max, the higher the rarer. Someone selling several of one item is
-  // usually a flipper, so most of them are regulars (not all). Some single-item sellers are new to the flea (-2 up to 1).
+  // usually a flipper, so most of them are regulars (not all). Some single-item sellers are new to the flea (-0.4 up to 1).
   // Now and then a seller is far above max, up to topMax, the higher the much rarer: nearly always a flipper selling in bulk.
   "sellerRating": {
     "enabled": true,
     "min": 2,
     "max": 500,
-    "topMax": 3000,
+    "topMax": 10000,
     "topChance": 0.01,               // chance a single-item seller is one of these, late in the wipe (a fifth of it early on)
     "topBulkChance": 0.06,           // the same for someone selling several of one item
     "everydayMax": 100,
@@ -64,8 +65,8 @@
   // seller name keeps its badge (and its rating) on every offer. Never a trader's or system badge.
   "sellerBadges": {
     "enabled": true,
-    "edgeOfDarknessChance": 0.25,
-    "unheardChance": 0.20,
+    "edgeOfDarknessChance": 0.15,
+    "unheardChance": 0.3,
     "specialChance": 0.001           // a Developer, Sherpa or Emissary badge. 0.001 = 1 in 1000
   },
 
@@ -96,7 +97,7 @@
   // so they sit mid-list looking like any other offer; the rest are a fair bundle a bit under the single offers, near the top. Only for the item types SPT allows in packs.
   "packs": {
     "enabled": true,
-    "chancePercent": 3,             // whole percent: SPT's roll can't do fractions
+    "chancePercent": 0,             // whole percent: SPT's roll can't do fractions
     "min": 2,                       // fewest items in a pack
     "max": 10,                      // most items in a pack
     "scamChance": 0.6,              // share of packs priced 2-25% over buying the items one by one

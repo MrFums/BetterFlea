@@ -110,13 +110,20 @@ internal static partial class PresetOfferGate
         return EmptyRequiredSlot(copy, int.MaxValue) is null && MisplacedPart(copy) is null ? copy : null;
     }
 
-    // Never full, and only flea-sellable rounds so banned ammo can't come in through a gun.
+    // Live, a loaded gun's mag is mostly near full (a third completely), with mid-to-good rounds for its calibre, and
+    // over half of them have one in the chamber; now and then an unloaded gun has one chambered too. Only
+    // flea-sellable rounds, so banned ammo can't come in through a gun.
     private static void MaybeLoadMagazine(List<Item> built, double chance)
     {
         if (Random.Shared.NextDouble() >= chance
             || built.FirstOrDefault(item => item.SlotId == "mod_magazine" && _itemHelper!.IsOfBaseclass(item.Template, MagazineBase)) is not { } mag
             || built.Any(item => item.ParentId == mag.Id && item.SlotId == "cartridges"))
         {
+            if (Random.Shared.NextDouble() < UnloadedChamberedShare)
+            {
+                Chamber(built, null);
+            }
+
             return;
         }
 
@@ -139,22 +146,69 @@ internal static partial class PresetOfferGate
             return;
         }
 
-        var round = BuildQuality.Pick(rounds, rounds.Select(tpl => 1 / Math.Pow(_prices!.GetFleaPriceForItem(tpl), 0.7)).ToArray());
-        if (round is not { } ammo)
+        if (MidRound(rounds) is not { } ammo)
         {
             return;
         }
 
-        var count = (int)Math.Clamp(Math.Round(capacity * (0.15 + Random.Shared.NextDouble() * 0.75)), 1, capacity - 1);
+        var count = Random.Shared.NextDouble() < FullMagShare ? (int)capacity
+            : (int)Math.Clamp(Math.Round(capacity * (0.3 + 0.7 * Math.Pow(Random.Shared.NextDouble(), 0.6))), 1, capacity - 1);
         built.Add(_itemHelper.CreateCartridges(mag.Id, ammo, count, 0));
+        if (Random.Shared.NextDouble() < LoadedChamberedShare)
+        {
+            Chamber(built, ammo);
+        }
     }
 
-    // A loose mag (one per offer) sometimes has rounds in it: full, half, one, any amount, or a scam of cheap
+    private const double FullMagShare = 0.37;
+    private const double LoadedChamberedShare = 0.7;
+    private const double UnloadedChamberedShare = 0.14;
+
+    // One round in the gun's chamber: the mag's round, or for an unloaded gun one it fires.
+    private static void Chamber(List<Item> built, MongoId? ammo)
+    {
+        var gun = _itemHelper!.GetItem(built[0].Template).Value?.Properties;
+        if (gun?.Chambers?.FirstOrDefault() is not { Name: { } slot } chamber || built.Any(item => item.SlotId == slot))
+        {
+            return;
+        }
+
+        var fits = (chamber.Properties?.Filters?.FirstOrDefault()?.Filter ?? [])
+            .Where(tpl => _itemHelper.GetItem(tpl).Key && _ragfairServerHelper!.IsItemValidRagfairItem(_itemHelper.GetItem(tpl))
+                && _prices!.GetFleaPriceForItem(tpl) > 0)
+            .ToList();
+        if ((ammo ?? MidRound(fits)) is not { } round || fits.Count > 0 && !fits.Contains(round))
+        {
+            return;
+        }
+
+        built.Add(new Item { Id = new MongoId(), Template = round, ParentId = built[0].Id, SlotId = slot, Upd = new Upd { StackObjectsCount = 1 } });
+    }
+
+    // Rounds by strength in their calibre: live sellers leave mid-to-good ones in (the middle of the range most).
+    private static MongoId? MidRound(List<MongoId> rounds)
+    {
+        if (rounds.Count == 0)
+        {
+            return null;
+        }
+
+        var ranked = rounds.OrderBy(tpl => _itemHelper!.GetItem(tpl).Value?.Properties?.PenetrationPower ?? 0).ToList();
+        var weights = ranked.Select((_, i) =>
+        {
+            var rank = ranked.Count == 1 ? 0.5 : i / (double)(ranked.Count - 1);
+            return 0.15 + Math.Exp(-Math.Pow((rank - 0.8) / 0.3, 2));
+        }).ToArray();
+        return BuildQuality.Pick(ranked, weights);
+    }
+
+    // A loose mag now and then has rounds in it: mostly full, sometimes half, one or any amount, or a scam of cheap
     // rounds under one good one, priced as if all were good. Never under the floor.
     public static void MaybeLoadLooseMagazine(CreateFleaOfferDetails details)
     {
-        var chance = Settings.LoadedMagazineChance * LooseMagazineShare;
-        if (details.Creator != OfferCreator.FakePlayer || details.Quantity != 1 || details.SellInOnePiece
+        // Several loaded mags to an offer are rarer than one.
+        var chance = Settings.LoadedMagazineChance * LooseMagazineShare * (details.Quantity > 1 ? 0.3 : 1.5);
+        if (details.Creator != OfferCreator.FakePlayer || details.Quantity < 1 || details.SellInOnePiece
             || details.Items is not { Count: 1 } items || !_itemHelper!.IsOfBaseclass(items[0].Template, MagazineBase)
             || details.BarterScheme is not { Count: 1 } scheme || scheme[0].Count is not { } count
             || !_itemHelper.IsOfBaseclass(scheme[0].Template, BaseClasses.MONEY) || Random.Shared.NextDouble() >= chance)
@@ -179,13 +233,14 @@ internal static partial class PresetOfferGate
         var calibre = _itemHelper.GetItem(first).Value?.Properties?.Caliber;
         var rounds = fits.Where(tpl => _itemHelper.GetItem(tpl).Value?.Properties?.Caliber == calibre).ToList();
         double Penetration(MongoId tpl) => _itemHelper.GetItem(tpl).Value?.Properties?.PenetrationPower ?? 0;
-        MongoId? Cheapish() => BuildQuality.Pick(rounds, rounds.Select(tpl => 1 / Math.Pow(_prices!.GetFleaPriceForItem(tpl), 0.7)).ToArray());
+        MongoId? Cheapish() => MidRound(rounds);
+        var several = details.Quantity > 1;
 
         // Loaded first sits at the bottom, so the last stack is the round on top.
         var loads = new List<(MongoId Ammo, int Count)>();
         var roll = Random.Shared.NextDouble();
         var roubles = 0.0;
-        if (roll < 0.15 && rounds.Count > 1)
+        if (roll < 0.06 && rounds.Count > 1 && !several)
         {
             var byPenetration = rounds.OrderBy(Penetration).ToList();
             var better = byPenetration.Skip(Math.Max(1, byPenetration.Count / 2)).ToList();
@@ -197,12 +252,14 @@ internal static partial class PresetOfferGate
         }
         else if (Cheapish() is { } ammo)
         {
-            var amount = roll switch
+            // Several mags to an offer are all full. Live, a loaded mag is mostly full.
+            var amount = several ? capacity : roll switch
             {
-                < 0.4 => capacity,
-                < 0.65 => Math.Max(1, capacity / 2),
-                < 0.8 => 1,
-                _ => Random.Shared.Next(1, capacity)
+                < 0.5 => capacity,
+                < 0.66 => (int)Math.Clamp(Math.Round(capacity * (0.7 + Random.Shared.NextDouble() * 0.3)), 1, capacity),
+                < 0.8 => Math.Max(1, capacity / 2),
+                < 0.94 => Random.Shared.Next(1, capacity),
+                _ => 1
             };
             loads.Add((ammo, amount));
             if (Random.Shared.NextDouble() < PricedInShare)
@@ -220,11 +277,11 @@ internal static partial class PresetOfferGate
         scheme[0].Count = Math.Max(Math.Round(count + BuildQuality.FromRoubles(roubles, scheme[0].Template)), Math.Ceiling(floor));
     }
 
-    // Half a gun's chance; half the sellers price the rounds in.
-    private const double LooseMagazineShare = 0.5;
+    // Live, 3% of loose mag offers have rounds in them. Half the sellers price the rounds in.
+    private const double LooseMagazineShare = 0.067;
     private const double PricedInShare = 0.5;
 
-    // SPT prices each item once whatever its stack size, so add the rest of the rounds.
+    // SPT leaves rounds in a magazine out of an offer's price, so add them all.
     public static void PriceLoadedAmmo(CreateFleaOfferDetails details)
     {
         if (details.Creator != OfferCreator.FakePlayer || details.Items is not { Count: > 1 } items || details.BarterScheme is not { Count: 1 } scheme
@@ -233,8 +290,8 @@ internal static partial class PresetOfferGate
             return;
         }
 
-        var extraRoubles = items.Where(item => item.SlotId == "cartridges" && item.Upd?.StackObjectsCount > 1)
-            .Sum(item => (item.Upd!.StackObjectsCount!.Value - 1) * _prices!.GetFleaPriceForItem(item.Template));
+        var extraRoubles = items.Where(item => item.SlotId == "cartridges" && item.Upd?.StackObjectsCount > 0)
+            .Sum(item => item.Upd!.StackObjectsCount!.Value * _prices!.GetFleaPriceForItem(item.Template));
         if (extraRoubles > 0)
         {
             scheme[0].Count = Math.Round(count + BuildQuality.FromRoubles(extraRoubles, scheme[0].Template));
@@ -868,7 +925,7 @@ internal static class LostGunOffers
                 // The killer's own rating and badge, not the generated name's.
                 user.Nickname = gun.Killer;
                 user.MemberType = user.SelectedMemberCategory = SPTarkov.Server.Core.Models.Enums.MemberCategory.Default;
-                OfferLifecycle.SetSeller(offer);
+                OfferLifecycle.SetSeller(offer, keepName: true);
             }
 
             // Back after a restart: the time it had left.

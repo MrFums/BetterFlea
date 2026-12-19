@@ -68,6 +68,8 @@ internal static class UsedListingsGate
             return;
         }
 
+        // Consumables (keys, meds, food, fuel, repair kits) roll from the settings only, never from the live capture's
+        // shares: the capture left nearly every key and med near full (user, 15 Dec 2026).
         if (upd.Key is not null)
         {
             var max = props.MaximumNumberOfUsage ?? 0;
@@ -112,7 +114,6 @@ internal static class UsedListingsGate
                 upd.RepairKit.Resource = left;
             }
         }
-        // SPT only adds the Resource when it rolls the fuel as worn.
         else if (_itemHelper?.IsOfBaseclass(itemDetails.Id, FleaCategories.Fuel) == true)
         {
             var max = props.MaxResource ?? 0;
@@ -281,9 +282,9 @@ internal static class UsedListingsGate
         return oneUse + (1.0 - oneUse) * (Math.Max(1, left) - 1) / (max - 1);
     }
 
-    // SPT scales the price by the amount left. Live sellers price a used one at about the same whatever is left: a
-    // YMXC water at 18/60 and at 55/60 both sit about a third under a full one, a part-full fuel can near a full one.
-    // Empty fuel is priced on its own (EmptyFuelPricing).
+    // SPT scales the price by the amount left. The curves are fitted to the live listings: an empty fuel can asks about
+    // a quarter of a full one and a half-full one about half, meds go by what's left, food hardly drops.
+    // Generated empty fuel offers are priced on their own (EmptyFuelPricing).
     public static double ResourcePriceFactor(MongoId tpl, Item? item)
     {
         if (item?.Upd is not { } upd || _itemHelper is null || _config is null || IgnoresCondition(tpl)
@@ -299,7 +300,8 @@ internal static class UsedListingsGate
             : upd.RepairKit is { Resource: { } kit } ? (kit, props.MaxRepairResource ?? 0, used.RepairKits)
             : upd.Resource is { Value: { } fuel } && _itemHelper.IsOfBaseclass(tpl, FleaCategories.Fuel) ? (fuel, props.MaxResource ?? 0, used.Fuel)
             : null;
-        if (resource is not { } found || !found.Settings.Enabled || found.Max <= 0 || found.Left <= 0 || found.Left >= found.Max)
+        if (resource is not { } found || !found.Settings.Enabled || found.Max <= 0 || found.Left >= found.Max
+            || found.Left <= 0 && found.Settings != used.Fuel)
         {
             return 1.0;
         }

@@ -20,6 +20,9 @@ public record EconomyFile
     [JsonPropertyName("recordPriceHistory")]
     public bool RecordPriceHistory { get; set; } = true;
 
+    [JsonPropertyName("eventPrices")]
+    public EventPricesConfig EventPrices { get; set; } = new();
+
     // Item ID -> its base price in roubles, set by hand, in place of Better Flea's, the live or SPT's price.
     [JsonPropertyName("priceOverrides")]
     public Dictionary<string, double> PriceOverrides { get; set; } = new();
@@ -121,4 +124,44 @@ public record WipeCycleConfig
     // Early in the wipe guns are mostly stock and stripped, with few modded and meta builds; late on, more modded.
     [JsonPropertyName("buildsFollowWipe")]
     public bool BuildsFollowWipe { get; set; } = true;
+}
+
+// Experimental. Seasonal events move prices only while they run (SeasonPrices). Off: events never touch a price.
+public record EventPricesConfig
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; }
+
+    // Items the running event's quests ask players to hand over, or its hideout crafts (the Christmas tree) use.
+    [JsonPropertyName("questItemMultiplier")]
+    public double QuestItemMultiplier { get; set; } = 1.4;
+
+    // What goes into a trader barter or a hideout craft that makes one of those.
+    [JsonPropertyName("feedsMultiplier")]
+    public double FeedsMultiplier { get; set; } = 1.15;
+
+    // Items that only drop while the event runs (Santa hats, Christmas ornaments, Halloween masks): plenty about.
+    [JsonPropertyName("eventItemMultiplier")]
+    public double EventItemMultiplier { get; set; } = 0.75;
+
+    // Warm hats while Christmas runs.
+    [JsonPropertyName("winterWearMultiplier")]
+    public double WinterWearMultiplier { get; set; } = 1.5;
+
+    [JsonPropertyName("winterWearItems")]
+    public List<string> WinterWearItems { get; set; } =
+    [
+        "59e7708286f7742cbd762753", // Ushanka ear flap hat
+        "6937f02dfd6488bb27024839", // Domontovich ushanka hat
+        "5b4329075acfc400153b78ff", // Pompon hat
+        "572b7fa124597762b472f9d2", // Beanie
+        "60bf74184a63fc79b60c57f6", // Bomber beanie
+        "5bd073c986f7747f627e796c", // Kotton beanie
+        "5aa2ba19e5b5b00014028f4e", // Tactical fleece beanie (Tan)
+        "5aa2ba46e5b5b000137b758d", // UX PRO beanie
+        "5ab8f20c86f7745cdb629fb2", // Ski hat with holes for eyes
+        "572b7f1624597762ae139822", // Balaclava
+        "675ac888803644528007b3f6", // Balaclava (White)
+        "5b432f3d5acfc4704b4a1dfb", // Momex balaclava
+    ];
 }

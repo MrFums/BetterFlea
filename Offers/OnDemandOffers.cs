@@ -187,6 +187,9 @@ internal static class OnDemandOffers
     private static int FakeOffers(MongoId tpl) => _offers!.GetOffersOfType(tpl)?.Count(offer => offer.IsFakePlayerOffer()) ?? 0;
 
     // SPT rerolls the count every time it asks; keep the first so the fill and AddOffer's cap agree.
+    // How many offers of the item players see in all, made yet or not. Null when offers aren't made on demand.
+    public static int? Full(MongoId tpl) => Enabled && FullCounts.TryGetValue(tpl, out var full) ? full : null;
+
     public static int FullCount(MongoId tpl, int rolled) => Enabled ? FullCounts.GetOrAdd(tpl, rolled) : rolled;
 
     public static int CountToMake(MongoId tpl, int full)
@@ -242,6 +245,12 @@ internal static class OnDemandOffers
             if (!FullCounts.TryGetValue(tpl, out var full) || !Assorts.TryGetValue(tpl, out var byRoot) || byRoot.IsEmpty)
             {
                 continue;
+            }
+
+            // An ended offer isn't shown but held its place until SPT's clean-up, so the list came up short.
+            foreach (var ended in Trimmable(tpl).Where(offer => offer.EndTime is { } end && end <= DateTimeOffset.UtcNow.ToUnixTimeSeconds()))
+            {
+                _offers!.RemoveOfferById(ended.Id);
             }
 
             var missing = full - FakeOffers(tpl) - Gaps(tpl);
@@ -643,9 +652,10 @@ public class FullCategoryCountsPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(IEnumerable<RagfairOffer> offers, SearchRequestData searchRequestData, bool fleaUnlocked, ref Dictionary<MongoId, int> __result)
+    // SPT BEM 64eb88e (2026-12-15) dropped GetCategoriesFromOffers' fleaUnlocked parameter and its locked-flea filter.
+    public static bool Prefix(IEnumerable<RagfairOffer> offers, SearchRequestData searchRequestData, ref Dictionary<MongoId, int> __result)
     {
-        __result = OnDemandOffers.CountByItem(offers, searchRequestData, fleaUnlocked);
+        __result = OnDemandOffers.CountByItem(offers, searchRequestData, fleaUnlocked: true);
         return false;
     }
 }

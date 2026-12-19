@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Http;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
+using SPTarkov.Server.Core.Extensions;
+using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Generators.Ragfair;
 using SPTarkov.Server.Core.Helpers;
 using SPTarkov.Server.Core.Helpers.Items;
@@ -56,7 +58,7 @@ public class LiveSettings(
             BetterFleaLoad.ApplyFoundInRaidOnly(configManager, globalTable);
             BetterFlea.Selling.FleaAccess.Apply(configManager, globalTable);
             BetterFlea.Selling.ListingLimits.Apply(configManager, globalTable);
-            BetterFlea.Flea.LevelLock.ApplySptLock(globalTable);
+            BetterFlea.Flea.UnlockLevels.Apply(configManager, globalTable);
             ListingCountGate.ForgetCaches();
             OnDemandOffers.SettingsChanged();
             OfferLifecycle.SettingsChanged();
@@ -70,13 +72,16 @@ public class LiveSettings(
     }
 }
 
-// The settings page: https://<server>:6969/betterflea. Anyone can see how the flea is doing; changing settings
+// The settings page: https://<server>:6969/betterflea (or /flea). Anyone can see how the flea is doing; changing settings
 // needs the page's own admin login, made by whoever opens the page first.
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload)]
 public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManager, TemplateTable templates,
-    LocaleService locales, ItemHelper itemHelper, PresetHelper presetHelper, GlobalTable globalTable) : IHttpListener
+    LocaleService locales, ItemHelper itemHelper, PresetHelper presetHelper, GlobalTable globalTable,
+    RagfairOfferService ragfairOfferService) : IHttpListener
 {
     private const string Root = "/betterflea";
+    // A short address for the page: https://<server>:6969/flea goes to /betterflea.
+    private const string ShortRoot = "/flea";
 
     private static readonly Dictionary<string, string> Titles = new()
     {
@@ -95,9 +100,8 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
     public bool CanHandle(HttpContext context)
     {
         var path = context.Request.Path.Value ?? "";
-        return (path.Equals(Root, StringComparison.OrdinalIgnoreCase) || path.StartsWith(Root + "/", StringComparison.OrdinalIgnoreCase))
+        return path.TrimEnd('/').Equals(ShortRoot, StringComparison.OrdinalIgnoreCase) || (path.Equals(Root, StringComparison.OrdinalIgnoreCase) || path.StartsWith(Root + "/", StringComparison.OrdinalIgnoreCase))
             && !path.Equals(ClientDataRoute.Path, StringComparison.OrdinalIgnoreCase)
-            && !path.Equals(ClientDataRoute.LevelsPath, StringComparison.OrdinalIgnoreCase)
             && !path.Equals(ItemPriceRoute.Path, StringComparison.OrdinalIgnoreCase)
             && !path.Equals(ItemPricesRoute.Path, StringComparison.OrdinalIgnoreCase)
             && !path.Equals(FlipNoticeRoute.Path, StringComparison.OrdinalIgnoreCase);
@@ -114,6 +118,12 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
         }
 
         var path = (context.Request.Path.Value ?? "").TrimEnd('/').ToLowerInvariant();
+        if (path == ShortRoot)
+        {
+            context.Response.Redirect(Root + context.Request.QueryString);
+            return;
+        }
+
         if (!await Allowed(context, path))
         {
             return;
@@ -134,6 +144,9 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
                     break;
                 case Root + "/api/settings":
                     await SendJson(context, Settings(), cancellationToken);
+                    break;
+                case Root + "/api/catalogue":
+                    await SendJson(context, ItemCatalogue(), cancellationToken);
                     break;
                 case Root + "/api/items":
                     await SendJson(context, Items(context.Request.Query["q"].ToString(), context.Request.Query["ids"].ToString()), cancellationToken);
@@ -653,6 +666,85 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
     private string LocalName((string Id, string Name, string Short, bool Category) entry) =>
         Localised(entry.Category ? entry.Id : entry.Id + " Name", entry.Name);
 
+    // The flea's own categories (the handbook's, as in the game) and every item in them: its normal price now, and its
+    // offers as players see them: how many (offers only made when someone looks count too), how many items in all
+    // (the unmade ones guessed from the made ones) and the cheapest, each one. Traders' offers are counted apart.
+    private JsonObject ItemCatalogue()
+    {
+        var english = locales.GetLocaleDb("en") ?? new Dictionary<string, string>();
+        var categories = new JsonArray();
+        // Categories with no name are ones the game's flea doesn't show (built-in armour inserts, shrapnel).
+        var hidden = templates.Handbook.Categories.Where(category => string.IsNullOrWhiteSpace(english.GetValueOrDefault(category.Id.ToString())))
+            .Select(category => category.Id).ToHashSet();
+        foreach (var category in templates.Handbook.Categories)
+        {
+            var id = category.Id.ToString();
+            if (hidden.Contains(category.Id))
+            {
+                continue;
+            }
+
+            categories.Add(new JsonObject
+            {
+                ["id"] = id, ["parent"] = category.ParentId?.ToString(),
+                ["name"] = LocalName((id, english.GetValueOrDefault(id, id), "", true))
+            });
+        }
+
+        var made = new Dictionary<MongoId, (int Offers, int Fake, double Items, double Cheapest, int Traders)>();
+        foreach (var offer in ragfairOfferService.GetOffers())
+        {
+            if (offer.Items?.FirstOrDefault() is not { } root)
+            {
+                continue;
+            }
+
+            var seen = made.GetValueOrDefault(root.Template);
+            if (offer.IsTraderOffer())
+            {
+                seen.Traders++;
+            }
+            else
+            {
+                var count = Math.Max(1, (double)offer.Quantity);
+                var each = (offer.RequirementsCost ?? 0) / (offer.SellInOnePiece == true ? count : 1);
+                seen.Offers++;
+                seen.Fake += offer.IsFakePlayerOffer() ? 1 : 0;
+                seen.Items += count;
+                seen.Cheapest = each > 0 && (seen.Cheapest <= 0 || each < seen.Cheapest) ? each : seen.Cheapest;
+            }
+
+            made[root.Template] = seen;
+        }
+
+        var names = Catalogue().Where(entry => !entry.Category).GroupBy(entry => entry.Id).ToDictionary(group => group.Key, group => group.First());
+        var items = new JsonArray();
+        foreach (var entry in templates.Handbook.Items)
+        {
+            var parent = entry.ParentId;
+            if (parent.IsEmpty || hidden.Contains(parent) || templates.Items.GetValueOrDefault(entry.Id) is not { } template
+                || !names.TryGetValue(entry.Id.ToString(), out var known) || string.IsNullOrWhiteSpace(known.Name))
+            {
+                continue;
+            }
+
+            var tpl = entry.Id;
+            var seen = made.GetValueOrDefault(tpl);
+            var shown = seen.Offers + Math.Max(0, (OnDemandOffers.Full(tpl) ?? seen.Fake) - seen.Fake);
+            var amount = seen.Offers > 0 ? seen.Items * shown / seen.Offers : 0;
+            var id = tpl.ToString();
+            items.Add(new JsonObject
+            {
+                ["id"] = id, ["cat"] = parent.ToString(), ["name"] = LocalName(known),
+                ["price"] = Math.Round(PriceGate.NewPrice(tpl, Money.ROUBLES)), ["offers"] = shown, ["items"] = Math.Round(amount),
+                ["cheapest"] = seen.Cheapest > 0 ? Math.Round(seen.Cheapest) : null, ["traders"] = seen.Traders,
+                ["banned"] = template.Properties?.CanSellOnRagfair == false, ["mod"] = ModItems.All.GetValueOrDefault(tpl)
+            });
+        }
+
+        return new JsonObject { ["categories"] = categories, ["items"] = items };
+    }
+
     // ?q=ledx finds items and categories by name or short name (English or the page's language); ?ids=a,b gives the
     // names of those ids.
     private JsonObject Items(string query, string ids)
@@ -739,7 +831,7 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
     // Anyone can see the flea's stats and look items up; the settings need the admin login (AdminLogin).
     private static readonly HashSet<string> OpenPaths = new(StringComparer.Ordinal)
     {
-        Root, Root + "/icon.png", Root + "/api/status", Root + "/api/notes", Root + "/api/overview", Root + "/api/items", Root + "/api/economy", Root + "/api/offers", Root + "/api/chart",
+        Root, Root + "/icon.png", Root + "/api/status", Root + "/api/notes", Root + "/api/overview", Root + "/api/items", Root + "/api/catalogue", Root + "/api/economy", Root + "/api/offers", Root + "/api/chart",
         Root + "/api/index-changes", Root + "/api/market", Root + "/api/market-watch", Root + "/api/sales", Root + "/api/events", Root + "/api/auth",
         Root + "/api/setup", Root + "/api/login", Root + "/api/logout"
     };

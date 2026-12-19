@@ -29,10 +29,7 @@ players**, because the game reads which items can be sold only when it starts.
 | `bannedModItems` | none | **Base game and mods**: ban the base game's items or what another server mod adds, everything (`["all"]`) or some kinds (`["weapons.guns"]`), by list: `"Vanilla"` for the base game, or the mod's name. The page lists the base game first, then one card per mod that adds items. Open a list, then a category, then its items. |
 | `allowedModItems` | none | The other way round: let on the flea items the game or a mod itself keeps off it. Everything, or some kinds. For the base game this never lets on quest items, money, dogtags, secure containers, armbands or what the real game can't trade; allow one of those on its own if you want it. |
 | `modItemOverrides` | none | One item at a time, from the same tree: `"ban"` or `"allow"` by item id, under its list (`{ "Vanilla": { "<id>": "ban" } }`). An item beats its category, and a category beats the whole list. "Allow" also beats the game's or the mod's own ban. A list, category or item changed from its default shows in green with a dot, also while it's closed. |
-| `levelLock.enabled` | off | Item unlock levels, like live: some items can only be bought and sold from a set level (the M4A1 from 25, a graphics card from 40). The real game's levels. With the plugin, items show their level when inspected and flea categories show a lock. |
-| `levelLock.allowSellingBelowLevel` | off | Let players list items they can't buy yet. |
-| `levelLock.moddedItems` | on | Modded items unlock with the base-game items of their kind worth about the same. A strong modded stim needs the level the strongest real stims need. |
-| `levelLock.levels` | none | Your own levels by item or category id. `0` = no level. An item's own level beats its category's. Advanced. |
+| `itemUnlockLevels` | on | The game's own item unlock levels: some items can only be bought and sold from a set level (the M4A1 from 25, a graphics card from 40). Modded items go by their handbook category. Off: every item opens with the flea. Players see a change the next time they log in. See [Item unlock levels](14-unlock-levels.md). |
 
 **Recipes**
 - *Hardcore, no guns or armour on the flea:* ban `weapons.guns`, `gear.bodyArmor`, `gear.armoredRigs`.
@@ -54,16 +51,18 @@ for. Only generated offers; players' own are untouched.
 | Setting | Default | What it does |
 |---|---|---|
 | `listings.enabled` | on | Off = SPT's own counts (7 to 30 offers per item). |
-| `listings.multiplier` | 3.0 | Offers per item against SPT's. 1 = SPT's, 0 = no generated offers (traders only), 10 at most. |
+| `listings.multiplier` | 1.5 | Offers per item. 1 = about as many as on live, 1.5 = half as many again (a fuller flea), 0 = no generated offers (traders only), 10 at most. |
+| `listings.popularitySpread` | 0.6 | How uneven the counts are from item to item. 0 = even, 1 = some items have piles of offers and others one or two. |
+| `listings.itemPatterns` | true | Each item as on the live PvE flea: how many offers it has, how often it's used and how much is left, and how often several go up in one offer. Items the capture didn't see, or off: the settings here and in condition.jsonc decide. |
 | `listings.currencyMultiplier` | 0.02 | Offers selling money itself (dollars, euros). Live almost never has these. 0 = none. |
-| `listings.categoryMultipliers` | plates 3, marked keys 2, meds 3 | Extra for a kind of item, on top of everything, minimums included. |
-| `listings.minimumOffers` | all 30, keys 20, guns 60 | The fewest offers a kind gets, whatever the multipliers say. |
-| `listings.superrareMinimumOffers` | guns 30 | A lower minimum for superrare items. |
-| `listings.rarityMultipliers` | common 1.5, rare 1, superrare 0.6 | More offers for common items, fewer for rare ones. |
+| `listings.categoryMultipliers` | set for most kinds | More or fewer for a kind of item, on top of everything. Gun parts 0.34, guns 1.15, barter items 1.92, medkits 2.6: what the live flea has, with `itemPatterns` on. |
+| `listings.minimumOffers` | all 8, guns 20 | The fewest offers a kind gets, whatever the multipliers say. |
+| `listings.superrareMinimumOffers` | all 3 | Used instead of the minimum for superrare items, so they stay rare. |
+| `listings.rarityMultipliers` | common 0.8, rare 1, superrare 1.25 | More or fewer by rarity. Live, what's worth more gets listed more. |
 
 ### Offers made on demand (memory)
 
-Making three times SPT's offers up front would take far more memory. Better Flea makes a share at startup and the rest
+Making every offer up front would take far more memory. Better Flea makes a share at startup and the rest
 when a player opens a category or searches. Players see the same flea either way.
 
 | Setting | Default | What it does |
@@ -78,30 +77,33 @@ when a player opens a category or searches. Players see the same flea either way
 
 ### Items per offer
 
-How many of an item one offer holds, for items that don't stack (ammo and money use SPT's).
+How many of an item one offer holds, as on the live flea. `single` is the chance of just one; the
+rest run up to `max`, and a lower `falloff` makes big amounts rarer.
 
 | Setting | Default | What it does |
 |---|---|---|
 | `itemsPerOffer.enabled` | on | Off = SPT's own amounts. |
 | `armoredRigsSingle` | on | Armoured rigs always one per offer. |
-| `bulk` | up to 35, falloff 0.8 | Common small barter items: bulbs, wires, bolts. Falloff: lower = more single-item offers. |
-| `stock` | up to 6, falloff 0.55 | Rare small barter items, common meds, food, weapon parts. |
-| `few` | up to 3, falloff 0.3 | Very rare or big items and all gear: GPUs, LEDX, rigs. |
+| `bulk` | single 0.4, up to 35, falloff 0.8 | Common small barter items: bulbs, wires, bolts. Falloff: lower = more single-item offers. |
+| `stock` | single 0.5, up to 12, falloff 0.8 | Rare small barter items, common meds, food, weapon parts. |
+| `few` | single 0.75, up to 10, falloff 0.7 | Very rare or big items and all gear: GPUs, LEDX, rigs. |
 | `signalFlares` | up to 2 | Signal flares and toy gun disks. |
-| `ammoBoxes` | up to 3 | Ammo boxes. |
-| `magazines` | up to 10 | Empty magazines: usually several, often 5 or 10. Superrare ones count as rare and big. |
-| `ammoDumps` | 3%, 600 to 2000 | Loose rounds keep SPT's amounts (up to about 360); now and then a dumped heap. |
-| `grenadeWeights` | 1, 4, 3, 1, ... | Chance weights for 1, 2, 3... grenades per offer. |
-| `fullMedWeights` | 70, 16, 8, 3.5, 1.5, 1 | Chance weights for 1, 2, 3... full meds per offer: mostly one at a time. |
-| `grenadeBulk`, `stimBulk`, `stimBatch` | rare | Now and then a pile of grenades, a handful of one stim, or a whole stored batch. |
-| `fullStacks` | 3% | Now and then a big stack of full meds, food or drinks (an IFAK x30). |
+| `ammoBoxes` | single 0.7, up to 8 | Ammo boxes. |
+| `magazines` | single 0.3, up to 10 | Empty magazines: usually several, often 5 or 10. Superrare ones count as rare and big. |
+| `ammoRounds` | typical 115, spread 2.1, up to 25,000 | Loose rounds: half the offers have fewer than typical. Spread 0 = all alike, 2 = from a handful to thousands. |
+| `hoards` | 7%, 10 to 150 | A big pile of something small: magazines, barter goods, parts. |
+| `ammoDumps` | off, 600 to 2000 | An extra chance of a heap of rounds. |
+| `grenadeWeights` | 19, 10, 8, 6, 10, ... | Chance weights for 1, 2, 3... grenades per offer. |
+| `fullMedWeights` | 45, 14, 8, 5, 11, ... | Chance weights for 1, 2, 3... full meds, food or drinks per offer. |
+| `grenadeBulk`, `stimBulk`, `stimBatch` | 42%, 45%, 15% | a pile of grenades, a handful of one stim, or a whole stored batch. |
+| `fullStacks` | 12% | Now and then a big stack of full meds, food or drinks (an IFAK x30). |
 | `stockGunStacks` | 12% | Factory guns as found, several to an offer (a boss farmer's haul). |
 | `helmetStacks` | 5% | Easy-to-get helmets at full durability, several to an offer. |
 | `traderGunStacks` | 2% | A trader's gun bought to flip, at 100/100, several to an offer. |
 
 ### Currency
 
-`offerCurrency`: roubles 100, dollars 1, euros 1. Only the ratios matter. SPT's own is 78 / 14 / 8. 0 = never.
+`offerCurrency`: roubles 96.8, dollars 2.4, euros 0.8. Only the ratios matter. SPT's own is 78 / 14 / 8. 0 = never.
 
 ---
 
@@ -114,25 +116,25 @@ Less left means cheaper. See [Armour and condition](05-armour-and-condition.md) 
 
 | Setting | Mechanical | Marked | Keycards | What it does |
 |---|---|---|---|---|
-| `usedChance` | 0.12 | 0.88 | 0.4 | Share of offers that are partly used. Live, mechanical keys are nearly all new and marked keys nearly all used. |
-| `usesLeftFalloff` | 1.05 | 0.6 | 0.9 | Under 1 = more keys with few uses left. 1 = any number left. Over 1 = most only a few uses down. |
-| `oneUsePricePercent` | 20 | 35 | 20 | A key with one use left costs this % of a new one. |
+| `usedChance` | 0.055 | 0.28 | 0.33 | Share of offers that are partly used. |
+| `usesLeftFalloff` | 1.4 | 0.6 | 1.2 | Under 1 = more keys with few uses left. 1 = any number left. Over 1 = most only a few uses down. |
+| `oneUsePricePercent` | 40 | 45 | 25 | A key with one use left costs this % of a new one. |
 | `usedChanceByRarity` | common 0.5, rare 1, superrare 2 | | | Mechanical keys: used chance by rarity. Cheap keys are bought for one quest and sold on unused. |
-| `oneDownChance` | | 0.1 | | Marked keys used once and sold on (9/10). |
+| `oneDownChance` | | 0.3 | | Marked keys used once and sold on (9/10). |
 
 ### Meds, food, fuel and repair kits
 
 | Setting | Meds | Food | Fuel | Repair kits | What it does |
 |---|---|---|---|---|---|
-| `usedChance` | 0.15 | 0.08 | 0.5 | 0.55 | Share of offers that are partly used. |
-| `lowAmountBias` | 1.3 | 1.3 | 1.5 | 2.0 | 1 = any amount left. Higher = more that are low. Never under about 15% left. |
-| `usedPricePercent` | 90 | 68 | 85 | 100 | A used one's price, in % of a full one. |
-| `amountPriceWeight` | 0.5 | 0.15 | 0.2 | 1 | How much the amount left counts on top. 0 = a used one costs the same whatever is left; 1 = the price follows the amount. `100` and `1` together are SPT's own way. |
-| `emptyChance` | | | 0.06 | | Fuel cans listed empty... |
-| `emptyScamChance` | | | 0.3 | | ...and the share of those priced like a full can. |
+| `usedChance` | 0.2 | 0.055 | 0.27 | 0.05 | Share of offers that are partly used. |
+| `lowAmountBias` | 0.7 | 0.8 | 1.5 | 0.2 | 1 = any amount left. Higher = more that are low. Never under about 15% left. |
+| `usedPricePercent` | 100 | 95 | 80 | 100 | A used one's price, in % of a full one. |
+| `amountPriceWeight` | 0.85 | 0.05 | 0.67 | 1 | How much the amount left counts on top. 0 = a used one costs the same whatever is left; 1 = the price follows the amount. `100` and `1` together are SPT's own way. |
+| `emptyChance` | | | 0.85 | | Fuel cans listed empty... |
+| `emptyScamChance` | | | 0.05 | | ...and the share of those priced like a full can. |
 
-Live, a used water costs about a third less than a full one whatever is left, and a part-full fuel can nearly as much
-as a full one. That's what `usedPricePercent` and `amountPriceWeight` copy.
+The defaults follow the live flea of December 2026: an empty fuel can asks about a quarter of a full one and a half-full
+one about half, meds go by what's left, and food and drink hardly drop. They also set what your own used items are worth.
 
 ### Guns
 
@@ -140,8 +142,8 @@ as a full one. That's what `usedPricePercent` and `amountPriceWeight` copy.
 |---|---|---|
 | `wornChanceByRarity` | common 0.9, rare 0.65, superrare 0.35 | Share of guns a little below max. |
 | `maxWear` | 40 | How far below max a worn gun can be. Most are only a few points down. |
-| `lowMaxChance` | 0.85 | Share of worn guns whose max was lowered by repairs. |
-| `lowMaxMin`, `lowMaxMax` | 93 to 99 | The lowered max, mostly near the top. Around 93 a gun starts to jam, so most are sold by then. |
+| `lowMaxChance` | 0.75 | Share of worn guns whose max was lowered by repairs. |
+| `lowMaxMin`, `lowMaxMax` | 85 to 99 | The lowered max, mostly near the top. |
 | `repairBuffChance` | 0.03 | A repaired gun now and then has a repair kit bonus (the gold background). |
 | `bossGunGroundShare` | 0.6 | Boss-only guns (M60E6, PKP, Mk 43, AK-50): share listed as found, factory gun at 97-100/100. |
 | `bossGunWear` | 0.15 | How worn the rest are. |
@@ -161,13 +163,13 @@ as a full one. That's what `usedPricePercent` and `amountPriceWeight` copy.
 | `customBuildChance` | 0.15 | Share of custom builds kept, so they stay rare. |
 | `randomBuildChance` | 1.0 | Share of guns listed as one of Better Flea's build tiers. The rest are SPT's factory builds. |
 | Tiers: `stripped`, `stock`, `found`, `modded`, `broken`, `gutted`, `budget`, `ground` | see file | Each gun offer is one tier, picked by `weight` for cheap guns and `dearWeight` for dear ones. Each tier has chances for each kind of part (`scope`, `suppressor`, `muzzle`, `grip`, `stock`, `magazine`, `other`), `factory` (chance a part is the factory one), `barrelSwap`, `stripMin`/`stripMax` (parts sold off before listing), `statFocus` (how much the build cares about good parts), `colourMatch`, `bestOf` (builds tried, best kept) and `goodMagazineChance`. |
-| `loadedMagazineChance` | 0.3 | Chance a listed gun has some rounds in its mag. |
+| `loadedMagazineChance` | 0.45 | Chance a listed gun has some rounds in its mag. |
 | `buildStyles` | ergo 0.45, hybrid 0.4, recoil 0.15 | What builds aim for. |
 | `metaBuildChance` | 0.3 | Share of modded listings that are the gun's meta build, copied part for part. Save a build in the game's Builds screen with a name starting "Meta" and that exact build is used. |
 | `lootedBuildChance` | 0.2 | Share of found listings that are a gun as a scav, boss or guard carries it. |
 | `buildDealChance` | 0.05 | Share of built guns (and plated armour) listed as a deal, 20-35% under their parts. Never under what traders pay for the parts plus 10%. |
 | `buildStealChance` | 0.01 | A rarer, deeper deal, 40-60% off. |
-| `nearStockMin`, `nearStockMax` | 5 to 15 | Extra near-stock offers per gun: the factory gun, now and then with a cheap red dot. |
+| `nearStockMin`, `nearStockMax` | 1 to 4 | Extra near-stock offers per gun: the factory gun, now and then with a cheap red dot. |
 | `forgotScopeChance` | 0.007 | A scoped build listed as if the scope weren't on it. |
 | `brokenMaxParts`, `brokenPriceBias` | 3, 2 | Broken-down guns: most main parts off, and how much they lean to cheap guns. |
 | `maxTacticalDevices` ... `emptyRingsChance` | see file | Lights and lasers, empty mounts left after a scope was sold, scope rings on rifles with no optic. |
@@ -203,20 +205,21 @@ plate removal.
 | Setting | Default | What it does |
 |---|---|---|
 | `enabled` | on | Off = SPT's own plates and condition. |
-| `plates` | both 0.45, front 0.09, back 0.06, none 0.4 | Which front and back plates armour comes with. |
+| `plates` | both 0.31, front 0.1, back 0.02, none 0.57 | Which front and back plates armour comes with. Live, most armour is sold without plates. |
+| `rigPlates`, `rigDamage` | none 0.81, both 0.17; 0.05 | The same for armoured rigs, and how often a rig, loose plate or face shield is wrecked against other armour. |
 | `mixedClassChance` | 0.2 | One class 3 and one class 4 plate. |
 | `class3Chance` | 0.15 | Both class 3 (old or budget kit). |
-| `sidePlateChance` | 0.3 | Armour that takes side plates has them. |
+| `sidePlateChance` | 0.28 | Armour that takes side plates has them. |
 | `bestKitChance` | 0.05 | Class 4 front and back plus class 6 sides, all mint. The dearest there is. |
 | `flippedDownChance` | 0.3 | A face shield, visor or night vision listed flipped down. |
 | `helmetAttachmentChance` | 0.2 | A helmet comes with something on it (not a face shield). |
 | `noFaceShieldChance` | 0.25 | A helmet that normally has a face shield (Killa's) is listed without it, priced to match. |
 | `noFaceShieldScamChance` | 0.1 | Of those, the share priced as if the face shield were still on. |
 | `faceShieldChance` | 0.2 | A helmet that comes without a face shield (an Altyn, a Rys-T, a FAST) is listed with one that fits it. |
-| `helmetDamage` | 0.5 | Helmets are rarely wrecked. 1 = as damaged as other armour. |
+| `helmetDamage` | 0.65 | Helmets are rarely wrecked. 1 = as damaged as other armour. |
 | `bossHelmetChance` | 0.25 | A helmet bosses wear sometimes comes off one: good max, low current. |
 | `repairBuffChance` | 0.02 | A repaired piece now and then has a repair kit bonus. |
-| `conditionByRarity` | see file | Mint, worn, destroyed (15-35% left with a good max) and obliterated (max worn down too), by rarity. About 1 in 8 is badly damaged. |
+| `conditionByRarity` | see file | Mint, worn, destroyed (15-35% left with a good max) and obliterated (max worn down too), by rarity. About 1 in 4 is badly damaged, as on live. |
 
 Class 5 and 6 front and back plates are flea-banned in this game version, so front and back plates on offers are class
 3 or 4. Side plates can be class 5 or 6.
@@ -230,17 +233,18 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | Setting | Default | What it does |
 |---|---|---|
 | `offerExpiry.minMinutes`, `maxMinutes` | 360 to 7200 | Shortest and longest an offer is up. |
-| `offerExpiry.hours` | 12 h 0.3, 24 h 0.7 | How long people list for, by weight. |
-| `longStackMin`, `longChance` | 10, 0.35 | A stack of 10 or more is often listed for days. |
+| `offerExpiry.hours` | 12 h | How long people list for, by weight. |
+| `hoursPerExtraItem` | 3 | Live rule: 3 more hours per extra item (or full stack of rounds), up to 5 days. |
+| `longStackMin`, `longChance` | 10, 0 | Extra chance a stack of 10 or more is up for days. |
 | `freshness` | 20 | 1 = offers found anywhere in their time; higher = most only just listed, so few show the red "under 10 hours". |
 | `simulatedSales.enabled` | on | Other players buy offers, which come off the market and are replaced. |
 | `everyMinutes` | 5 | How often those buyers come round. |
-| `normalSellChancePerHour` | 0.04 | An offer at the normal price sells within an hour this often. |
+| `normalSellChancePerHour` | 0.09 | An offer at the normal price sells within an hour this often (live: 9%). |
 | `topSellChancePerHour` | 0.5 | The cheapest few offers of every item sell and are relisted this often, so the top of a list stays fresh. |
-| `dealSpeedup` | 20 | A deal 20% under normal sells this many times as fast; 20% over, this many times slower. |
-| `dealGoneMinMinutes`, `dealGoneMaxMinutes` | 1 to 6 | A deal 10% or more under normal is bought by someone else this soon. Spot it quickly. |
+| `dealSpeedup` | 1.5 | A deal 20% under normal sells this many times as fast; 20% over, this many times slower. |
+| `dealGoneMinMinutes`, `dealGoneMaxMinutes` | 10 to 90 | A deal 10% or more under normal is bought by someone else this soon. Spot it quickly. |
 | `soldBeforeYouChance` | 0.05 | Buying a gun or barter item from another seller fails now and then: "sold before you". Never on trader offers. |
-| `barterOffers.chance` | 0.005 | A seller wants items instead of money, items people actually carry. Offers under 20,000 stay money. |
+| `barterOffers.chance` | 0 | A seller wants items instead of money, items people actually carry. Offers under 20,000 stay money. |
 | `barterOffers.valueMin`, `valueMax` | 0.85 to 0.97 | What the asked-for items are worth against the normal price. |
 | `barterOffers.firOnly` | off | Other players' barter offers only take found in raid items as payment. Money always pays. |
 | `barterOffers.firOnlyTraderBarters` | off | Needs `firOnly`. Trader barters only take found in raid items too, on the flea and on the trader's own screen. |
@@ -253,9 +257,9 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `marketEvents.minHours`, `maxHours` | 3 to 10 | How long an event lasts. |
 | `marketEvents.strength` | 1 | Size of the price swings: 0.5 = half, 2 = double. |
 | `marketEvents.disabled` | none | Events that never happen, by id. The page has a switch for each. |
-| `sellerRating` | 2 to 300 | Ratings next to generated sellers. Everyday players up to 100, regulars 20 to 300, flippers mostly regulars, a few new sellers at -2 to 1. |
-| `sellerBadges` | EoD 0.25, Unheard 0.2, special 0.001 | Edition badges next to sellers' names. Each seller keeps its badge and rating on every offer. |
-| `packs.chancePercent` | 3 | Several of an item you must buy together. |
+| `sellerRating` | see file | Ratings next to generated sellers. Everyday players up to 75, regulars (20%) up to 350, a few into the thousands (top 10,000), and new sellers (15%) near zero (-0.4 to 1). Unheard sellers run higher, plain accounts lower. |
+| `sellerBadges` | EoD 0.22, Unheard 0.33, special 0.001 | Edition badges next to sellers' names. Each seller keeps its badge and rating on every offer. |
+| `packs.chancePercent` | 0 | Several of an item you must buy together. |
 | `packs.min`, `max` | 2 to 10 | Items in a pack. |
 | `packs.scamChance` | 0.6 | Share of packs priced 2-25% over buying them one by one. Do the maths. |
 | `packs.hugeChance` | 0.02 | A silly-sized pack (50 to 80). |
@@ -272,23 +276,26 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `priceMultiplier` | 1.0 | Every generated offer. 1.5 = 50% dearer. The simplest way to make the flea harder or easier. |
 | `categoryMultipliers` | all 1 | **Prices by category**: every kind of item from the Bans tab with its own multiplier, on top of the price multiplier: `ammo.rounds` 0.8, `weapons.guns` 1.5, `other.barterItems` 2. Changes other sellers' offers and the normal price your listing is measured against. Traders unchanged. An item or category ID works in the file too. |
 | `unusableKeys.enabled` | on | **Keys that open nothing**: the door or safe is always open, or gone (Tushonkapedia's list; the live game's map data on tarkov.dev has no lock for any of the doors). They're always listed new, since nobody can have used one, and cost `pricePercent` of their usual price, never under what a trader pays (`floor`). |
-| `unusableKeys.pricePercent` | 10 | What those keys cost, in % of their usual price. |
+| `unusableKeys.pricePercent` | 100 | What those keys cost, in % of their usual price. |
 | `unusableKeys.keys` | 24 keys | Every key with no use: the ten Health Resort room keys on Shoreline, the Gas station, Store, Weapon and Weather station safe keys, the Folding car, VAZ and Yotota car keys, both Pumping station keys, the Pinewood hotel room 206 key, the Unity Credit Bank archive room key, the RB-PP key and the Missam forklift key. Add any key a map mod leaves without a use. |
 | `floor.enabled` | on | No generated offer under the most a trader pays for the item, so nobody buys on the flea to sell to a trader. |
 | `floor.marginPercent` | 10 | The cheapest offer is this % over that trader price. |
 | `floor.logTraderProfitLoops` | off | Log the items one trader sells for less than another pays. |
+| `traderFlip.enabled` | on | With `foundInRaidOnly` off, the flea price of anything a trader sells for money (roubles, dollars, euros; not GP coins; not guns, priced by `guns`) stays near the trader's price: the trader's price (dollars and euros at what a trader sells them for) plus the share of the rest its unlock keeps (`guns.fleaShareByLoyalty` / `fleaShareByDifficulty`), or `allowancePerRestock` ÷ buy limit if more, at most `maxPerRestock` ÷ buy limit. Built-in inserts and an ammo box's rounds count with the item. The easiest trader that sells it decides. The data folder's `trader-flip.json` lists what it lowered. |
+| `traderFlip.allowancePerRestock` | 10000 | Roubles an item's whole stock may make per restock anyway (a limit-1 item keeps up to this much). Unlimited stock gets none. |
+| `traderFlip.maxPerRestock` | 30000 | The most an item's whole stock can make per restock, whatever its unlock. |
 | `traderSellFloor.enabled` | off | No generated offer under what a trader sells the item for (any trader that sells it for money, modded ones too, any loyalty level, not Fence). A gun or armour sold with parts is split over the parts by handbook price. Worn items go down with condition. Items no trader sells aren't affected. Works next to `floor`; the higher one wins. |
 | `traderSellFloor.marginPercent` | 0 | The cheapest offer is this % over that trader price. 0 = it can equal it. |
 | `floor.ignoreForTraderLoops` | off | **Not supported.** No floor for those items (and their parts), so their offers can go under what a trader pays. Worn ones get cheaper than a new one from the trader, and buying on the flea to sell to a trader then makes money. Only items where traders already make that possible are affected. |
 | `drift.enabled` | on | Prices wander a little over time, per item. Only new offers get the new price. |
-| `drift.maxDriftPercent`, `stepPercent`, `updateMinutes` | 20, 4, 45 | How far, how big a step, how often. |
-| `sellers.overpriceChance` | 0.1 | An offer asks too much... |
+| `drift.maxDriftPercent`, `stepPercent`, `updateMinutes` | 30, 5, 45 | How far, how big a step, how often. Moves are slow, so a price is often 10-15% off yesterday's (as on live) but hardly changes within an hour. Your own listings are measured against the drifted price, so it can't be played. |
+| `sellers.overpriceChance` | 0.28 | An offer asks too much... |
 | `sellers.wornOverpriceChance` | 0.3 | ...worn items more often, priced as if in better shape. |
-| `sellers.overpriceMinPercent`, `MaxPercent` | 10 to 50 | How much too much. |
-| `sellers.quickSellChance` | 0.004 | Someone sells one cheap to be rid of it, 10-25% under. Never under the floor. |
-| `sellers.roundPriceChance` | 0.75 | Sellers type easy numbers (45,000, 44,900, 44,444, 49,999) instead of exact prices. |
-| `sellers.trollChance`, `trollGunChance` | 0.004, 0.04 | A silly price nobody pays, 5 to 15 times normal, at the end of the list. Guns get the most. |
-| `spread.minPercent`, `maxPercent` | -4 to +15 | How far an ordinary offer strays from normal. SPT's own is -20 to +20, which puts a 20% deal on top of nearly every list. |
+| `sellers.overpriceMinPercent`, `MaxPercent`, `overpriceGunMaxPercent` | 10 to 200, guns 250 | How much too much. Mostly a little; now and then double. |
+| `sellers.quickSellChance` | 0.004 | Someone sells one cheap to be rid of it, 10-25% under. Never under the floor. Kept rare: a cheap offer is a deal for whoever finds it, and many would be free money (buy and relist). |
+| `sellers.roundPriceChance` | 0.9 | Sellers type easy numbers (45,000, 44,900, 44,444, 44,888, 49,999) instead of exact prices. |
+| `sellers.trollChance`, `trollGunChance` | 0.012, 0.07 | A joke price nobody pays, 4 to 20 times normal, at the end of the list. Guns get the most. |
+| `spread.minPercent`, `maxPercent` | -4 to +35 | How far an ordinary offer strays from normal: hardly under it (so offers can't be bought and relisted at a profit), up to a third over. Most land near normal. |
 | `demand.enabled` | on | Buying up an item's offers makes its next ones dearer; selling a lot of one item now and then makes it a little cheaper. Only real sales count. |
 | `demand.buyRisePercent`, `maxRisePercent` | 2, 30 | Rise per offer bought, and the most. |
 | `demand.floodChance`, `floodDropPercent`, `maxDropPercent` | 0.15, 3, 15 | Drops from selling a lot. |
@@ -300,8 +307,8 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `guns.fleaShareByLoyalty` | LL3 0.2, LL4 0.5 | Share of the flea price kept over the trader price, by the loyalty the part needs. |
 | `guns.fleaShareByDifficulty` | medium 0.2, hard 0.5, very hard 0.9 | The same by how hard its quest unlock is. [The quest tree](06-quest-tree.md) |
 | `guns.priceAtHalfDurabilityPercent` | 50 | A gun at half durability is worth this % of a new one. 50 = straight line. SPT's own is about 71. |
-| `guns.offerMinPercent`, `offerMaxPercent` | -12 to 0 | Where other sellers list guns against their value: a little under, as a rule. |
-| `guns.stockOfferMinPercent`, `stockOfferMaxPercent` | -15 to -3 | Near-stock guns, a bit cheaper again. |
+| `guns.offerMinPercent`, `offerMaxPercent` | -30 to +20 | Where other sellers list guns against their value. |
+| `guns.stockOfferMinPercent`, `stockOfferMaxPercent` | -30 to +20 | The same for near-stock guns. |
 
 ---
 
@@ -396,6 +403,12 @@ them.
 | `wipeCycle.scarceEarly` | on | Early in the wipe, fewer offers of late-wipe gear (class 5 and 6 armour, the best ammo and guns, dear stims, graphics cards), filling up by about level 35. |
 | `wipeCycle.buildsFollowWipe` | on | Early in the wipe guns are mostly stock and stripped with few modded builds; more modded ones later. |
 | `recordPriceHistory` | on | Check every item's price every 15 minutes and keep a week of it in `data/price-history.bin` for the Lookup tab's price chart. Saved once an hour, about 10 MB on a big install. Off: nothing recorded or saved; history already saved stays and shows again once it's on. The Low memory flea style turns it off. |
+| `eventPrices.enabled` | off | Experimental. While SPT has a seasonal event running, prices follow it: the event's quest items dearer, items that only drop during it cheaper, warm hats dearer at Christmas. Back to normal when it ends. See [Event prices](03-how-prices-work.md#event-prices). |
+| `eventPrices.questItemMultiplier` | 1.4 | Items the running event's quests ask you to hand over or its hideout crafts use. |
+| `eventPrices.feedsMultiplier` | 1.15 | What goes into a trader barter or a hideout craft that makes one of those. |
+| `eventPrices.eventItemMultiplier` | 0.75 | Items that only drop while the event runs. |
+| `eventPrices.winterWearMultiplier` | 1.5 | Warm hats while Christmas runs. |
+| `eventPrices.winterWearItems` | 12 hats | Which hats and balaclavas count as warm. |
 | `priceOverrides` | none | **Your prices**: your own base price for an item, in roubles. Replaces Better Flea's, the live or SPT's; multipliers, drift and the Wipe Cycle still go on top. Mainly for a modded item its mod prices oddly. Search to add, or paste a list of ids and prices. |
 
 Better Flea pricing and live prices aren't meant to run together; with Better Flea pricing on, live prices are ignored.

@@ -11,7 +11,6 @@ game. Every real player should install it; a Fika headless client shouldn't.
 |---|---|
 | **Flea icons on items** | A red icon on items banned on the flea, an orange one on items bought from a trader (only with the trader item lock on). Hover the icon to see why |
 | **Greyed-out items** | In the add-offer screen, items you can't list are grey, with Better Flea's reason |
-| **Item unlock levels** | The inspect window says the level an item unlocks at; flea categories show a lock and their level; locked offers show locked |
 | **Selling turned off** | The sell button is greyed out with a small warning, instead of an error that sends you to the menu |
 | **Flip penalty pop-up** | When a listing gets the flip penalty: the item, how many you bought, and how much longer buyers take. Not shown with `notifications` off (Selling tab) |
 | **Quick-sell mods** | Items that can't go on the flea are sold to a trader instead of failing |
@@ -32,7 +31,7 @@ back to their defaults once when updating to 2.4.0.
 ## Without the plugin
 
 The server still enforces everything. A player without the plugin can't list what the server forbids either, but gets
-SPT's error message instead of the small warning, doesn't see icons or unlock levels, and doesn't get the flip penalty
+SPT's error message instead of the small warning, doesn't see icons, and doesn't get the flip penalty
 pop-up (the in-game message still comes).
 
 ## Updating

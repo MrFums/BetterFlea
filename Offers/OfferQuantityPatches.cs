@@ -48,6 +48,44 @@ internal static class OfferQuantityGate
     private static readonly HashSet<string> FewAtATimeCalibers = ["Caliber26x75", "Caliber20x1mm"];
     private static readonly MongoId Throwable = new("543be6564bdc2df4348b4568");
     private static readonly MongoId AmmoBox = new("543be5cb4bdc2deb348b4568");
+    // On SPT's list of things that only come one at a time, but live sellers do list several.
+    private static readonly MongoId[] SeveralAtATime =
+    [
+        new("644120aa86ffbe10ee032b6f"), // Armour plates
+        new("5448e53e4bdc2d60728b4567"), // Backpacks
+        new("5645bcb74bdc2ded0b8b4578"), // Headphones
+        new("5448e5724bdc2ddf718b4568"), // Eyewear
+        new("543be5e94bdc2df1348b4568"), // Keys
+        new("5447e0e74bdc2d3c308b4567"), // Special equipment
+        new("55802f4a4bdc2ddb688b4569")  // Weapon parts
+    ];
+
+    // Stockpiled live: loose plates and special equipment (markers, cameras, signal jammers) go up by the handful.
+    private static readonly MongoId[] Stockpiled =
+    [
+        new("644120aa86ffbe10ee032b6f"), // Armour plates
+        new("5447e0e74bdc2d3c308b4567")  // Special equipment
+    ];
+
+    // Gun parts people hoard and list several at once, unlike scopes and suppressors.
+    private static readonly MongoId[] NotHoardedParts =
+    [
+        new("5448fe7a4bdc2d6f028b456b"), // Sights
+        new("550aa4cd4bdc2dd8348b456c"), // Suppressors
+        new("5448bc234bdc2d3c308b4569")  // Magazines
+    ];
+
+    private static readonly MongoId WeaponMod = new("5448fe124bdc2da5018b4567");
+
+    // Items listed with parts in them, each its own condition: one to an offer, as SPT has them.
+    private static readonly MongoId[] WithParts =
+    [
+        new("5422acb9af1c889c16000029"), // Weapons
+        new("5448e54d4bdc2dcc718b4568"), // Body armour
+        new("57bef4c42459772e8d35a53b"), // Armoured equipment (helmets and their parts)
+        new("5448e5284bdc2dcb718b4567")  // Rigs
+    ];
+
     private static readonly MongoId[] EverydayKinds =
     [
         new("543be5664bdc2dd4348b4569"), // Meds
@@ -69,6 +107,41 @@ internal static class OfferQuantityGate
 
     public static int Quantity(MongoId tpl, bool isPreset, int sptCount)
     {
+        var count = RollQuantity(tpl, isPreset, sptCount);
+        if (_config?.Mod.GeneratedOffers.ItemsPerOffer is not { Enabled: true } || isPreset || _itemHelper is null
+            || _itemHelper.IsOfBaseclass(tpl, AmmoRound) || TierFor(tpl) is QuantityTier.Single
+            || _itemHelper.IsOfBaseclasses(tpl, WithParts) || TierFor(tpl) is QuantityTier.Spt && _itemHelper.GetItem(tpl).Value?.Properties?.StackMaxSize > 1)
+        {
+            return count;
+        }
+
+        return Several(tpl, count, () => RollQuantity(tpl, isPreset, sptCount));
+    }
+
+    // How often the live flea has several of this item to an offer, when the captures say: one, or several of the kind's
+    // usual amounts.
+    private static int Several(MongoId tpl, int count, Func<int> reroll)
+    {
+        if (ItemPatterns.For(tpl)?.Several is not { } several)
+        {
+            return count;
+        }
+
+        if (Random.Shared.NextDouble() >= several)
+        {
+            return 1;
+        }
+
+        for (var tries = 0; count <= 1 && tries < 6; tries++)
+        {
+            count = reroll();
+        }
+
+        return Math.Max(2, count);
+    }
+
+    private static int RollQuantity(MongoId tpl, bool isPreset, int sptCount)
+    {
         var settings = _config?.Mod.GeneratedOffers.ItemsPerOffer;
         if (settings is null || !settings.Enabled || isPreset || _itemHelper is null)
         {
@@ -89,12 +162,12 @@ internal static class OfferQuantityGate
         // Loose rounds (flares are handled above): SPT's roll, or now and then a dumped heap.
         if (_itemHelper.IsOfBaseclass(tpl, AmmoRound))
         {
-            return RollBulk(settings.AmmoDumps) ?? sptCount;
+            return RollBulk(settings.AmmoDumps) ?? RollRounds(settings.AmmoRounds);
         }
 
         if (IsCommonMagazine(tpl))
         {
-            return Roll(settings.Magazines);
+            return RollBulk(settings.Hoards) ?? Roll(settings.Magazines);
         }
 
         if (_itemHelper.IsOfBaseclass(tpl, Throwable))
@@ -118,8 +191,8 @@ internal static class OfferQuantityGate
         {
             QuantityTier.Single => 1,
             QuantityTier.Few => Roll(settings.Few),
-            QuantityTier.Stock => Roll(settings.Stock),
-            QuantityTier.Bulk => Roll(settings.Bulk),
+            QuantityTier.Stock => RollBulk(settings.Hoards) ?? Roll(settings.Stock),
+            QuantityTier.Bulk => RollBulk(settings.Hoards) ?? Roll(settings.Bulk),
             _ => sptCount
         };
     }
@@ -152,7 +225,7 @@ internal static class OfferQuantityGate
         var item = _itemHelper!.GetItem(tpl).Value;
         var props = item?.Properties;
         if (props is null || props.StackMaxSize > 1
-            || _itemHelper.IsOfBaseclasses(tpl, _ragfairConfig!.Dynamic.ShowAsSingleStack))
+            || _itemHelper.IsOfBaseclasses(tpl, _ragfairConfig!.Dynamic.ShowAsSingleStack) && !_itemHelper.IsOfBaseclasses(tpl, SeveralAtATime))
         {
             return QuantityTier.Spt;
         }
@@ -165,12 +238,22 @@ internal static class OfferQuantityGate
         var cells = Math.Max(1, props.Width) * Math.Max(1, props.Height);
         var rarity = RarityOf(props);
 
+        if (_itemHelper.IsOfBaseclasses(tpl, Stockpiled))
+        {
+            return QuantityTier.Bulk;
+        }
+
+        if (rarity != Rarity.SuperRare && cells <= 1 && _itemHelper.IsOfBaseclass(tpl, WeaponMod) && !_itemHelper.IsOfBaseclasses(tpl, NotHoardedParts))
+        {
+            return QuantityTier.Stock;
+        }
+
         if (_itemHelper.IsOfBaseclass(tpl, BarterItem))
         {
             return rarity switch
             {
                 Rarity.Common when cells <= 1 => QuantityTier.Bulk,
-                Rarity.Common or Rarity.Rare when cells <= 2 => QuantityTier.Stock,
+                _ when cells <= 2 => QuantityTier.Stock,
                 _ => QuantityTier.Few
             };
         }
@@ -212,7 +295,8 @@ internal static class OfferQuantityGate
         var root = items[0];
         var props = _itemHelper.GetItem(root.Template).Value?.Properties;
         var used = root.Upd?.Key?.NumberOfUsages > 0 || props is not null && ResourceOf(root, props) is { } resource && resource.Left < resource.Max;
-        if (used)
+        // Live, a used one now and then goes up with others like it (a few 2/3 CALOK-Bs, a pile of empty fuel cans).
+        if (used && Random.Shared.NextDouble() >= UsedSeveralChance(root, props))
         {
             details.Quantity = 1;
             details.SellInOnePiece = false;
@@ -232,35 +316,50 @@ internal static class OfferQuantityGate
 
         var root = items[0];
         var props = _itemHelper.GetItem(root.Template).Value?.Properties;
-        if (props is null || ResourceOf(root, props) is not { } resource || resource.Max <= 1)
-        {
-            return;
-        }
-
-        // Used: already one per offer (OneIfUsed).
-        if (resource.Left < resource.Max)
+        if (props is null)
         {
             return;
         }
 
         var medical = _itemHelper.IsOfBaseclass(root.Template, MedicalBase);
-        var big = !medical || resource.Max > UsedListingsGate.FewUsesMax || IsSurgical(props);
+        var provisions = medical || _itemHelper.IsOfBaseclasses(root.Template, [FoodBase, DrinkBase]);
+        var resource = ResourceOf(root, props);
+        // Single-use meds and food (a bandage, a pack of crackers) are always full: they go like full ones.
+        var maxUses = resource?.Max ?? 1;
+        if (maxUses <= 1 && !provisions)
+        {
+            return;
+        }
+
+        // Used: one per offer (OneIfUsed), or as often as live several like it (a few 2/3 CALOK-Bs).
+        if (maxUses > 1 && resource!.Value.Left < maxUses)
+        {
+            if (details.Quantity <= 1 && Random.Shared.NextDouble() < UsedSeveralChance(root, props))
+            {
+                details.Quantity = Math.Max(2, RollWeighted(settings.FullMedWeights));
+            }
+
+            return;
+        }
+
+        var big = !medical || maxUses > UsedListingsGate.FewUsesMax || IsSurgical(props);
 
         // Now and then a big stack: full meds or drinks someone stocked up on.
-        var provisions = medical || _itemHelper.IsOfBaseclasses(root.Template, [FoodBase, DrinkBase]);
         if ((provisions ? RollBulk(settings.FullStacks) : null) is { } bigStack)
         {
-            details.Quantity = bigStack;
+            details.Quantity = Several(root.Template, bigStack, () => RollWeighted(settings.FullMedWeights));
             return;
         }
 
-        if (medical)
+        if (provisions)
         {
-            details.Quantity = RollWeighted(settings.FullMedWeights);
+            details.Quantity = Several(root.Template, RollWeighted(settings.FullMedWeights), () => RollWeighted(settings.FullMedWeights));
             return;
         }
 
-        if (details.Quantity > 1 && big)
+        // Items with a live pattern already got its share of several (Quantity): a full fuel can goes up 2+ at a time
+        // more often than not.
+        if (details.Quantity > 1 && big && ItemPatterns.For(root.Template)?.Several is null)
         {
             details.Quantity = Random.Shared.NextDouble() < BigFullSeveralChance ? Math.Min(details.Quantity, 5) : 1;
         }
@@ -335,6 +434,23 @@ internal static class OfferQuantityGate
     private static readonly MongoId FuelBase = new("5d650c3e815116009f6201d2");
     private static readonly MongoId RepairKitBase = new("616eb7aea207f41933308f46");
 
+    // A used item only goes up several to an offer when they can all be the same: a small pool (2/3 CALOKs, 1/3
+    // splints) or an empty fuel can. Six AFAKs all at 96/400 out of 400 possible amounts never happens.
+    private const double SmallPoolMax = 10;
+
+    private static double UsedSeveralChance(Item root, TemplateItemProperties? props)
+    {
+        if (props is null)
+        {
+            return 0;
+        }
+
+        var resource = ResourceOf(root, props);
+        var poolMax = root.Upd?.Key is not null ? props.MaximumNumberOfUsage ?? 0 : resource?.Max ?? 0;
+        var emptyFuel = _itemHelper!.IsOfBaseclass(root.Template, FuelBase) && resource is { Left: <= 0 };
+        return poolMax <= SmallPoolMax || emptyFuel ? ItemPatterns.For(root.Template)?.UsedSeveral ?? 0 : 0;
+    }
+
     private static (double Left, double Max)? ResourceOf(Item item, TemplateItemProperties props)
     {
         var upd = item.Upd;
@@ -393,7 +509,22 @@ internal static class OfferQuantityGate
 
         var low = Math.Max(1, bulk.Min);
         var high = Math.Max(low, bulk.Max);
-        return low + (int)Math.Floor(Math.Pow(Random.Shared.NextDouble(), 1.5) * (high - low + 1));
+        // As many 10-30s as 30-90s: big piles get rarer the bigger they are.
+        return Math.Min(high, (int)Math.Floor(low * Math.Pow((high + 1.0) / low, Random.Shared.NextDouble())));
+    }
+
+    // Loose rounds, from a handful left over to a stash of thousands. Often a round number or full stacks.
+    internal static int RollRounds(AmmoRoundsConfig settings)
+    {
+        var normal = Math.Sqrt(-2 * Math.Log(1 - Random.Shared.NextDouble())) * Math.Cos(2 * Math.PI * Random.Shared.NextDouble());
+        var rounds = Math.Max(1, settings.Typical) * Math.Exp(Math.Clamp(settings.Spread, 0, 4) * normal);
+        var step = rounds >= 1000 ? 100 : rounds >= 200 ? 20 : rounds >= 15 ? 10 : 1;
+        if (Random.Shared.NextDouble() < 0.5)
+        {
+            rounds = Math.Round(rounds / step) * step;
+        }
+
+        return (int)Math.Clamp(Math.Round(rounds), 1, Math.Max(1, settings.Max));
     }
 
     internal static int RollWeighted(IReadOnlyList<double> weights)
@@ -419,6 +550,11 @@ internal static class OfferQuantityGate
 
     internal static int Roll(QuantityProfile profile)
     {
+        if (Random.Shared.NextDouble() < profile.Single)
+        {
+            return 1;
+        }
+
         var total = 0.0;
         var weight = 1.0;
         for (var count = 1; count <= profile.Max; count++)

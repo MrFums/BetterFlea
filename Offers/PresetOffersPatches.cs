@@ -47,6 +47,7 @@ public class PresetOffersPatchesLoad(
         BuildQuality.Bind(itemHelper, ragfairPriceService, tradersTable, handbookHelper, templateTable);
         BuildQuality.BindNames(() => localeService.GetLocaleDb("en"));
         PresetOfferGate.BindSaves(saveServer);
+        CurrencyMix.Bind(itemHelper, () => configManager.Mod.GeneratedOffers.OfferCurrency);
         new CustomBuildPatch().Enable();
         new RandomBuildPatch().Enable();
         new OfferPricingPatch().Enable();
@@ -286,7 +287,7 @@ internal static partial class PresetOfferGate
 
         // A copied build (a player's saved one, a meta or a looted one) isn't listed again for a while: four of the
         // same build on one list gives it away.
-        if (built is not null && !Fresh(gun.Template, built))
+        if (built is not null && tierName != "ground" && !Fresh(gun.Template, built))
         {
             (built, origin, kind) = (null, null, tierName == "player" ? "modded" : tierName);
             tierName = kind;
@@ -1883,7 +1884,8 @@ internal static partial class PresetOfferGate
                 double Extra(MongoId tpl) =>
                     (curatedSet.Contains(tpl) ? 1.5 : 1)
                     * (firstTactical && KindOf(tpl) == TacticalKind.Combo ? Math.Max(0, settings.ComboTacticalWeight) : 1)
-                    * MagFit(tpl);
+                    * MagFit(tpl)
+                    * (ItemPatterns.For(tpl)?.PartWeight ?? 1);
                 if (state.Style == BuildStyle.Budget)
                 {
                     var cheap = BuildQuality.CheapEnd(fitting);
@@ -2061,6 +2063,7 @@ public class OfferPricingPatch : AbstractPatch
         OfferQuantityGate.OneIfUsed(details);
         if (!BarterOffers.MaybeInsteadOfMoney(details))
         {
+            CurrencyMix.Apply(details);
             BetterFlea.Prices.GunPricing.Apply(details);
             PresetOfferGate.PriceLoadedAmmo(details);
             PresetOfferGate.MaybeLoadLooseMagazine(details);

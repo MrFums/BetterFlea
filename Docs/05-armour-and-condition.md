@@ -63,7 +63,7 @@ goes a bit under what decent ones usually cost.
 
 ## How armour offers are made
 
-- **Plates:** 45% both, 9% front only, 6% back only, 40% none. 20% of plated ones mix a class 3 and a class 4; 15% are
+- **Plates:** body armour 31% both, 10% front only, 2% back only, 57% none; armoured rigs 81% none. 20% of plated ones mix a class 3 and a class 4; 15% are
   both class 3. 30% of armour that takes side plates has them. 5% are the best kit: class 4 front and back, class 6
   sides, all mint.
 - **Class 5 and 6 front and back plates are flea-banned** in this game version, so front and back plates on offers are
@@ -86,7 +86,7 @@ goes a bit under what decent ones usually cost.
 
 ## Keys
 
-Live, mechanical keys are nearly all new and marked keys are nearly all used.
+Most keys are listed new, marked keys too. Used marked keys are the cheapest, so they fill the top of the list.
 
 ![Marked keys with uses left](../imageExamples/flea-marked-keys.gif)
 
@@ -94,9 +94,9 @@ Live, mechanical keys are nearly all new and marked keys are nearly all used.
 
 | | Used | Uses left | One use left costs |
 |---|---|---|---|
-| Mechanical keys | 12% (half that for common keys, twice for rare) | spread across the uses | 20% of a new one |
-| Marked keys | 88% | mostly 1, then 2, 3, 4... down to a few at 8; 1 in 10 used ones only one use down | 35% |
-| Keycards | 40% | spread | 20% |
+| Mechanical keys | 5.5% (half that for common keys, twice for very rare) | spread across the uses | 40% of a new one |
+| Marked keys | 28% | mostly 1, then 2, 3, 4... down to a few at 8; 3 in 10 used ones only one use down | 45% |
+| Keycards | 33% | spread | 25% |
 
 A used key never asks more than a new one normally costs, so the dear end of a key's list is mostly new keys, with the odd used one from a chancer.
 
@@ -104,16 +104,16 @@ A used key never asks more than a new one normally costs, so the dear end of a k
 
 | | Used | Used price | Amount left counts |
 |---|---|---|---|
-| Meds | 12% | 90% of full | 0.5 |
-| Food and drink | 8% | 68% | 0.15 |
-| Fuel | 50% (6% empty) | 85% | 0.2 |
-| Repair kits | 55% | follows the amount | 1 |
+| Meds | 20% | 100% of full | 0.85 |
+| Food and drink | 5.5% | 95% | 0.05 |
+| Fuel | 85% empty, 4% part used | 80% | 0.67 |
+| Repair kits | 5% | follows the amount | 1 |
 
 "Amount left counts" is how much the price follows what's left: 0 means a used one costs the same whatever is left, 1
-means the price follows the amount exactly (SPT's own way). Live, a used water costs about a third less than a full one
-whether 18/60 or 55/60 is left, used AFAKs are only a little cheaper than full ones, and a part-full fuel can costs
-nearly as much as a full one. That's what these numbers copy. Cheap meds (under 30,000) are listed used less often;
-meds with only a few uses (CALOK-B, splints) nearly always just one use down. Of empty fuel cans, 30% are priced like a
+means the price follows the amount exactly (SPT's own way). On the live flea of December 2026, an empty
+fuel can asked about a quarter of a full one and a half-full one about half, meds went by what was left, and food and
+drink hardly dropped. That's what these numbers copy. Cheap meds (under 30,000) are listed used less often;
+meds with only a few uses (CALOK-B, splints) nearly always just one use down. Of empty fuel cans, 5% are priced like a
 full one, for whoever doesn't check.
 
 ## Guns

@@ -23,7 +23,7 @@ New here? Read [Getting started](01-getting-started.md), then jump to [I want to
 | 11 | [What Better Flea changes in SPT](11-what-better-flea-changes.md) | Every patched SPT and game method, the data it changes, and how to work alongside it. For mod authors |
 | 12 | [How the market works](12-market.md) | Where offers come from, offers made on demand, expiry, other buyers, deals, packs, barters, sellers, regular sellers, market events |
 | 13 | [Bans in depth](13-bans.md) | The three layers that stop an item, why a restart is needed, what's never sellable, mods' own bans |
-| 14 | [Item unlock levels](14-unlock-levels.md) | Where the levels come from, modded items, your own levels, buying and selling below the level |
+| 14 | [Item unlock levels](14-unlock-levels.md) | The game's own levels: where they come from, modded items, what players see |
 | 15 | [The Wipe Cycle](15-wipe-cycle.md) | Prices that follow the wipe: which level, and what moves each item |
 | 16 | [The client plugin](16-client-plugin.md) | Icons, greyed-out items, the F12 settings, playing without it |
 | 17 | [Ready-made setups](17-server-setups.md) | Settings for hardcore, casual, co-op, no flipping, traders only, low memory and heavily modded servers |
@@ -35,7 +35,7 @@ version, is in [../CHANGELOG.md](../CHANGELOG.md).
 
 | ...do this | Go to |
 |---|---|
-| Make the flea feel like live, unlock levels and all | Pick the **Live progression** [flea style](01-getting-started.md#flea-styles) |
+| Make the flea feel like live, prices through the wipe and all | Pick the **Live progression** [flea style](01-getting-started.md#flea-styles) |
 | Turn Better Flea's changes off without uninstalling | Flea style **Base SPT** |
 | Run on a low-memory PC | Flea style **Low memory**, or [on-demand offers](12-market.md#where-offers-come-from) |
 | Set up a hardcore, casual or co-op server quickly | [Ready-made setups](17-server-setups.md) |

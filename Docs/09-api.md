@@ -90,26 +90,11 @@ What the flea allows for the player making the request:
 | `BoughtFromTrader` | Item ids this player bought from a trader that the trader item lock keeps off the flea |
 | `PurchaseLockOn` | The trader item lock is on |
 | `SellingOff` | Players can't sell on the flea at all |
-| `LevelLockOn` | Item unlock levels are on |
-| `LevelLockSelling` | Unlock levels also stop players selling the item |
-| `LevelsVersion` | Changes whenever the unlock levels change. Fetch `/betterflea/item-levels` again when it does |
-| `PlayerLevel` | The player's level |
 | `NotificationsOff` | Better Flea's pop-ups and Messenger messages are turned off (2.5.1) |
 
-A quick-sell mod should check `FleaBanned`, `BoughtFromTrader`, `SellingOff` and the unlock levels before trying the
-flea, and go to a trader instead.
-
-## Item unlock levels
-
-`GET /betterflea/item-levels`
-
-The level each item unlocks at on the flea, by template id:
-
-```json
-{ "5780cf7f2459777de4559322": 40 }
-```
-
-Items with no unlock level aren't listed, and the list is empty when unlock levels are off.
+A quick-sell mod should check `FleaBanned`, `BoughtFromTrader` and `SellingOff` before trying the flea, and go to a
+trader instead. Item unlock levels are the game's own: `RagFair.CanBeSelectedAtRagfair` says no to a locked item.
+The `item-levels` route and the `LevelLock...`, `LevelsVersion` and `PlayerLevel` fields from 2.x are gone.
 
 ## Flip notice
 

@@ -97,7 +97,7 @@ Both read Better Flea's prices with Better Flea 2.3.0 or newer. Update both.
 
 **The server console fills with "[Client Request] /betterflea/item-price".**
 That's SPT logging every request Price Index makes. From 2.5.0, SPT no longer logs the plugins' own requests
-(item-price, client-data, item-levels, flip-notice). Every other request is still logged.
+(item-price, client-data, flip-notice). Every other request is still logged.
 
 **"durability value is invalid, defaulting to 1" in the server log.**
 SPT writes this for an item with durability at 0 (destroyed armour from a raid) when it's priced. Fixed in 2.5.0: such

@@ -28,20 +28,19 @@ wins that feature.
 | `RagfairOfferHelper.GetValidOffers` | Prefix | Makes the searched items' offers when someone looks, and only checks those |
 | `RagfairCategoriesService.GetCategoriesFromOffers` | Prefix | Category counts include offers not made yet |
 | `RagfairOfferHelper.PassesSearchFilterCriteria` | Postfix | Hides player offers from players under the flea's level, badges or not |
-| `RagfairController.GetOffers` | Postfix | Item unlock levels: marks locked offers on the page, for that player only |
 | `RagfairController.GetItemMinAvgMaxFleaPriceValues` | Postfix | The average the game shows when you list becomes Better Flea's normal price |
-| `RagfairController.AddPlayerOffer` | Prefix, postfix | Selling rules (off, found in raid, bans, locks, levels, listing limits) and the listing's context for sale speed and undercuts |
+| `RagfairController.AddPlayerOffer` | Prefix, postfix | Selling rules (off, found in raid, bans, locks, listing limits) and the listing's context for sale speed and undercuts |
 | `RagfairSellHelper.CalculateSellChance` | Prefix | Sale chance by price against normal |
 | `RagfairSellHelper.RollForSale` | Prefix, postfix | When buyers come, and how many each takes |
 | `RagfairOfferHelper.IncreaseProfileRagfairRating` | Prefix, postfix | Flea rep gain multiplier, and sends the new rating to the game (SPT never does, so it only showed after logging in again) |
 | `RagfairOfferHelper.CompleteOffer` | Prefix | Demand: a lot sold of one item can lower its price |
 | `TradeHelper.BuyItem` | Prefix, postfix | Demand from buying, the flip penalty, the 48-hour rule and the trader item lock (three patches) |
-| `TradeController.ConfirmRagfairTrading` | Prefix | "Sold before you", item unlock levels on buying, and found in raid barters |
+| `TradeController.ConfirmRagfairTrading` | Prefix | "Sold before you" and found in raid barters |
 | `TradeController.ConfirmTrading` | Prefix | Found in raid trader barters on the trader's own screen (off by default) |
 | `RagfairOfferService.EnoughExpiredOffersExistToProcess` | Postfix | Starts SPT's clean-up of expired offers as soon as a player's offer has ended, so its items come back. SPT waits for 1,400 expired offers, which Better Flea's market rarely reaches |
 | `LocationLifecycleService.HandlePostRaidPmc` | Prefix | Remembers guns players die with, for the flea |
 | `ProfileActivityService.SetActivityTimestamp` | Postfix | Who is online, for the Wipe Cycle |
-| `SptLoggerMiddleware.LogRequest` | Prefix | Leaves the plugins' own requests (item-price, client-data, item-levels, flip-notice) out of SPT's "[Client Request]" log |
+| `SptLoggerMiddleware.LogRequest` | Prefix | Leaves the plugins' own requests (item-price, client-data, flip-notice) out of SPT's "[Client Request]" log |
 
 ## Data and config changed while the server runs
 
@@ -53,6 +52,8 @@ wins that feature.
 | `CanSellOnRagfair` | Item templates | Lifting BSG's bans properly, keeping never-sold items and SPT's dev items off |
 | Flea blacklist | `ragfair.json` `dynamic.blacklist.custom` in memory | Banned categories, items and mod items. Not SPT's item blacklist (`ItemConfig`), which would also change bot loot |
 | BSG blacklist switch | `ragfair.json` `dynamic.blacklist.enableBsgList` in memory | The BSG's banned items setting |
+| Banned item types | `ragfair.json` `dynamic.blacklist.customItemCategoryList` in memory | Loose rounds taken off it. SPT bans them all this way; the live flea sells them |
+| Item unlock levels | `globals` `RagFair.RagfairMinUserLevelByCategory` | Set to off only while `itemUnlockLevels` is off. Put back once it's on |
 | Flea unlock level | `globals` `RagFair.minUserLevel` | Flea access, only while it isn't 15. Put back once it is, so another mod's level stays |
 | Offer slots | `globals` `RagFair.maxActiveOfferCount` | Flea access, only while the multiplier or extra slots are changed. Put back the same way |
 | Listing limits | `globals` `RagFair.ItemRestrictions` | Emptied only while Listing limits like live is off, so the game doesn't check them either. Put back when it's on again. Better Flea also checks them on the server in its `RagfairController.AddPlayerOffer` prefix |
@@ -60,19 +61,17 @@ wins that feature.
 ## HTTP routes
 
 `/betterflea` (the settings page and its `/betterflea/api/...`), and `/betterflea/item-price`,
-`/betterflea/client-data`, `/betterflea/item-levels` and `/betterflea/flip-notice`. See [API](09-api.md).
+`/betterflea/client-data` and `/betterflea/flip-notice`. See [API](09-api.md).
 
 ## Client plugin patches
 
 | Game method | What the plugin does |
 |---|---|
-| `Item.CanSellOnRagfair`, `CompoundItem.CanSellOnRagfair`, `AmmoBox.CanSellOnRagfair` (getters) | The game, and mods that ask it, see the server's bans, locks and levels |
+| `Item.CanSellOnRagfair`, `CompoundItem.CanSellOnRagfair`, `AmmoBox.CanSellOnRagfair` (getters) | The game, and mods that ask it, see the server's bans and locks |
 | `RagFair.CanBeSelectedAtRagfair` | Greys items out in the add-offer screen with Better Flea's reason |
 | `RagFair.AddOffer` | Stops a listing the server would refuse with a small warning, quick-sell mods included. Keeps a quick-sell mod's stack to what fits under the listing limits |
 | `ClientBackendSession.ApplyProfileChanges` | After a purchase, asks the server again (something may now be locked) |
 | `ItemView.SetQuestItemViewPanel`, `QuestItemViewPanel.Show` | The flea-banned and bought-from-trader icons |
-| `ItemSpecificationPanel.RecreateAttributeBars` | The unlock level line in the inspect window |
-| `NodeBaseView.OffersCountUpdatedHandler`, `SelectView`, `DeselectView` | The lock and level on flea categories |
 
 ## Working alongside Better Flea
 

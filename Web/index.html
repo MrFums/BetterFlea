@@ -157,11 +157,6 @@
   .chip button { border: 0; background: none; color: var(--muted); cursor: pointer; width: 20px; height: 20px; border-radius: 50%; }
   .chip button:hover { color: var(--bad); background: rgba(226, 112, 92, 0.12); }
   .chips .none { color: var(--faint); font-size: 12.5px; }
-  .levels { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-  .levels .none { color: var(--faint); font-size: 12.5px; }
-  .level-row { display: flex; align-items: center; gap: 10px; max-width: 480px; }
-  .level-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-  .level-name small { color: var(--faint); }
   .finder { position: relative; margin-top: 8px; max-width: 380px; }
   .prices { display: flex; flex-direction: column; gap: 8px; align-items: stretch; max-width: 720px; }
   .prices .finder { margin-top: 0; }
@@ -388,6 +383,38 @@
   body.guest nav { flex-direction: row; position: static; gap: 6px; }
   body.guest nav button { border: 1px solid var(--line); }
   .card.economy, .card.lookup { margin-bottom: 12px; }
+  .ctl-wrap { display: grid; grid-template-columns: minmax(200px, 290px) minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+  .ctl-tree, .ctl-list { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; height: 640px; }
+  .ctl-tree { overflow-y: auto; overscroll-behavior: contain; }
+  .ctl-tree .node { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); color: var(--text); text-align: left; padding: 6px 12px 6px 8px; cursor: pointer; font-size: 12.5px; }
+  .ctl-tree .node:hover { background: var(--panel-2); }
+  .ctl-tree .node.on { background: var(--green-soft); color: var(--green); }
+  .ctl-tree .node .arrow { width: 10px; color: var(--faint); flex: none; }
+  .ctl-tree .node .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ctl-tree .node .ct { color: var(--faint); font-size: 11.5px; }
+  .ctl-list { display: flex; flex-direction: column; overflow: hidden; }
+  .ctl-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .ctl-bar .crumb { flex: 1; min-width: 140px; color: var(--muted); font-size: 12.5px; }
+  .ctl-bar .text { width: 170px; }
+  .ctl-scroll { overflow-y: auto; flex: 1; min-height: 0; overscroll-behavior: contain; }
+  .ctl-empty { padding: 12px; }
+  .ctl-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .ctl-table th { position: sticky; top: 0; z-index: 1; background: var(--bg); color: var(--faint); font-weight: 500; font-size: 11.5px; text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .ctl-table td { padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .ctl-table th:first-child, .ctl-table td:first-child { padding-left: 12px; width: 44px; }
+  .ctl-table th:last-child, .ctl-table td:last-child { padding-right: 16px; }
+  .ctl-row { cursor: pointer; }
+  .ctl-row:hover td { background: var(--panel-2); }
+  .ctl-row.open td { background: var(--green-soft); }
+  .ctl-row .frame { width: 40px; height: 40px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .ctl-row .frame img { max-width: 100%; max-height: 100%; }
+  .ctl-table .cv { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ctl-row .nm .tag { display: inline-block; margin: 2px 0 0 6px; }
+  .ctl-row .dim { color: var(--faint); }
+  .ctl-row.none .nm { color: var(--muted); }
+  .ctl-detail > td { padding: 10px 16px 14px 12px; background: var(--panel); cursor: default; }
+  .ctl-more { display: block; margin: 10px auto; }
+  @media (max-width: 760px) { .ctl-wrap { grid-template-columns: minmax(0, 1fr); } .ctl-tree { height: 240px; } .ctl-table .opt { display: none; } }
   .odds { margin: 12px 0 14px; }
   .odds-wrap { overflow-x: auto; }
   .odds-table { border-collapse: collapse; width: 100%; font-size: 12.5px; margin-top: 6px; }
@@ -550,12 +577,20 @@ const LABELS = {
   "flea.jsonc:buyBannedItems": "Sell only (no buying)",
   "flea.jsonc:bannedModItems": "Base game and mods",
   "flea.jsonc:allowedModItems": "Flea-banned mod items",
-  "flea.jsonc:levelLock": "Item unlock levels",
-  "flea.jsonc:levelLock.allowSellingBelowLevel": "Allow selling below the level",
-  "flea.jsonc:levelLock.moddedItems": "Modded items",
-  "flea.jsonc:levelLock.levels": "Your own levels",
+  "flea.jsonc:itemUnlockLevels": "Item unlock levels",
   "listings.jsonc:listings": "Offer counts",
   "listings.jsonc:listings.multiplier": "Offers",
+  "listings.jsonc:listings.popularitySpread": "Popular and rare finds",
+  "listings.jsonc:listings.itemPatterns": "Each item as on the live flea",
+  "listings.jsonc:itemsPerOffer.ammoRounds": "Loose rounds",
+  "listings.jsonc:itemsPerOffer.ammoRounds.typical": "Typical amount",
+  "listings.jsonc:itemsPerOffer.ammoRounds.spread": "Spread",
+  "listings.jsonc:itemsPerOffer.hoards": "Big piles",
+  "listings.jsonc:itemsPerOffer.*.single": "Just one",
+  "market.jsonc:offerExpiry.hoursPerExtraItem": "Hours per extra item",
+  "armor.jsonc:rigPlates": "Rig plates",
+  "armor.jsonc:rigDamage": "Rig damage",
+  "prices.jsonc:sellers.overpriceGunMaxPercent": "Biggest overprice on guns",
   "listings.jsonc:listings.currencyMultiplier": "Money for sale",
   "listings.jsonc:listings.categoryMultipliers": "Extra offers by type",
   "listings.jsonc:listings.minimumOffers": "Minimum offers",
@@ -641,6 +676,9 @@ const LABELS = {
   "prices.jsonc:floor": "Price floor",
   "prices.jsonc:floor.logTraderProfitLoops": "Log trader price loops",
   "prices.jsonc:floor.ignoreForTraderLoops": "No floor for trader loops (not supported)",
+  "prices.jsonc:traderFlip": "No profit from reselling trader items",
+  "prices.jsonc:traderFlip.allowancePerRestock": "Allowance per restock",
+  "prices.jsonc:traderFlip.maxPerRestock": "Most per restock",
   "prices.jsonc:traderSellFloor": "Trader sell price floor",
   "prices.jsonc:drift": "Price drift",
   "prices.jsonc:sellers": "Seller pricing",
@@ -670,6 +708,7 @@ const LABELS = {
   "selling.jsonc:notifications": "Notifications",
   "selling.jsonc:saleDelay": "Sale speed",
   "selling.jsonc:flipPenalty": "Flip penalty",
+  "selling.jsonc:traderResale": "No sure profit on trader items",
   "selling.jsonc:purchaseLock": "Trader item lock",
   "selling.jsonc:purchaseLock.includeFleaPurchases": "Lock flea purchases too",
   "selling.jsonc:saleDelay.uniqueMinMinutes": "Guns, armour and dear items: wait at 20k (minutes)",
@@ -769,6 +808,12 @@ const LABELS = {
   "weapons.jsonc:moddedParts.disabledMods": "By mod",
   "weapons.jsonc:moddedParts.allowFleaBannedParts": "Allow flea-banned modded parts",
   "economy.jsonc:recordPriceHistory": "Record price history",
+  "economy.jsonc:eventPrices": "Event prices (experimental)",
+  "economy.jsonc:eventPrices.questItemMultiplier": "Event quest items",
+  "economy.jsonc:eventPrices.feedsMultiplier": "What makes them",
+  "economy.jsonc:eventPrices.eventItemMultiplier": "Event-only items",
+  "economy.jsonc:eventPrices.winterWearMultiplier": "Warm hats at Christmas",
+  "economy.jsonc:eventPrices.winterWearItems": "Warm hats",
   "debug.jsonc:debugLogging": "Debug logging",
   "debug.jsonc:saleSpeed": "Sale speed (testing)",
   "debug.jsonc:showSaleOdds": "Show exact sale odds (cheat)"
@@ -784,19 +829,27 @@ const DESC = {
   "flea.jsonc:buyBannedItems": "Items or whole categories players can list on the Flea Market but nobody can buy there: no trader, generated or player offers show for them (sellers still see their own). Applies straight away.",
   "flea.jsonc:bannedModItems": "The base game is its own list, then each server mod that adds items. Open one, then a category, then its items. Set the whole list, one category or one item: as the game or mod sets it, banned from the flea, or allowed (what the game or mod keeps off the flea, let on anyway). An item beats its category, and a category beats the whole list. Allowing the base game's whole list or a category never lets on quest items, money, dogtags or secure containers; allow one of those on its own if you really want it.",
   "flea.jsonc:allowedModItems": "Some mods mark their own items as not sellable on the flea. Let them on anyway: all of a mod's, or only some types. Only mods that ban some of their items are listed.",
-  "flea.jsonc:levelLock": "Items can only be bought and sold from the level the real flea needs (the M4A1 from 25, a graphics card from 40). In game, items show the level they unlock at and flea categories show a lock. Off by default; the Live progression flea style turns it on. Applies straight away.",
-  "flea.jsonc:levelLock.allowSellingBelowLevel": "Let players list items they can't buy yet. Buying stays locked.",
-  "flea.jsonc:levelLock.moddedItems": "Modded items unlock with the real items of their kind worth about the same. Off: modded items need no level.",
-  "flea.jsonc:levelLock.levels": "Pick the level an item or a whole category unlocks at, in place of the real game's. 0 = no level needed. An item's own level beats its category's. Modded items count too.",
+  "flea.jsonc:itemUnlockLevels": "The game's own levels: some items can only be bought and sold on the Flea Market from a set player level (the M4A1 from 25, a graphics card from 40). Modded items go by their handbook category. Off: every item opens with the flea. Players see a change after logging in again.",
 
   // Listings
   "listings.jsonc:listings": "How many offers each item gets.",
-  "listings.jsonc:listings.multiplier": "Offers per item compared with plain SPT. 1 = the same, 3 = three times as many.",
+  "listings.jsonc:listings.itemPatterns": "On: each item follows the live PvE flea for how many offers it has and how often several go up in one offer. How used keys, meds, food, fuel and repair kits are always comes from the Condition settings. Off, or an item the capture didn't see: the settings below decide.",
+  "listings.jsonc:listings.popularitySpread": "How uneven offer counts are from item to item. 0 = even, 1 = some items have piles of offers and others one or two.",
+  "listings.jsonc:itemsPerOffer.ammoRounds": "How many loose rounds are in an offer, from a handful to a stash of thousands.",
+  "listings.jsonc:itemsPerOffer.ammoRounds.typical": "Half the offers have fewer rounds than this, half more.",
+  "listings.jsonc:itemsPerOffer.ammoRounds.spread": "0 = every offer about the same, 2 = from a handful to many thousands.",
+  "listings.jsonc:itemsPerOffer.hoards": "Now and then someone sells a big pile of something small: magazines, barter goods or parts.",
+  "listings.jsonc:itemsPerOffer.*.single": "Chance an offer is just one item.",
+  "market.jsonc:offerExpiry.hoursPerExtraItem": "Each item (or full stack of rounds) after the first keeps an offer up this many hours longer, up to the longest.",
+  "armor.jsonc:rigPlates": "Which plates armoured rigs come with. Only how they compare matters.",
+  "armor.jsonc:rigDamage": "Rigs and loose plates are rarely wrecked. 1 = as often as body armour, 0 = never.",
+  "prices.jsonc:sellers.overpriceGunMaxPercent": "Biggest overprice on guns.",
+  "listings.jsonc:listings.multiplier": "Offers per item. 1 = as many as on live, 1.5 (default) = half as many again, 3 = three times as many.",
   "listings.jsonc:listings.currencyMultiplier": "Roubles, dollars and euros for sale. The live flea hardly has any. 0 = none.",
   "listings.jsonc:listings.categoryMultipliers": "Give one type of item more (or fewer) offers on top of everything else.",
-  "listings.jsonc:listings.minimumOffers": "The fewest offers an item gets. \"all\" covers every item.",
+  "listings.jsonc:listings.minimumOffers": "The fewest offers an item gets. \"all\" covers every item. Live has only one or two of most gun parts; 8 fills the flea out.",
   "listings.jsonc:listings.superrareMinimumOffers": "Used instead of the minimum above for very rare items, which are rare on live too.",
-  "listings.jsonc:listings.rarityMultipliers": "Common items get more sellers, very rare ones fewer.",
+  "listings.jsonc:listings.rarityMultipliers": "More or fewer offers by how rare an item is.",
   "listings.jsonc:listings.onDemand": "Makes most offers only when someone looks at an item, so more offers doesn't mean more memory.",
   "listings.jsonc:listings.onDemand.startShare": "Share of each item's offers made when the server starts.",
   "listings.jsonc:listings.onDemand.minStartOffers": "Every item starts with at least this many offers.",
@@ -810,9 +863,9 @@ const DESC = {
   "listings.jsonc:itemsPerOffer.stock": "Rarer barter goods, common meds, food and parts: a few at a time.",
   "listings.jsonc:itemsPerOffer.few": "Rare, valuable or big items and all gear: usually one.",
   "listings.jsonc:itemsPerOffer.signalFlares": "Signal flares and the toy gun's 20x1mm disks. Usually one per offer.",
-  "listings.jsonc:itemsPerOffer.ammoBoxes": "Usually one, sometimes up to three.",
+  "listings.jsonc:itemsPerOffer.ammoBoxes": "Usually one, sometimes several.",
   "listings.jsonc:itemsPerOffer.magazines": "Empty magazines: usually several to an offer, often 5 or 10, sometimes just one. Superrare ones (drums and the like) count as rare and big items.",
-  "listings.jsonc:itemsPerOffer.ammoDumps": "Loose rounds keep SPT's own amounts (up to about 360). Now and then someone dumps a heap of them. Chance per ammo offer.",
+  "listings.jsonc:itemsPerOffer.ammoDumps": "Now and then someone dumps an extra heap of loose rounds. Chance per ammo offer. Loose rounds above already has big ones.",
   "listings.jsonc:itemsPerOffer.*.max": "Most items in one offer.",
   "listings.jsonc:itemsPerOffer.*.falloff": "How fast bigger amounts get rarer. Lower = more offers of just one.",
   "listings.jsonc:itemsPerOffer.grenadeWeights": "How likely each amount is. Box 1 is one grenade, box 2 is two and so on. A bigger number makes that amount more likely.",
@@ -835,14 +888,14 @@ const DESC = {
   "condition.jsonc:keycards": "Keycards with some of their uses gone.",
   "condition.jsonc:meds": "Medkits, surgical kits and painkillers with some of them used. Used ones are one per offer, apart from the odd flipper's stack.",
   "condition.jsonc:foodAndDrink": "Food and drink with some of it gone.",
-  "condition.jsonc:fuel": "Fuel cans with some fuel gone, and the odd empty one.",
-  "condition.jsonc:repairKits": "Repair kits that have been used, often worn right down.",
+  "condition.jsonc:fuel": "Fuel cans with some or all of the fuel gone. Live, most are listed empty.",
+  "condition.jsonc:repairKits": "Repair kits that have been used.",
   "condition.jsonc:*.usedChance": "Chance an offer is partly used.",
   "condition.jsonc:*.usesLeftFalloff": "Lower = more of them down to their last use. 1 = any number left. Above 1 = most used ones are only a few uses down.",
   "condition.jsonc:*.oneUsePricePercent": "Price with one use left, compared with a new one.",
   "condition.jsonc:*.oneDownChance": "Share of used ones that are only one use down (9/10): used once and sold on.",
   "condition.jsonc:*.lowAmountBias": "Higher = more of them nearly empty.",
-  "condition.jsonc:*.usedPricePercent": "Price of a used one, compared with a full one. Live, a used water costs about a third less than a full one.",
+  "condition.jsonc:*.usedPricePercent": "Price of a used one, compared with a full one.",
   "condition.jsonc:*.amountPriceWeight": "How much the amount left changes the price on top. 0 = a used one costs the same whatever is left, 1 = the price follows the amount left. 100% and 1 are SPT's own.",
   "condition.jsonc:fuel.emptyChance": "Chance a can is listed completely empty.",
   "condition.jsonc:fuel.emptyScamChance": "Share of empty cans priced like a full one.",
@@ -919,7 +972,7 @@ const DESC = {
   "weapons.jsonc:playerGuns.suppressorStripChance": "Chance the suppressor was taken off first.",
 
   // Armour
-  "armor.jsonc:plates": "Which plates armour and rigs come with. Only how they compare matters.",
+  "armor.jsonc:plates": "Which plates body armour comes with. Only how they compare matters.",
   "armor.jsonc:mixedClassChance": "Chance of one class 3 and one class 4 plate.",
   "armor.jsonc:class3Chance": "Chance both plates are class 3.",
   "armor.jsonc:sidePlateChance": "Chance armour that takes side plates has them.",
@@ -938,7 +991,7 @@ const DESC = {
   "market.jsonc:offerExpiry": "How long an offer stays up. Each one is found partway through its time.",
   "market.jsonc:offerExpiry.minMinutes": "Shortest, in minutes.",
   "market.jsonc:offerExpiry.maxMinutes": "Longest, in minutes. Big stacks can be up this long.",
-  "market.jsonc:offerExpiry.hours": "How long people list for, in hours, and how often. Live, nearly everyone picks 12 or 24. Empty = any time between shortest and longest.",
+  "market.jsonc:offerExpiry.hours": "How long people list one item for, in hours, and how often. Live, that's 12. Empty = any time between shortest and longest.",
   "market.jsonc:offerExpiry.longStackMin": "A stack of at least this many is a big stack.",
   "market.jsonc:offerExpiry.longChance": "Chance a big stack is listed for days (a day and a half up to the longest).",
   "market.jsonc:offerExpiry.freshness": "How recently offers went up when you find them. 1 = anywhere in their time, higher = most just listed, so few show the red time.",
@@ -996,6 +1049,9 @@ const DESC = {
   "prices.jsonc:floor.marginPercent": "How far above the trader's price the cheapest offer is.",
   "prices.jsonc:floor.logTraderProfitLoops": "At startup, list items one trader sells for less than another buys them. Only listed, never changed.",
   "prices.jsonc:floor.ignoreForTraderLoops": "Not supported. Items one trader sells for less than another trader pays (and what comes with them) get no floor, so their offers can go under what a trader pays. Worn ones get cheaper than a new one from the trader, and buying on the flea and selling to a trader then makes money.",
+  "prices.jsonc:traderFlip": "Without found in raid only, anything a trader sells for money could be bought there and listed for its live price. So its flea price stays near the trader's: plus the part of the rest its unlock keeps (Weapons tab shares: loyalty 3 a fifth, loyalty 4 half, a very hard quest or Lightkeeper 90%). The easiest trader that sells it counts. Same price for everyone's offers. Off with found in raid only on.",
+  "prices.jsonc:traderFlip.allowancePerRestock": "Roubles an item's whole stock may make per restock anyway, spread over its buy limit: an item limited to 1 keeps up to this much over the trader's price. Unlimited stock gets nothing.",
+  "prices.jsonc:traderFlip.maxPerRestock": "The most buying an item's whole stock and listing it can make per restock, however hard it is to unlock.",
   "prices.jsonc:traderSellFloor": "Offers never go below what a trader sells the item for, so nothing on the flea is cheaper than buying it from a trader. Works on its own, next to the price floor. Items no trader sells aren't affected; worn ones go down with their condition. Guns are then at the trader price or more.",
   "prices.jsonc:traderSellFloor.marginPercent": "How far above the trader's price the cheapest offer is. 0 = it can equal it.",
   "prices.jsonc:drift": "Prices slowly wander over time. Only new offers get the new price.",
@@ -1080,6 +1136,7 @@ const DESC = {
   "selling.jsonc:flipPenalty.maxExtraMinutes": "Longest extra wait, in minutes.",
   "selling.jsonc:flipPenalty.countFleaPurchases": "Count flea purchases too, not only traders.",
   "selling.jsonc:flipPenalty.fenceMultiplier": "Each Fence purchase counts as this many.",
+  "selling.jsonc:traderResale": "Off by default: the player isn't told why the offer sells slowly. Something bought from a trader (cash, barter or Fence) is worth to the flea's buyers what it cost, plus the rest of its flea price only in the share of players who can't buy it from that trader yet. Early in a wipe an LL4 item still finds buyers, slowly; late in a wipe, or for an LL1 item, it sells for about what it cost. The flea's own offers aren't touched.",
   "selling.jsonc:purchaseLock": "Items bought from traders (Fence too) can never be listed. Ammo and stacks aren't locked. Purchases are remembered while this is off too, so turning it on also locks what was bought before.",
   "selling.jsonc:purchaseLock.includeFleaPurchases": "Also lock items bought from other players on the flea.",
   "selling.jsonc:undercut": "Your offer is the cheapest up? Now and then another seller lists just under it a few minutes later and takes most of its buyers. The dearer your offer, the likelier. Well under the normal price, it sells before anyone bothers.",
@@ -1123,6 +1180,12 @@ const DESC = {
   "weapons.jsonc:moddedParts.percent": "How often a modded attachment is picked, compared with a base-game one that fits as well. 100 = the same, 50 = half as often, 0 = never (unless a gun needs one and nothing else fits).",
   "weapons.jsonc:moddedParts.allowFleaBannedParts": "Let modded parts their mod marks as not sellable on the flea go on other sellers' guns. Some mods mark parts a gun needs (WTT's F2000 top rail: no rail, no scope), so this gives those guns more builds. Off: they never go on a build, like base-game flea-banned parts. They still can't be listed on their own either way.",
   "weapons.jsonc:moddedParts.disabledMods": "Turn a mod's attachments off on gun builds. They're still used where a gun needs a part and nothing else fits, so a mod that depends on another (JSOC needs Epic's All in One) still gets built. Its own guns can still be listed as they come.",
+  "economy.jsonc:eventPrices": "Experimental, off by default. While SPT has a seasonal event running (Christmas, Halloween, the Scourge), prices follow it like live: what the event's quests and crafts ask for costs more (and, less so, what barters and crafts make those from), what only drops during the event (Santa hats, ornaments, Halloween masks) is plentiful and cheaper, and warm hats cost more at Christmas. When the event ends, prices go straight back to normal. A rise never goes past what a trader sells the item for. Off: events never touch a price.",
+  "economy.jsonc:eventPrices.questItemMultiplier": "Price of items the running event's quests ask you to hand over or its hideout crafts use (meds for Halloween, the Scourge's items, the Christmas tree's ornaments and tangerines). 1.4 = 40% dearer.",
+  "economy.jsonc:eventPrices.feedsMultiplier": "Price of what goes into a trader barter or a hideout craft that makes one of those items (the wires and RAM in a barter for a Halloween medkit). 1.15 = 15% dearer.",
+  "economy.jsonc:eventPrices.eventItemMultiplier": "Price of items that only drop while the event runs. 0.75 = a quarter cheaper while there are plenty about.",
+  "economy.jsonc:eventPrices.winterWearMultiplier": "Price of the warm hats below while Christmas runs.",
+  "economy.jsonc:eventPrices.winterWearItems": "Hats and balaclavas that cost more at Christmas.",
   "economy.jsonc:recordPriceHistory": "Checks every item's price every 15 minutes and keeps a week of it for the price chart on the Lookup tab. Saved to data/price-history.bin once an hour, about 10 MB on a big install, never more than a week. Off: nothing is recorded or saved, and history already saved stays and shows again once it's back on. The Low memory flea style turns it off.",
   "economy.jsonc:priceOverrides": "Set an item's base price yourself, in roubles, in place of Better Flea's, the live or SPT's. Mainly for a modded item its mod prices oddly. This is the base price, before multipliers, drift and the Wipe Cycle, not what the item ends up listed at. Not sure what to put? Look up a similar base-game item in Item lookup on the Lookup tab, use its Base price and tweak it from there. A gun's price is the gun on its own: its parts are priced separately. Traders don't change. New offers get the new price.",
 
@@ -1148,7 +1211,7 @@ const ADVANCED = [
   "weapons.jsonc:presets.comboTacticalWeight", "weapons.jsonc:presets.laserLightChance", "weapons.jsonc:presets.extraTacticalChance",
   "weapons.jsonc:presets.emptyMountChance", "weapons.jsonc:presets.emptyRingsChance", "weapons.jsonc:presets.maxAttachmentDepth",
   "weapons.jsonc:presets.backupSightChance",
-  "armor.jsonc:conditionByRarity", "flea.jsonc:levelLock.levels", "prices.jsonc:guns.priceAtHalfDurabilityPercent", "prices.jsonc:guns.attachedPartPercent", "prices.jsonc:guns.offerMinPercent", "prices.jsonc:guns.offerMaxPercent", "prices.jsonc:guns.stockOfferMinPercent", "prices.jsonc:guns.stockOfferMaxPercent", "weapons.jsonc:presets.nearStockMax",
+  "armor.jsonc:conditionByRarity", "prices.jsonc:guns.priceAtHalfDurabilityPercent", "prices.jsonc:guns.attachedPartPercent", "prices.jsonc:guns.offerMinPercent", "prices.jsonc:guns.offerMaxPercent", "prices.jsonc:guns.stockOfferMinPercent", "prices.jsonc:guns.stockOfferMaxPercent", "weapons.jsonc:presets.nearStockMax",
   "market.jsonc:simulatedSales.everyMinutes", "market.jsonc:simulatedSales.dealSpeedup", "prices.jsonc:spread", "prices.jsonc:demand.floodDropPercent", "prices.jsonc:demand.maxDropPercent", "prices.jsonc:demand.maxRisePercent", "selling.jsonc:undercut.minMinutes", "selling.jsonc:undercut.maxMinutes", "selling.jsonc:undercut.buyersLeft", "selling.jsonc:saleDelay.overpriceRoublesMaxPercent", "selling.jsonc:saleDelay.overpriceDearShrink", "selling.jsonc:saleDelay.overpriceDearSlowdown", "selling.jsonc:saleDelay.overpriceWaitMinutes", "selling.jsonc:saleDelay.dearFromRoubles", "selling.jsonc:saleDelay.gearDearFromRoubles", "selling.jsonc:saleDelay.wreckedWaitMultiplier", "selling.jsonc:saleDelay.cheaperWaitMultiplier", "selling.jsonc:saleDelay.slowSaleMaxHours", "selling.jsonc:saleDelay.minMinutes", "selling.jsonc:saleDelay.maxMinutes", "market.jsonc:sellerBadges.specialChance", "selling.jsonc:saleDelay.rareWaitMultiplier", "selling.jsonc:saleDelay.superrareWaitMultiplier", "selling.jsonc:buyers.slowdown", "selling.jsonc:buyers.recoverMinutes", "selling.jsonc:buyers.relistMinMinutes", "selling.jsonc:buyers.relistMaxMinutes", "selling.jsonc:buyers.rarityMultipliers", "selling.jsonc:saleTime",
   "market.jsonc:barterOffers.valueMin", "market.jsonc:barterOffers.valueMax", "market.jsonc:barterOffers.dogtagMinRoubles",
   "market.jsonc:regularSellers.count", "market.jsonc:marketEvents.maxActive", "market.jsonc:marketEvents.minHours", "market.jsonc:marketEvents.maxHours",
@@ -1185,10 +1248,8 @@ const CHOICES = {
 };
 
 // Lists of item ids.
-const ITEM_LISTS = ["flea.jsonc:bannedItems", "flea.jsonc:allowedItems", "flea.jsonc:sellBannedItems", "flea.jsonc:buyBannedItems", "prices.jsonc:unusableKeys.keys"];
-// Item or category ids, each with a level.
-const LEVEL_TABLES = ["flea.jsonc:levelLock.levels"];
-// Item or category -> price multiplier, the same table with multipliers in place of levels.
+const ITEM_LISTS = ["economy.jsonc:eventPrices.winterWearItems", "flea.jsonc:bannedItems", "flea.jsonc:allowedItems", "flea.jsonc:sellBannedItems", "flea.jsonc:buyBannedItems", "prices.jsonc:unusableKeys.keys"];
+// Item or category -> price multiplier.
 const MULTIPLIER_TABLES = ["prices.jsonc:categoryMultipliers"];
 const PRICE_TABLES = ["economy.jsonc:priceOverrides"];
 // Tables you can add entries to.
@@ -1207,20 +1268,20 @@ const OFF = {
     barterOffers: { chance: 0 }, sellerRating: { enabled: false }, sellerBadges: { enabled: false }, packs: { enabled: false },
     regularSellers: { enabled: false }, marketEvents: { enabled: false } },
   "prices.jsonc": { priceMultiplier: 1, floor: { enabled: false }, drift: { enabled: false }, sellers: { enabled: false }, guns: { enabled: false }, spread: { enabled: false }, demand: { enabled: false } },
-  "selling.jsonc": { foundInRaidOnly: false, saleDelay: { enabled: false }, flipPenalty: { enabled: false }, purchaseLock: { enabled: false }, undercut: { enabled: false }, buyers: { enabled: false } }
+  "selling.jsonc": { foundInRaidOnly: false, saleDelay: { enabled: false }, flipPenalty: { enabled: false }, purchaseLock: { enabled: false }, traderResale: { enabled: false }, undercut: { enabled: false }, buyers: { enabled: false } }
 };
 
 const BAD_CONDITION ={ mint: 0.1, worn: 0.5, destroyed: 0.25, obliterated: 0.15 };
 
 const STYLES = [
-  { id: "live", name: "Better Flea (recommended)", short: "Better Flea as it ships: its own prices and a live-like flea. Every item from the level the flea opens.",
-    about: "Everything as it ships: Better Flea's own prices, offers, item condition and selling, tuned to feel like the live flea. Every item can be bought and sold from the level the flea opens, and prices don't follow the wipe. Pick Live progression for both.", files: {} },
-  { id: "progression", name: "Live progression", short: "As close to the live flea as it gets: items unlock at the level the real flea needs, and prices follow the wipe.", levelLock: true, wipeCycle: true,
-    about: "Better Flea (recommended), plus item unlock levels and the Wipe Cycle. Items can only be bought and sold from the level the real flea needs (the M4A1 from 25, a graphics card from 40), and prices follow how far into the wipe the players are (Economy tab). Your bans are kept.", files: {} },
+  { id: "live", name: "Better Flea (recommended)", short: "Better Flea as it ships: the game's own flea rules, with Better Flea's prices and live-like offers on top.",
+    about: "Everything as it ships: the game's own flea (its bans, item unlock levels and fees), with Better Flea's prices, offers, item condition and selling on top, tuned to feel like the live flea. Prices don't follow the wipe: pick Live progression for that.", files: {} },
+  { id: "progression", name: "Live progression", short: "Better Flea (recommended), with prices that follow the wipe.", wipeCycle: true,
+    about: "Better Flea (recommended), plus the Wipe Cycle: prices follow how far into the wipe the players are (Economy tab). Your bans are kept.", files: {} },
   { id: "spt", name: "Base SPT", short: "Better Flea's changes off. The plain SPT flea.", about: "Better Flea's flea changes switched off, so the flea works like plain SPT. The memory saver stays on, and prices stay as set on the Economy tab (Better Flea's own prices unless you turned them off).", files: OFF },
   { id: "rough", name: "Rough market", short: "Fewer offers, lots of worn and broken gear, slower buyers.", about: "Fewer offers and most of them worn out, stripped or broken. Good deals get snapped up fast, and your own items take longer to sell.",
     files: {
-      "listings.jsonc": { listings: { multiplier: 1.5 } },
+      "listings.jsonc": { listings: { multiplier: 0.75, minimumOffers: { all: 3, "weapons.guns": 8 }, superrareMinimumOffers: { all: 1 } } },
       "condition.jsonc": { keys: { usedChance: 0.8 }, markedKeys: { usedChance: 0.8 }, keycards: { usedChance: 0.7 },
         meds: { usedChance: 0.7, lowAmountBias: 2.5 }, foodAndDrink: { usedChance: 0.7, lowAmountBias: 2.5 },
         fuel: { usedChance: 0.8, emptyChance: 0.15 }, repairKits: { usedChance: 0.8 },
@@ -1241,7 +1302,7 @@ const STYLES = [
     } },
   { id: "sale", name: "Flea sale", short: "Cheaper prices and lots of deals.", about: "An event weekend: everything 15% cheaper, lots of offers, cheap guns, quick sells everywhere and fast turnover. Your own items sell faster too.",
     files: {
-      "listings.jsonc": { listings: { multiplier: 4 } },
+      "listings.jsonc": { listings: { multiplier: 2.1 } },
       "prices.jsonc": { priceMultiplier: 0.85, sellers: { overpriceChance: 0.02, quickSellChance: 0.3, quickSellMinPercent: 20, quickSellMaxPercent: 50 }, guns: { traderPricePercent: 80 } },
       "weapons.jsonc": { presets: { buildDealChance: 0.4, buildDealMaxDiscount: 0.45, buildStealChance: 0.05 } },
       "market.jsonc": { offerExpiry: { minMinutes: 60, maxMinutes: 360 }, simulatedSales: { normalSellChancePerHour: 0.15 }, packs: { chancePercent: 6, scamChance: 0.2 } },
@@ -1249,7 +1310,7 @@ const STYLES = [
     } },
   { id: "chaos", name: "Chaos", short: "Everything turned right up.", about: "Everything turned up: piles of offers, scams and giant packs, wild prices, loaded mags and sold-before-you everywhere.",
     files: {
-      "listings.jsonc": { listings: { multiplier: 6 }, itemsPerOffer: { grenadeBulk: { chance: 0.3 }, stimBulk: { chance: 0.3 } } },
+      "listings.jsonc": { listings: { multiplier: 3.75 }, itemsPerOffer: { grenadeBulk: { chance: 0.3 }, stimBulk: { chance: 0.3 } } },
       "market.jsonc": { soldBeforeYouChance: 0.25, barterOffers: { chance: 0.08 }, packs: { chancePercent: 15, hugeChance: 0.25, scamChance: 0.7 },
         marketEvents: { enabled: true, chancePerHour: 0.5, maxActive: 3, strength: 1.6 } },
       "prices.jsonc": { sellers: { overpriceChance: 0.35, quickSellChance: 0.15 }, drift: { maxDriftPercent: 45, stepPercent: 12, updateMinutes: 10 } },
@@ -1260,7 +1321,7 @@ const STYLES = [
   { id: "random", name: "Random", short: "Every setting nudged up or down at random.", about: "Every number nudged up or down at random. Pick it again for a different flea.", files: null },
   { id: "memory", name: "Low memory", short: "About a third of the offers and no price history, for small servers. Items still fill up when you open them.", historyOff: true,
     about: "For small servers: about a third of the offers at a time, less kept around after you look at an item, and Record price history off (Economy tab). It saves less than you might think: about 60 MB (a tenth) on a test install, since most of the memory is SPT itself.",
-    files: { "listings.jsonc": { listings: { multiplier: 1,
+    files: { "listings.jsonc": { listings: { multiplier: 1.5,
       onDemand: { startShare: 0.05, minStartOffers: 2, keepPages: 1, keepSeconds: 60, maxExtraOffers: 3000 } } } } }
 ];
 
@@ -1651,7 +1712,7 @@ async function loadNames() {
     const [file, path] = key.split(":");
     for (const id of getAt(state.byFile[file].values, path.split(".")) || []) if (!state.names[id]) ids.add(id);
   }
-  for (const key of LEVEL_TABLES.concat(PRICE_TABLES)) {
+  for (const key of PRICE_TABLES) {
     const [file, path] = key.split(":");
     for (const id of Object.keys(getAt(state.byFile[file].values, path.split(".")) || {})) if (!state.names[id] || !("usual" in state.names[id])) ids.add(id);
   }
@@ -1804,7 +1865,7 @@ function render() {
   }
   section.appendChild(head);
 
-  if (f.file === "flea.jsonc") section.appendChild(notice("Bans apply after a server restart. Buy only, Sell only and item unlock levels apply straight away."));
+  if (f.file === "flea.jsonc") section.appendChild(notice("Bans apply after a server restart. Buy only and Sell only apply straight away. Item unlock levels change for players when they next log in."));
   if (f.file === "economy.jsonc" && getAt(f.values, ["betterFleaPricing", "enabled"]) && getAt(f.values, ["livePrices", "enabled"]))
     section.appendChild(notice("Better Flea pricing is on, so live prices aren't used. Turn one of them off."));
   else if (f.file === "economy.jsonc" && getAt(f.values, ["livePrices", "enabled"]) && getAt(f.values, ["wipeCycle", "enabled"]))
@@ -1829,7 +1890,7 @@ function render() {
 function notice(text) { const n = document.createElement("div"); n.className = "notice"; n.textContent = text; return n; }
 
 function currentStyle() {
-  return STYLES.find(s => s.files && !!s.levelLock === levelLockOn() && !!s.wipeCycle === wipeCycleOn() && !!s.historyOff === historyOff()
+  return STYLES.find(s => s.files && !!s.wipeCycle === wipeCycleOn() && !!s.historyOff === historyOff()
     && state.files.filter(styled).every(f => same(f.values, styleKeeps(f, merge(f.defaults, s.files[f.file] || {})))));
 }
 
@@ -1885,7 +1946,6 @@ function buildNode(f, path) {
   if (f.file === "flea.jsonc" && path.join(".") === "bannedModItems") return modItems(f, path, value || {}, def);
   if (f.file === "weapons.jsonc" && path.join(".") === "moddedParts.disabledMods") return moddedPartMods(f, path, value || [], def);
   if (f.file === "market.jsonc" && path.join(".") === "marketEvents.disabled") return eventSwitches(f, path, value || [], def);
-  if (inList(LEVEL_TABLES, f.file, path)) return levelTable(f, path, value || {}, def);
   if (inList(MULTIPLIER_TABLES, f.file, path)) return categoryPrices(f, path, value || {}, def);
   if (inList(PRICE_TABLES, f.file, path)) return priceTable(f, path, value || {}, def);
   if (isObject(value)) return group(f, path, value, def);
@@ -2096,7 +2156,6 @@ function itemList(f, path, value, def) {
   return row;
 }
 
-// Your own unlock levels: an item or category, and its level.
 // Prices by category: every category from the Bans tab, by group, each with its own multiplier (1 = as the rest).
 // Folded away by default with a count of the changed ones; open, the groups flow into columns of compact rows.
 // Only the ones not at 1 are kept. An item or category ID set in the file by hand is kept as it is.
@@ -2143,36 +2202,6 @@ function categoryPrices(f, path, value, def) {
     }
     control.appendChild(list);
   }
-  row.appendChild(control);
-  return row;
-}
-
-// opts: start (a new row's value), step, empty (the text with no rows). Unlock levels by default.
-function levelTable(f, path, value, def, opts) {
-  const o = Object.assign({ start: 15, step: 1, empty: "None yet. Everything unlocks at the real game's level." }, opts || {});
-  const row = make("div", "row wide" + (def !== undefined && !same(value, def) ? " changed" : ""));
-  row.append(label(f, path, true), resetButton(f, path, value, def));
-  const control = make("div", "control levels");
-  const ids = Object.keys(value);
-  if (!ids.length) control.appendChild(make("span", "none", o.empty));
-  for (const id of ids) {
-    const known = state.names[id];
-    const entry = make("div", "level-row");
-    entry.title = id;
-    const name = make("span", "level-name", known ? known.name : id);
-    if (known && known.category) name.appendChild(make("small", "", " category"));
-    const remove = make("button", "remove", "×");
-    remove.title = "Remove";
-    remove.onclick = () => { const copy = clone(value); delete copy[id]; change(f, path, copy); };
-    entry.append(name, stepper(f, path.concat(id), value[id], o.step), remove);
-    control.appendChild(entry);
-  }
-  control.appendChild(itemFinder("find-" + path.join("-"), (item) => {
-    if (item.id in value) return;
-    const copy = clone(value);
-    copy[item.id] = o.start;
-    change(f, path, copy);
-  }));
   row.appendChild(control);
   return row;
 }
@@ -2777,7 +2806,7 @@ function settingsIndex() {
         const v = value[key];
         // A section's own on/off switch sits on the section's row, so the section stands for it.
         if (inList(HIDDEN, f.file, p) || (key === "enabled" && path.length && typeof v === "boolean")) continue;
-        const special = inList(ITEM_LISTS, f.file, p) || inList(LEVEL_TABLES, f.file, p) || inList(MULTIPLIER_TABLES, f.file, p) || inList(PRICE_TABLES, f.file, p) || (f.file === "flea.jsonc" && (p.join(".") === "bannedModItems" || p.join(".") === "allowedModItems")) || (f.file === "weapons.jsonc" && p.join(".") === "moddedParts.disabledMods") || (f.file === "market.jsonc" && p.join(".") === "marketEvents.disabled");
+        const special = inList(ITEM_LISTS, f.file, p) || inList(MULTIPLIER_TABLES, f.file, p) || inList(PRICE_TABLES, f.file, p) || (f.file === "flea.jsonc" && (p.join(".") === "bannedModItems" || p.join(".") === "allowedModItems")) || (f.file === "weapons.jsonc" && p.join(".") === "moddedParts.disabledMods") || (f.file === "market.jsonc" && p.join(".") === "marketEvents.disabled");
         out.push({ f, path: p, label: labelFor(f.file, p), desc: lookup(DESC, f.file, p) || "" });
         if (isObject(v) && !special && !inList(OPEN_TABLES, f.file, p)) walk(p, v);
       }
@@ -2855,7 +2884,10 @@ function wireSearch() {
 async function loadEconomy() {
   const e = state.econ || (state.econ = { level: 0, item: null });
   const query = "?level=" + (e.level || "") + (e.item ? "&id=" + e.item.id : "");
+  const asked = e.item ? e.item.id : null;
   try { e.data = await (await fetch(API + "/economy" + query, { cache: "no-store" })).json(); } catch (err) { e.data = null; }
+  if ((e.item ? e.item.id : null) !== asked) return;
+  e.dataFor = asked;
   if (!e.level && e.data) e.level = e.data.previewLevel;
   if (state.current === "economy.jsonc" || state.current === LOOKUP || state.guest) render();
 }
@@ -3076,7 +3108,7 @@ function itemLookup(e, d) {
         const b = make("button");
         b.append(make("span", "", item.name));
         if (item.mod) b.appendChild(modTag(item.mod));
-        b.onmousedown = (ev) => { ev.preventDefault(); e.item = item; loadEconomy(); };
+        b.onmousedown = (ev) => { ev.preventDefault(); e.item = item; e.inCat = false; loadEconomy(); };
         results.appendChild(b);
       }
       results.hidden = !results.children.length;
@@ -3086,52 +3118,58 @@ function itemLookup(e, d) {
   finder.append(search, results);
   look.appendChild(finder);
 
-  if (e.item && d.curve) {
-    const head = make("div", "econ-head econ-item");
-    const refresh = make("button", "btn small", "Refresh");
-    refresh.onclick = () => { refresh.disabled = true; loadEconomy(); };
-    const title = make("div", "k", e.item.name);
-    if (d.mod) title.appendChild(modTag(d.mod));
-    if (d.flipPenalty) title.appendChild(penaltyTag());
-    head.append(title, refresh);
-    look.appendChild(head);
-    const econ = state.guest ? state.overview || {} : state.byFile["economy.jsonc"].values;
-    const indexOn = state.guest ? econ.betterFleaPricing && econ.betterFleaPricing.enabled : getAt(econ, ["betterFleaPricing", "enabled"]);
-    const estimates = state.guest ? (indexOn ? econ.betterFleaPricing : econ.livePrices || {}).estimateModdedItems
-      : getAt(econ, [indexOn ? "betterFleaPricing" : "livePrices", "estimateModdedItems"]);
-    const modded = "not in the real game (modded), " + (estimates ? "estimated from similar items" : "keeps SPT's price");
-    const liveText = d.livePrice ? count(d.livePrice) + " ₽"
-      : d.liveIgnored ? "ignored, too far from SPT's price and the handbook's to trust"
-      : d.baseGame ? "the real flea doesn't sell it"
-      : modded;
-    const indexText = d.indexPrice ? count(d.indexPrice) + " ₽" : d.baseGame ? "none, it keeps SPT's price" : modded;
-    const facts = make("div", "facts econ-facts");
-    // SPT's own price only when live prices or Better Flea pricing changed it.
-    // A gun's base price is the gun on its own (its parts are priced separately), so its default build goes next to it.
-    // Armour and helmets have a default build too (with their plates or parts).
-    const bare = d.buildBasePrice ? " (on its own)" : "";
-    if (d.sptPrice && d.sptPrice !== d.basePrice) {
-      facts.append(make("div", "", "Base price now" + bare + ": " + count(d.basePrice) + " ₽"), make("div", "", "SPT's price: " + count(d.sptPrice) + " ₽"));
-    } else {
-      facts.append(make("div", "", "Base price" + bare + ": " + count(d.basePrice) + " ₽"));
-    }
-    if (d.buildBasePrice) facts.append(make("div", "", "Base price, default build: " + count(d.buildBasePrice) + " ₽ (with its default parts)"));
-    if (d.ownPrice) facts.append(make("div", "", "Your price: " + count(d.ownPrice) + " ₽ (set under Your prices)"));
-    facts.append(make("div", "", "Better Flea price: " + indexText), make("div", "", "Live price: " + liveText),
-      make("div", "", (d.stockBuild ? "Actual value (default build): " : "Actual value: ") + (d.fleaPrice ? count(d.fleaPrice) + " ₽" : "none")));
-    look.appendChild(facts);
-    if (d.odds) look.appendChild(oddsTable(d.odds, "Selling one (as found, not bought):"));
-    else if (d.oddsHidden) look.appendChild(make("div", "s", "How it would sell at each price is hidden: Show exact sale odds (Debug tab). Players' offers below say roughly how each is priced."));
-    if (d.flipPenalty && !d.odds) look.appendChild(make("div", "s", "Flip penalty: bought from a trader or the flea in the last 48 hours (or a part in it was)? Then it never sells more than 15% over normal."));
-    look.appendChild(stockChart(e, e.item.id));
-    look.appendChild(make("div", "s", "Through a wipe (with the Wipe Cycle on):"));
-    const chart = make("div", "chart");
-    look.appendChild(chart);
-    const points = d.curve.map((v, i) => ({ t: i + 1, v: v * 100 }));
-    setTimeout(() => lineChart(chart, points, v => Math.round(v) + "% of normal", t => "Level " + Math.round(t)), 0);
-  }
+  if (e.item && d.curve && !e.inCat) look.appendChild(itemDetail(e, d));
   return look;
 }
+
+// An item's prices, sale odds, price history and wipe curve, under Item lookup or inline in the catalogue.
+function itemDetail(e, d) {
+  const look = make("div", "item-detail");
+  const head = make("div", "econ-head econ-item");
+  const refresh = make("button", "btn small", "Refresh");
+  refresh.onclick = () => { refresh.disabled = true; loadEconomy(); };
+  const title = make("div", "k", e.item.name);
+  if (d.mod) title.appendChild(modTag(d.mod));
+  if (d.flipPenalty) title.appendChild(penaltyTag());
+  head.append(title, refresh);
+  look.appendChild(head);
+  const econ = state.guest ? state.overview || {} : state.byFile["economy.jsonc"].values;
+  const indexOn = state.guest ? econ.betterFleaPricing && econ.betterFleaPricing.enabled : getAt(econ, ["betterFleaPricing", "enabled"]);
+  const estimates = state.guest ? (indexOn ? econ.betterFleaPricing : econ.livePrices || {}).estimateModdedItems
+    : getAt(econ, [indexOn ? "betterFleaPricing" : "livePrices", "estimateModdedItems"]);
+  const modded = "not in the real game (modded), " + (estimates ? "estimated from similar items" : "keeps SPT's price");
+  const liveText = d.livePrice ? count(d.livePrice) + " ₽"
+    : d.liveIgnored ? "ignored, too far from SPT's price and the handbook's to trust"
+    : d.baseGame ? "the real flea doesn't sell it"
+    : modded;
+  const indexText = d.indexPrice ? count(d.indexPrice) + " ₽" : d.baseGame ? "none, it keeps SPT's price" : modded;
+  const facts = make("div", "facts econ-facts");
+  // SPT's own price only when live prices or Better Flea pricing changed it.
+  // A gun's base price is the gun on its own (its parts are priced separately), so its default build goes next to it.
+  // Armour and helmets have a default build too (with their plates or parts).
+  const bare = d.buildBasePrice ? " (on its own)" : "";
+  if (d.sptPrice && d.sptPrice !== d.basePrice) {
+    facts.append(make("div", "", "Base price now" + bare + ": " + count(d.basePrice) + " ₽"), make("div", "", "SPT's price: " + count(d.sptPrice) + " ₽"));
+  } else {
+    facts.append(make("div", "", "Base price" + bare + ": " + count(d.basePrice) + " ₽"));
+  }
+  if (d.buildBasePrice) facts.append(make("div", "", "Base price, default build: " + count(d.buildBasePrice) + " ₽ (with its default parts)"));
+  if (d.ownPrice) facts.append(make("div", "", "Your price: " + count(d.ownPrice) + " ₽ (set under Your prices)"));
+  facts.append(make("div", "", "Better Flea price: " + indexText), make("div", "", "Live price: " + liveText),
+    make("div", "", (d.stockBuild ? "Actual value (default build): " : "Actual value: ") + (d.fleaPrice ? count(d.fleaPrice) + " ₽" : "none")));
+  look.appendChild(facts);
+  if (d.odds) look.appendChild(oddsTable(d.odds, "Selling one (as found, not bought):"));
+  else if (d.oddsHidden) look.appendChild(make("div", "s", "How it would sell at each price is hidden: Show exact sale odds (Debug tab). Players' offers below say roughly how each is priced."));
+  if (d.flipPenalty && !d.odds) look.appendChild(make("div", "s", "Flip penalty: bought from a trader or the flea in the last 48 hours (or a part in it was)? Then it never sells more than 15% over normal."));
+  look.appendChild(stockChart(e, e.item.id));
+  look.appendChild(make("div", "s", "Through a wipe (with the Wipe Cycle on):"));
+  const chart = make("div", "chart");
+  look.appendChild(chart);
+  const points = d.curve.map((v, i) => ({ t: i + 1, v: v * 100 }));
+  setTimeout(() => lineChart(chart, points, v => Math.round(v) + "% of normal", t => "Level " + Math.round(t)), 0);
+  return look;
+}
+
 // How an offer of an item sells at a range of prices against its normal price (SaleOdds on the server): how often
 // before the offer ends, and the usual wait. listed: a player's own price, its row marked.
 function oddsTable(o, title, listed) {
@@ -3266,8 +3304,191 @@ function lookupSection() {
   const e = state.econ || (state.econ = { level: 0, item: null });
   if (!e.data && !e.loading) { e.loading = true; loadEconomy(); }
   section.appendChild(itemLookup(e, e.data || {}));
+  section.appendChild(catalogueCard());
   section.appendChild(offersCard());
   return section;
+}
+
+// ---------- catalogue ----------
+// Every item by the flea's own categories, as in the game: the tree on the left, the items of the open category on
+// the right with their normal price now, the cheapest offer, how many offers players see and how many items in all.
+// An item opens in Item lookup. Icons come from tarkov.dev (none for modded items).
+
+const CAT_PAGE = 150;
+
+async function loadCatalogue() {
+  const c = state.cat;
+  c.loading = true;
+  try { c.data = await (await fetch(API + "/catalogue")).json(); c.failed = false; } catch (err) { c.failed = true; }
+  c.loading = false;
+  if (c.data) {
+    const kids = {}, byCat = {};
+    for (const k of c.data.categories) (kids[k.parent || ""] = kids[k.parent || ""] || []).push(k);
+    for (const list of Object.values(kids)) list.sort((a, b) => a.name.localeCompare(b.name));
+    for (const i of c.data.items) (byCat[i.cat] = byCat[i.cat] || []).push(i);
+    c.kids = kids; c.byCat = byCat; c.totals = {};
+    const total = (id) => {
+      if (c.totals[id]) return c.totals[id];
+      let n = (byCat[id] || []).reduce((s, i) => s + i.offers, 0);
+      for (const k of kids[id] || []) n += total(k.id);
+      return (c.totals[id] = n);
+    };
+    for (const k of c.data.categories) total(k.id);
+  }
+  if (state.current === LOOKUP || state.guest) render();
+}
+
+function catItems(c, id) {
+  const out = [].concat(c.byCat[id] || []);
+  for (const k of c.kids[id] || []) out.push(...catItems(c, k.id));
+  return out;
+}
+
+function catalogueCard() {
+  const c = state.cat || (state.cat = { open: {}, sel: null, filter: "", sort: "name", shown: CAT_PAGE, withNone: true });
+  const card = make("div", "card lookup");
+  const head = make("div", "econ-head");
+  head.appendChild(make("h3", "", "Catalogue"));
+  const refresh = make("button", "btn small", "Refresh");
+  refresh.onclick = () => { refresh.disabled = true; loadCatalogue(); };
+  head.appendChild(refresh);
+  card.appendChild(head);
+  card.appendChild(make("div", "s", "Every item by the flea's categories, as in the game. Pick a category, then an item to look it up. Offers and items are what players see on the flea now (traders' offers apart); Items counts every unit, so a stack of 60 rounds is 60. Cheapest is one unit in any condition (an empty fuel can too). Normal price is today's for a new one."));
+  if (!c.data) {
+    if (!c.loading && !c.failed) loadCatalogue();
+    card.appendChild(make("div", "s", c.failed ? "Couldn't load the catalogue." : "Loading…"));
+    return card;
+  }
+
+  const wrap = make("div", "ctl-wrap");
+  const tree = make("div", "ctl-tree");
+  const addNodes = (parent, depth) => {
+    for (const k of c.kids[parent] || []) {
+      const hasKids = (c.kids[k.id] || []).length > 0;
+      const b = make("button", "node" + (c.sel === k.id ? " on" : ""));
+      b.style.paddingLeft = (8 + depth * 14) + "px";
+      b.append(make("span", "arrow", hasKids ? (c.open[k.id] ? "▾" : "▸") : ""), make("span", "nm", k.name), make("span", "ct", count(c.totals[k.id] || 0)));
+      b.onclick = () => {
+        if (hasKids) c.open[k.id] = !(c.open[k.id] && c.sel === k.id);
+        c.sel = k.id; c.shown = CAT_PAGE; c.listTop = 0; render();
+      };
+      tree.appendChild(b);
+      if (hasKids && c.open[k.id]) addNodes(k.id, depth + 1);
+    }
+  };
+  addNodes("", 0);
+
+  const list = make("div", "ctl-list");
+  const bar = make("div", "ctl-bar");
+  const path = [];
+  for (let id = c.sel; id; id = (c.data.categories.find(k => k.id === id) || {}).parent) {
+    const k = c.data.categories.find(x => x.id === id);
+    if (!k) break;
+    path.unshift(k.name);
+  }
+  bar.appendChild(make("div", "crumb", path.length ? path.join(" › ") : "Pick a category"));
+  const filter = document.createElement("input");
+  filter.className = "text";
+  filter.placeholder = "Filter…";
+  filter.value = c.filter;
+  filter.oninput = () => {
+    c.filter = filter.value; c.shown = CAT_PAGE; c.listTop = 0;
+    const at = filter.selectionStart;
+    render();
+    const again = document.querySelector(".ctl-bar .text");
+    if (again) { again.focus(); again.setSelectionRange(at, at); }
+  };
+  const sort = document.createElement("select");
+  for (const [v, t] of [["name", "Name"], ["price", "Normal price"], ["cheapest", "Cheapest offer"], ["offers", "Most offers"]]) {
+    const o = document.createElement("option");
+    o.value = v; o.textContent = t; o.selected = c.sort === v;
+    sort.appendChild(o);
+  }
+  sort.onchange = () => { c.sort = sort.value; c.listTop = 0; render(); };
+  const none = document.createElement("label");
+  none.className = "s";
+  const box = document.createElement("input");
+  box.type = "checkbox"; box.checked = c.withNone;
+  box.onchange = () => { c.withNone = box.checked; c.shown = CAT_PAGE; c.listTop = 0; render(); };
+  none.append(box, " With no offers");
+  bar.append(filter, sort, none);
+  list.appendChild(bar);
+
+  const q = c.filter.trim().toLowerCase();
+  let items = c.sel ? catItems(c, c.sel) : q ? c.data.items.slice() : [];
+  if (q) items = items.filter(i => i.name.toLowerCase().includes(q));
+  if (!c.withNone) items = items.filter(i => i.offers > 0);
+  const by = { name: (a, b) => a.name.localeCompare(b.name), price: (a, b) => b.price - a.price,
+    cheapest: (a, b) => (a.cheapest || Infinity) - (b.cheapest || Infinity) || a.name.localeCompare(b.name), offers: (a, b) => b.offers - a.offers };
+  items.sort(by[c.sort] || by.name);
+
+  const scroll = make("div", "ctl-scroll");
+  if (!items.length) {
+    scroll.appendChild(make("div", "s ctl-empty", c.sel || q ? "Nothing here." : "Pick a category on the left, or type to filter every item."));
+  } else {
+    const e = state.econ || (state.econ = { level: 0, item: null });
+    const table = make("table", "ctl-table");
+    const head = make("tr");
+    head.append(make("th"), make("th", "", items.length + " item" + (items.length === 1 ? "" : "s")),
+      make("th", "cv", "Normal price"), make("th", "cv", "Cheapest"), make("th", "cv opt", "Offers"), make("th", "cv opt", "Items"));
+    const thead = make("thead");
+    thead.appendChild(head);
+    table.appendChild(thead);
+    const tbody = make("tbody");
+    for (const i of items.slice(0, c.shown)) {
+      const open = e.inCat && e.item && e.item.id === i.id;
+      const row = make("tr", "ctl-row" + (i.offers ? "" : " none") + (open ? " open" : ""));
+      const ic = make("td", "ic");
+      const frame = make("span", "frame");
+      if (!i.mod) {
+        const img = document.createElement("img");
+        img.loading = "lazy"; img.alt = "";
+        img.src = "https://assets.tarkov.dev/" + i.id + "-icon.webp";
+        img.onerror = () => img.remove();
+        frame.appendChild(img);
+      }
+      ic.appendChild(frame);
+      const nm = make("td", "nm", i.name);
+      if (i.mod) nm.appendChild(modTag(i.mod));
+      if (i.banned) { const t = make("span", "tag", "Not on the flea"); t.title = "Can't be listed on the flea."; nm.appendChild(t); }
+      if (i.traders) { const t = make("span", "tag", i.traders + " from traders"); t.title = "Trader offers of it on the flea, not counted in Offers."; nm.appendChild(t); }
+      row.append(ic, nm, make("td", "cv", i.price ? count(i.price) + " ₽" : "–"),
+        make("td", "cv" + (i.cheapest ? "" : " dim"), i.cheapest ? count(i.cheapest) + " ₽" : "–"),
+        make("td", "cv opt" + (i.offers ? "" : " dim"), count(i.offers)), make("td", "cv opt" + (i.items ? "" : " dim"), count(i.items)));
+      row.title = open ? "Close" : "Show " + i.name;
+      // Opens under the row, so the page doesn't move. Clicked again, it closes.
+      row.onclick = () => {
+        if (open) { e.item = null; e.inCat = false; }
+        else { e.item = { id: i.id, name: i.name }; e.inCat = true; loadEconomy(); }
+        render();
+      };
+      tbody.appendChild(row);
+      if (open) {
+        const tr = make("tr", "ctl-detail");
+        const td = make("td");
+        td.colSpan = 6;
+        const d = e.dataFor === i.id ? e.data : null;
+        td.appendChild(d && d.curve ? itemDetail(e, d) : make("div", "s", "Loading…"));
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+    }
+    table.appendChild(tbody);
+    scroll.appendChild(table);
+    if (items.length > c.shown) {
+      const more = make("button", "btn small ctl-more", "Show " + Math.min(CAT_PAGE, items.length - c.shown) + " more of " + (items.length - c.shown));
+      more.onclick = () => { c.shown += CAT_PAGE; render(); };
+      scroll.appendChild(more);
+    }
+  }
+  list.appendChild(scroll);
+  // Redraws rebuild the page: both lists keep where they were scrolled to.
+  scroll.onscroll = () => { c.listTop = scroll.scrollTop; };
+  tree.onscroll = () => { c.treeTop = tree.scrollTop; };
+  requestAnimationFrame(() => { scroll.scrollTop = c.listTop || 0; tree.scrollTop = c.treeTop || 0; });
+  wrap.append(tree, list);
+  card.appendChild(wrap);
+  return card;
 }
 
 // ---------- market ----------
@@ -3289,6 +3510,7 @@ async function loadMarket() {
 function openItem(id, name) {
   const e = state.econ || (state.econ = { level: 0, item: null });
   e.item = { id, name };
+  e.inCat = false;
   if (!state.guest) { state.current = LOOKUP; store("bf.tab", LOOKUP); }
   loadEconomy();
   render();
@@ -4095,9 +4317,7 @@ function styleKeeps(f, values) {
   return out;
 }
 
-// From the Bans tab a style only switches item unlock levels on or off; the bans stay. From the Economy tab, only the
-// Wipe Cycle and Record price history; the prices stay.
-const levelLockOn = () => !!getAt((state.byFile["flea.jsonc"] || {}).values || {}, ["levelLock", "enabled"]);
+// Nothing from the Bans tab; from the Economy tab, only the Wipe Cycle and Record price history; the prices stay.
 const wipeCycleOn = () => !!getAt((state.byFile["economy.jsonc"] || {}).values || {}, ["wipeCycle", "enabled"]);
 const historyOff = () => getAt((state.byFile["economy.jsonc"] || {}).values || {}, ["recordPriceHistory"]) === false;
 
@@ -4105,11 +4325,6 @@ function useStyle(style, everything) {
   for (const f of state.files.filter(f => everything || styled(f))) {
     const values = style.files ? merge(f.defaults, style.files[f.file] || {}) : randomise(f.file, [], f.defaults);
     f.values = everything ? values : styleKeeps(f, values);
-  }
-  const flea = state.byFile["flea.jsonc"];
-  if (flea && isObject(flea.values.levelLock)) {
-    flea.values = clone(flea.values);
-    flea.values.levelLock.enabled = !!style.levelLock;
   }
   const economy = state.byFile["economy.jsonc"];
   if (economy && isObject(economy.values.wipeCycle)) {

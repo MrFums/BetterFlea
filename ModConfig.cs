@@ -46,6 +46,7 @@ public record ModConfig
 
 public record ListingsFile
 {
+
     [JsonPropertyName("listings")]
     public ListingsConfig Listings { get; set; } = new();
 

@@ -11,7 +11,7 @@ Settings are on the [Bans tab](02-settings-reference.md#bans-tab).
 |---|---|---|
 | **1. The item's own flag** | `CanSellOnRagfair` in the item's data (`templates/items.json`, or a mod's files) | Whether the game lets you list it. The game client reads this from the server when it starts, and other client mods (Price Index, quick-sell mods) ask the game the same question |
 | **2. SPT's flea blacklist** | `configs/ragfair.json`, `dynamic.blacklist`, plus everything Better Flea bans | Which items SPT makes generated offers for |
-| **3. Better Flea's own rules** | Better Flea's settings | The trader item lock, unlock levels, selling turned off, found-in-raid only. The server enforces them; the plugin shows them |
+| **3. Better Flea's own rules** | Better Flea's settings | The trader item lock, selling turned off, found-in-raid only. The server enforces them; the plugin shows them |
 
 The three don't always agree, which is where most ban confusion comes from.
 
@@ -22,6 +22,9 @@ before the server starts, marks every item sellable at startup. Turned off later
 keeping BSG's banned items off its own offers. Each item still says it can't be sold, so the game shows it as banned and
 won't let you list one. Better Flea also clears the item's own flag, so turning off **BSG's banned items** really lifts
 the bans.
+
+**SPT bans every loose round, the real flea doesn't.** SPT 5.0 keeps the whole ammo type off its offers. Better Flea
+lifts that, so rounds sell like live (from level 25), and only the ones the game itself bans stay off.
 
 **Some things should never be sellable.** SPT's own switch makes *everything* sellable, money and dogtags included, and
 dogtags on the flea would make the dogtag barters easy to buy. Whatever you pick, Better Flea keeps these off:
