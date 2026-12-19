@@ -56,6 +56,13 @@ internal static class LivePrices
     // can't be (money, secure containers, prestige and Arena rewards, the developer's balaclava).
     public static bool IndexPrices(MongoId tpl) => Index.Value?.Prices.ContainsKey(tpl.ToString()) == true;
 
+    // A built-in insert on an armour whose price Better Flea set (its own, live or estimated): that price is for the
+    // whole armour, inserts included. An armour still at SPT's price is only the carrier, so its inserts count.
+    public static bool PricesWholeArmour(MongoId? armour, MongoId part) =>
+        armour is { } root && root != part && _sptPrices is not null && _templates is not null
+        && _templates.Items.GetValueOrDefault(part)?.Parent == BaseClasses.BUILT_IN_INSERTS
+        && _templates.Prices.TryGetValue(root, out var now) && (!_sptPrices.TryGetValue(root, out var spt) || now != spt);
+
     private static readonly Lazy<HashSet<string>> BackportItems = new(() => Index.Value?.Backport?.ToHashSet() ?? []);
 
     // One of the base-game items only WTT ContentBackport adds, known without reading any mod's files.

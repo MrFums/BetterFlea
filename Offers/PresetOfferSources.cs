@@ -225,6 +225,10 @@ internal static partial class PresetOfferGate
     private const double PricedInShare = 0.5;
 
     // SPT prices each item once whatever its stack size, so add the rest of the rounds.
+    // SPT 4.1.7 leaves rounds in a magazine out of an offer's price; before, it priced one round of each stack.
+    private static readonly bool SptSkipsLoadedRounds =
+        typeof(RagfairPriceService).GetMethod("GetAmmoBoxContentsPrice", BindingFlags.Instance | BindingFlags.NonPublic) is not null;
+
     public static void PriceLoadedAmmo(CreateFleaOfferDetails details)
     {
         if (details.Creator != OfferCreator.FakePlayer || details.Items is not { Count: > 1 } items || details.BarterScheme is not { Count: 1 } scheme
@@ -233,8 +237,9 @@ internal static partial class PresetOfferGate
             return;
         }
 
-        var extraRoubles = items.Where(item => item.SlotId == "cartridges" && item.Upd?.StackObjectsCount > 1)
-            .Sum(item => (item.Upd!.StackObjectsCount!.Value - 1) * _prices!.GetFleaPriceForItem(item.Template));
+        var pricedBySpt = SptSkipsLoadedRounds ? 0 : 1;
+        var extraRoubles = items.Where(item => item.SlotId == "cartridges" && item.Upd?.StackObjectsCount > pricedBySpt)
+            .Sum(item => (item.Upd!.StackObjectsCount!.Value - pricedBySpt) * _prices!.GetFleaPriceForItem(item.Template));
         if (extraRoubles > 0)
         {
             scheme[0].Count = Math.Round(count + BuildQuality.FromRoubles(extraRoubles, scheme[0].Template));

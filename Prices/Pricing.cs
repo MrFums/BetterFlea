@@ -596,6 +596,14 @@ public class DynamicPricePatch : AbstractPatch
             return;
         }
 
+        // SPT 4.1.7 adds an armour's built-in soft inserts to its price, on top of the armour itself. Better Flea's
+        // armour prices are for the whole thing, so they'd count twice.
+        if (LivePrices.PricesWholeArmour(offerItems?.FirstOrDefault()?.Template, itemTemplateId))
+        {
+            __result = 0;
+            return;
+        }
+
         __result = PriceGate.Adjust(itemTemplateId, desiredCurrency, item, price, parts: offerItems);
     }
 }

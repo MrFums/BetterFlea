@@ -1,6 +1,12 @@
 # Changelog
 
-## 2.8.0 (beta)
+## 2.8.0
+
+A hotfix for SPT 4.1.7, bundled with the 2.8 feature update. Works on SPT 4.1.0 to 4.1.7.
+
+**SPT 4.1.7 fixes**
+- Armour, helmets and rigs with built-in soft armour asked about twice their price on SPT 4.1.7 (some rigs several times: a TacTec over 150k). SPT 4.1.7 now adds the soft armour to the price, and Better Flea's armour prices already have it in. Prices are back to what they were on 4.1.6.
+- A loaded magazine on the flea was one round short of its price for each stack of rounds in it on SPT 4.1.7, which no longer prices rounds in a magazine.
 
 **New**
 - **Bans down to one item** (Bans tab, Base game and mods): the base game is now its own list, above the mods. Open a list, then a category, then every item in it, and set the whole list, a category or one item to ban or allow. An item beats its category, and a category beats the whole list, so "no guns but the M4A1" or "everything WTT Armory adds but one rifle" is a couple of clicks. A list, category or item changed from its default shows in green with a dot, also while it's closed. Single items are saved in `modItemOverrides` (flea.jsonc). Like every ban, it needs a server restart, and a game restart for players. Thanks to mattpsvreis for the idea (PR #11).
