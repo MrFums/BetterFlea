@@ -44,6 +44,10 @@ rare and very rare items. 0 and 0 sells straight away. To keep buyers but slow t
 Yes: **Flea access** (Selling tab). Set the level it opens at, more offer slots at every flea rep step, and faster rep
 from sales. Players see a new level or slot count after logging in again. [Flea access](07-selling.md#flea-access)
 
+**Can I make the listing fee smaller or bigger?**
+Yes: **Listing fee multiplier** in **Flea access** (Selling tab). 1 keeps the game's fee, 0.5 halves it, 0 removes it.
+Players see the new fee after logging in again. [Flea access](07-selling.md#flea-access)
+
 **My flea rating doesn't change after a sale.**
 SPT adds the rep but doesn't tell the game, so it only showed after logging in again. From 2.5.0, Better Flea sends
 the new rating after each sale.

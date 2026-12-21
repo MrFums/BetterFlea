@@ -984,6 +984,7 @@ public class ConfigManager(
         access.OfferSlotsMultiplier = Math.Clamp(access.OfferSlotsMultiplier, 0.1, 20.0);
         access.ExtraOfferSlots = Math.Clamp(access.ExtraOfferSlots, -20, 100);
         access.RepGainMultiplier = Math.Clamp(access.RepGainMultiplier, 0.0, 100.0);
+        access.ListingFeeMultiplier = Math.Clamp(access.ListingFeeMultiplier, 0.0, 10.0);
 
         var perOffer = Mod.GeneratedOffers.ItemsPerOffer;
         foreach (var profile in new[] { perOffer.Bulk, perOffer.Stock, perOffer.Few })

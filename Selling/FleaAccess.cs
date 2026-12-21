@@ -6,7 +6,7 @@ using SPTarkov.Server.Core.Models.Spt.Tables.Globals;
 
 namespace BetterFlea.Selling;
 
-// The flea's unlock level and offer slots are in the globals the game gets at login: players see a change after
+// The flea's unlock level, offer slots and listing fee rates are in the globals the game gets at login: players see a change after
 // logging in again. SPT reads the same unlock level on the server. Each value is only written while its setting is
 // changed, and put back once it isn't, so another mod's (SVM's) stays when these are left alone.
 public static class FleaAccess
@@ -17,6 +17,7 @@ public static class FleaAccess
     // SPT 5.0 keeps MinUserLevel as a double (4.1: int) and the slot tiers as a List (4.1: IEnumerable).
     private static double? _sptLevel;
     private static List<RagFairActiveOfferCount>? _sptSlots;
+    private static (double Item, double Requirement)? _sptFee;
 
     public static void Apply(ConfigManager configManager, GlobalTable globalTable)
     {
@@ -48,6 +49,20 @@ public static class FleaAccess
         {
             ragfair.MaxActiveOfferCount = slots;
             _sptSlots = null;
+        }
+
+        // The listing fee: SPT works it out from these rates on the server, and the game shows it from the same ones.
+        if (set.ListingFeeMultiplier != 1)
+        {
+            _sptFee ??= (ragfair.CommunityItemTax, ragfair.CommunityRequirementTax);
+            ragfair.CommunityItemTax = _sptFee.Value.Item * set.ListingFeeMultiplier;
+            ragfair.CommunityRequirementTax = _sptFee.Value.Requirement * set.ListingFeeMultiplier;
+        }
+        else if (_sptFee is { } fee)
+        {
+            ragfair.CommunityItemTax = fee.Item;
+            ragfair.CommunityRequirementTax = fee.Requirement;
+            _sptFee = null;
         }
     }
 

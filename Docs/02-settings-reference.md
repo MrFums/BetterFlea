@@ -355,6 +355,7 @@ Class 5 and 6 front and back plates are flea-banned in this game version, so fro
 | `fleaAccess.repGainMultiplier` | 1 | Flea rep from each sale x this. SPT: +0.02 per 100,000 roubles sold. |
 | `fleaAccess.extraOfferSlots` | 0 | Added to each rep step's offer slots, after the multiplier. Never under 1. |
 | `fleaAccess.offerSlotsMultiplier` | 1 | Each flea rep step's offer slots x this (SPT: 4 at the start, 15 at rep 1000). |
+| `fleaAccess.listingFeeMultiplier` | 1 | The game's listing fee x this (SPT 5.0: 5% of the item's worth + 5% of the price asked). 0 = no fee. [Details](07-selling.md#flea-access) |
 | `undercut.enabled` | on | When yours is the cheapest offer, now and then another seller lists just under it and takes most of your buyers. Never for guns, armour or anything with durability. |
 | `undercut.chanceAtNormal`, `chanceWhenDear` | 0.35, 0.8 | How often, at the normal price and at `expensivePercent` over. |
 | `undercut.safeBelowPercent` | 10 | This far under normal you're hardly ever undercut. |

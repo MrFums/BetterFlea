@@ -203,7 +203,7 @@ To keep the normal sale speed and only make rare items slower or quicker, leave 
 ## Flea access
 
 **Flea access** (Selling tab, `selling.jsonc: fleaAccess`) sets when players get the Flea Market, how many offers they
-can have up, and how fast their flea rep grows. Left at its defaults it changes nothing, and SPT's values (or another
+can have up, how fast their flea rep grows and the listing fee. Left at its defaults it changes nothing, and SPT's values (or another
 mod's, like SVM's) are kept.
 
 - **Flea unlock level** (`unlockLevel`): the player level the Flea Market opens at. SPT's is 15.
@@ -222,7 +222,12 @@ mod's, like SVM's) are kept.
 | 1, 5 | 9 | 20 |
 | 2, 1 | 9 | 31 |
 
-The unlock level and slots are part of what the game loads at login: players see a change after logging in again.
+- **Listing fee multiplier** (`listingFeeMultiplier`): the game's listing fee x this. Both of the fee's rates are
+  multiplied (SPT 5.0: 5% of the item's worth and 5% of the price asked; overpricing still costs more, and the hideout
+  and skill discount still applies). 0.5 = half, 2 = double, 0 = no fee. A low fee lets players buy offers and relist
+  them at a profit, since generated offers sit about a fee's worth under the item's value. [How the fee works](03-how-prices-work.md)
+
+The unlock level, slots and fee are part of what the game loads at login: players see a change after logging in again.
 Editions with more slots (`countForSpecialEditions`, usually one more) are changed the same way.
 
 Your flea rating on the flea screen changes as soon as an offer sells, whatever these settings. SPT adds the rep but

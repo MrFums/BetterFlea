@@ -46,6 +46,12 @@ public class BetterFleaLoad(
         {
             FleaAccess.Apply(configManager, globalTable);
             new RepGainPatch().Enable();
+            if (configManager.Mod.PlayerSelling.FleaAccess.ListingFeeMultiplier != 1)
+            {
+                var ragfair = globalTable.Configuration.RagFair;
+                logger.Info($"[BetterFlea] Listing fee x{configManager.Mod.PlayerSelling.FleaAccess.ListingFeeMultiplier:0.##}: "
+                    + $"{ragfair.CommunityItemTax:0.##}% of the item's worth + {ragfair.CommunityRequirementTax:0.##}% of the price asked.");
+            }
         });
         Step("listing limits", () => ListingLimits.Apply(configManager, globalTable, itemHelper));
         return Task.CompletedTask;

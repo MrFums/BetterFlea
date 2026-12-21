@@ -19,6 +19,9 @@ For SPT 5.0. Better Flea 2.x stays the version for SPT 4.1.
   - Other players buy offers at the pace measured on live over a day: about 9% an hour at the normal price, a bit slower the dearer it is, and anything under normal within minutes.
   - **Prices move as on live:** slowly, but further (up to 30%, often 10-15% off yesterday's). What your own listings sell at moves with them, so it can't be played.
   - No packs or player barters by default, as live has next to none. Both are still there to turn on.
+- **Listing fee multiplier** (Selling tab, Flea access, `fleaAccess.listingFeeMultiplier`): makes the game's flea
+  listing fee bigger or smaller. Default 1 keeps SPT's fee (or another mod's, like SVM's) untouched. Players see the
+  new fee after logging in again.
 - **Shorter address for the settings page:** `https://<server>:6969/flea` opens it too (it goes to `/betterflea`).
 - **Bans down to one item** (Bans tab, Base game and mods): the base game is now its own list, above the mods. Open a list, then a category, then every item in it, and set the whole list, a category or one item to ban or allow. An item beats its category, and a category beats the whole list, so "no guns but the M4A1" or "everything WTT Armory adds but one rifle" is a couple of clicks. A list, category or item changed from its default shows in green with a dot, also while it's closed. Single items are saved in `modItemOverrides` (flea.jsonc). Like every ban, it needs a server restart, and a game restart for players. Thanks to mattpsvreis for the idea (PR #11).
   - Allowing the base game's whole list or a category lifts the game's own flea bans, but never on quest items, money, dogtags, secure containers or armbands. Allow one of those on its own if you really want it.

@@ -1035,6 +1035,8 @@
   "Flea rep from": "フリーマーケット評判の基準",
   "Flea rep from each sale x this. SPT gives +0.02 per 100,000 roubles sold. 2 = twice as fast, 0 = rep never grows from sales.": "売却ごとのフリーマーケット評判 × この値。SPT は売上 100,000 ルーブルごとに +0.02。2 = 2 倍の速さ、0 = 売却で評判は上がらない。",
   "Flea rep gain multiplier": "フリーマーケット評判の獲得倍率",
+  "Listing fee multiplier": "出品手数料の倍率",
+  "The game's listing fee x this. SPT's fee is 5% of the item's worth plus 5% of the price asked (much more when overpriced), less your hideout and skill discount. 0.5 = half, 2 = double, 0 = no fee. Left at 1, SPT's fee (or another mod's, like SVM's) is kept. A low fee lets players buy offers and relist them at a profit. Players see a new fee after logging in again.": "ゲームの出品手数料 x この値。SPTの手数料はアイテム価値の5%と希望価格の5%の合計（高すぎる価格ではさらに大きく）で、隠れ家とスキルの割引が引かれます。0.5 = 半分、2 = 2倍、0 = 手数料なし。1のままならSPTの手数料（またはSVMなど他のMODの値）が保たれます。手数料が低いと、出品を買って利益付きで再出品できてしまいます。新しい手数料はログインし直すと反映されます。",
   "Flea unlock level": "フリーマーケットの解放レベル",
   "Flooded": "供給過多",
   "For small servers: about a third of the offers at a time, less kept around after you look at an item, and Record price history off (Economy tab). It saves less than you might think: about 60 MB (a tenth) on a test install, since most of the memory is SPT itself.": "小規模サーバー向け：同時の出品は約 3 分の 1、アイテムを見た後に残すものを減らし、価格履歴を記録をオフ（経済タブ）。思ったほどは節約できません：テスト環境で約 60 MB（10 分の 1）。メモリの大半は SPT 自体だからです。",

@@ -1035,6 +1035,8 @@
   "Flea rep from": "플리마켓 평판 기준",
   "Flea rep from each sale x this. SPT gives +0.02 per 100,000 roubles sold. 2 = twice as fast, 0 = rep never grows from sales.": "판매마다 얻는 플리마켓 평판 × 이 값. SPT는 100,000루블 판매마다 +0.02를 줍니다. 2 = 두 배 빠름, 0 = 판매로 평판이 오르지 않음.",
   "Flea rep gain multiplier": "플리마켓 평판 획득 배수",
+  "Listing fee multiplier": "등록 수수료 배수",
+  "The game's listing fee x this. SPT's fee is 5% of the item's worth plus 5% of the price asked (much more when overpriced), less your hideout and skill discount. 0.5 = half, 2 = double, 0 = no fee. Left at 1, SPT's fee (or another mod's, like SVM's) is kept. A low fee lets players buy offers and relist them at a profit. Players see a new fee after logging in again.": "게임의 등록 수수료 x 이 값. SPT 수수료는 아이템 가치의 5%와 요구 가격의 5%의 합이며(너무 비싸게 올리면 훨씬 커짐), 은신처와 스킬 할인이 빠집니다. 0.5 = 절반, 2 = 두 배, 0 = 수수료 없음. 1로 두면 SPT의 수수료(또는 SVM 같은 다른 모드의 값)가 유지됩니다. 수수료가 낮으면 플레이어가 매물을 사서 이익을 남기고 다시 등록할 수 있습니다. 새 수수료는 다시 로그인하면 보입니다.",
   "Flea unlock level": "플리마켓 해금 레벨",
   "Flooded": "공급 과잉",
   "For small servers: about a third of the offers at a time, less kept around after you look at an item, and Record price history off (Economy tab). It saves less than you might think: about 60 MB (a tenth) on a test install, since most of the memory is SPT itself.": "소규모 서버용: 동시 매물 약 3분의 1, 아이템을 본 뒤 보관하는 양을 줄이고, 가격 기록 저장을 끔(경제 탭). 생각보다 적게 절약됩니다: 테스트 설치에서 약 60 MB(10분의 1). 메모리 대부분은 SPT 자체이기 때문입니다.",

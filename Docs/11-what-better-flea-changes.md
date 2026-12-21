@@ -56,6 +56,7 @@ wins that feature.
 | Item unlock levels | `globals` `RagFair.RagfairMinUserLevelByCategory` | Set to off only while `itemUnlockLevels` is off. Put back once it's on |
 | Flea unlock level | `globals` `RagFair.minUserLevel` | Flea access, only while it isn't 15. Put back once it is, so another mod's level stays |
 | Offer slots | `globals` `RagFair.maxActiveOfferCount` | Flea access, only while the multiplier or extra slots are changed. Put back the same way |
+| Listing fee | `globals` `RagFair.communityItemTax`, `communityRequirementTax` | Flea access, only while the listing fee multiplier isn't 1. Put back once it is, so another mod's fee stays |
 | Listing limits | `globals` `RagFair.ItemRestrictions` | Emptied only while Listing limits like live is off, so the game doesn't check them either. Put back when it's on again. Better Flea also checks them on the server in its `RagfairController.AddPlayerOffer` prefix |
 
 ## HTTP routes

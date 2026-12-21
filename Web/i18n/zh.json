@@ -1035,6 +1035,8 @@
   "Flea rep from": "跳蚤市场声望起点",
   "Flea rep from each sale x this. SPT gives +0.02 per 100,000 roubles sold. 2 = twice as fast, 0 = rep never grows from sales.": "每笔出售获得的跳蚤市场声望 × 这个值。SPT 每卖出 100,000 卢布给 +0.02。2 = 两倍速度，0 = 声望永远不会因出售增长。",
   "Flea rep gain multiplier": "跳蚤市场声望获取倍率",
+  "Listing fee multiplier": "上架费倍率",
+  "The game's listing fee x this. SPT's fee is 5% of the item's worth plus 5% of the price asked (much more when overpriced), less your hideout and skill discount. 0.5 = half, 2 = double, 0 = no fee. Left at 1, SPT's fee (or another mod's, like SVM's) is kept. A low fee lets players buy offers and relist them at a profit. Players see a new fee after logging in again.": "游戏的上架费 x 此值。SPT 的上架费是物品价值的 5% 加要价的 5%（定价过高时多得多），再减去藏身处和技能的折扣。0.5 = 一半，2 = 两倍，0 = 不收费。保持为 1 时沿用 SPT（或 SVM 等其他模组）的上架费。上架费低时，玩家可以买下报价再加价转卖获利。新的上架费在重新登录后可见。",
   "Flea unlock level": "跳蚤市场解锁等级",
   "Flooded": "泛滥",
   "For small servers: about a third of the offers at a time, less kept around after you look at an item, and Record price history off (Economy tab). It saves less than you might think: about 60 MB (a tenth) on a test install, since most of the memory is SPT itself.": "适合小型服务器：同时约三分之一的报价，查看物品后保留的内容更少，并关闭记录价格历史（经济标签页）。节省得比你想的少：测试安装上约 60 MB（十分之一），因为大部分内存是 SPT 本身。",

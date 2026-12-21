@@ -83,7 +83,8 @@
     "unlockLevel": 15,               // level the Flea Market opens at (SPT: 15)
     "repGainMultiplier": 1,          // flea rep from each sale x this (2 = twice as fast). SPT: +0.02 per 100,000 roubles sold
     "extraOfferSlots": 0,            // added to each rep step's offer slots, after the multiplier. Never under 1 slot
-    "offerSlotsMultiplier": 1        // each rep step's offer slots x this (2 = twice as many)
+    "offerSlotsMultiplier": 1,       // each rep step's offer slots x this (2 = twice as many)
+    "listingFeeMultiplier": 1        // the game's listing fee x this (0.5 = half, 0 = no fee). SPT: 5% of the item's worth + 5% of the price asked
   },
 
   // Other sellers watch the market. A player's offer that's the cheapest one up gets, now and then, another seller

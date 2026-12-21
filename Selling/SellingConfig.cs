@@ -208,7 +208,8 @@ public record SaleTimeConfig
     public double SuperrareMaxMinutes { get; set; } = 8;
 }
 
-// The level the Flea Market opens at, how many offers a player can have up, and how fast their flea rep grows. The
+// The level the Flea Market opens at, how many offers a player can have up, how fast their flea rep grows and the
+// listing fee. The
 // defaults leave SPT's (or another mod's) values alone.
 public record FleaAccessConfig
 {
@@ -226,6 +227,10 @@ public record FleaAccessConfig
 
     [JsonPropertyName("offerSlotsMultiplier")]
     public double OfferSlotsMultiplier { get; set; } = 1;
+
+    // The game's listing fee rates (globals communityItemTax and communityRequirementTax, SPT: 3% each) x this.
+    [JsonPropertyName("listingFeeMultiplier")]
+    public double ListingFeeMultiplier { get; set; } = 1;
 }
 
 // Another seller listing just under a player's offer, taking its buyers.

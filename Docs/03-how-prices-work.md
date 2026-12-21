@@ -93,12 +93,13 @@ VO = the item's worth: its flea price (the base price above), plus its parts', l
 VR = the price you ask (times the count, unless sold as one pack)
 PO = log10(VO / VR)      PR = log10(VR / VO)
      whichever of the two is positive is raised to the power 1.08
-fee = (VO x 0.03 x 4^PO + VR x 0.03 x 4^PR) x (1 - your hideout and skill discount)
+fee = (VO x 0.05 x 4^PO + VR x 0.05 x 4^PR) x (1 - your hideout and skill discount)
 ```
 
 Asking more than an item is worth makes the second half grow fast, which is why overpricing costs real money. For an
-item worth 47k listed at 66k the fee is about 3,500; listed at 47k, about 2,800. The 3% rates are `communityItemTax` and `communityRequirementTax` in
-`globals.json`. With Better Flea pricing on, the item's worth is Better Flea's base price.
+item worth 47k listed at 66k the fee is about 5,800; listed at 47k, about 4,700. The 5% rates (SPT 5.0's; 4.1 had 3%) are
+`communityItemTax` and `communityRequirementTax` in `globals.json`. To make the fee bigger or smaller, set `listingFeeMultiplier`
+(Selling tab, Flea access): it multiplies both rates. Left at 1, the game's rates (or another mod's) are kept. With Better Flea pricing on, the item's worth is Better Flea's base price.
 
 ## What Better Flea does instead
 
