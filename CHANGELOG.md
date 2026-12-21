@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.0.0
+
+For SPT 5.0. Better Flea 2.x stays the version for SPT 4.1.
 
 **New**
 - **Tuned to the live flea of December 2026.** The default settings now make a flea shaped like a real one: 47,000 live PvE offers were measured, and the generator aims for the same patterns. Offers are still made up fresh each time. Everything is a setting, and settings you changed yourself are kept.
@@ -33,6 +35,17 @@
 - **No profit from reselling trader items** (`traderFlip` on the Prices tab, on): the live flea's prices hold because only found in raid items can be listed; here anything a trader sells could be bought and listed for its live price (Makarov PM (t) at Mechanic LL1, 6.9k, listed at 36k). With `foundInRaidOnly` off, an item a trader sells for money now has a flea price near the trader's: plus the share of the rest its unlock keeps (the Weapons tab's shares: LL3 a fifth, LL4 half, a very hard quest or Lightkeeper 90%), or 10k spread over its buy limit if that's more, and never more than 30k over its buy limit per restock. Same price for every offer, so nothing depends on where a player's copy came from. Dollars and euros count at what a trader sells them for. 177 items: M856A1 2,700 -> 1,371, M855 668 -> 368, M67 29.2k -> 17.9k, the Lancer L7AWM magazine 68.9k -> 24.8k; most by under 10%.
 - **No sure profit on trader items** (`traderResale`, off by default: a player can't see why such an offer sells slowly): something bought from a trader (cash, barter or Fence) can no longer be listed at the flea price for a guaranteed sale. To the flea's buyers it's worth what it cost, plus the rest of its flea price only in the share of players who can't buy it from that trader yet (under the level its loyalty level needs, judged about 10 levels past the Wipe Cycle's level, or 30 with that off: the players with money to spend are ahead of the typical one). Early in a wipe an LL4 item listed at the flea price still finds a buyer now and then, slowly; late in a wipe, or for an LL1 item, it sells for about what it cost. A barter counts what was handed over as it was, so a used key swapped for a fresh one at Jaeger isn't free money. Ammo and other stacks count as bought until listed or used up. The flea's own offers of these items still ask full price.
 - Used items are valued as on live: an empty fuel can about a quarter of a full one and a half-full one about half (it was close to full price), meds by what's left, food and drink nearly full price, keys with one use left 25% (marked 40%, keycards 20%). Settings you changed yourself are kept.
+- Works on SPT 5.0. The game plugin is rebuilt for 5.0's game, which runs under IL2CPP with BepInEx 6.
+- The plugin's settings file is new. Set `ShowFleaBannedIcon` and `ShowTraderIcon` again if you changed them.
+- **Item unlock levels are the game's own now, and on by default.** The 5.0 game locks items by level on the flea itself, at the live game's levels (the M4A1 from 25, a graphics card from 40), so Better Flea's own version from 2.x is gone. The game shows the locks, and SPT checks buying and listing.
+  - One switch is left: `itemUnlockLevels` (Bans tab). Off: every item opens with the flea. Players see a change when they next log in.
+  - Gone with the old one: your own levels, levels for modded items by price (they go by their handbook category now), selling below the level, the `/betterflea/item-levels` route and the level fields in `/betterflea/client-data`. Old `levelLock` settings are ignored.
+  - The Live progression flea style is now Better Flea plus the Wipe Cycle.
+- Loose rounds are sold, as on live. Plain SPT 5.0 bans all of them; Better Flea only keeps off the ones the game itself bans.
+- SPT 5.0 now tells the game about a new flea rating itself, so Better Flea no longer sends it too (no double message).
+- The API routes now answer the way SPT 5.0's own routes do (see the API guide). Read them with `RequestHandler`, or send `responsecompressed: 0` to get plain JSON.
+- Live trader prices: Better Flea knows SPT 5.0's own trader cuts, so it no longer reports that "another mod changed what these traders pay" on a plain install.
+- SPT 4.1's tiered flea is gone in 5.0, so Better Flea no longer checks for it.
 
 **Fixes**
 - **Works on SPT BEM 64eb88e (2026-12-15).** That build removed the `fleaUnlocked` parameter from `RagfairCategoriesService.GetCategoriesFromOffers`, so the full category counts patch failed to load and the server stopped at start. The patch now matches the new signature and counts as SPT does (no locked-flea filter).
@@ -59,23 +72,6 @@
 - Secure containers in Always allowed (or allowed on their own on the Bans tab) never showed up on the flea. SPT's own item check never lets secure containers onto the flea, whatever the bans say. An allowed one now gets past that check; everything else SPT checks still applies.
 - With Better Flea pricing on, SPT still cut some items' prices down to 6 times their handbook price (11 for electronics), its limit for prices it can't trust. The T-7 thermal, 12M in Better Flea's prices, sold for about 2.9M; nine weapon mods (PMAG D-60, Lancer L7AWM magazine, UNV DLOC-IRD mount and others) were cut by 5-55%. Better Flea's own prices are no longer cut; SPT's and live prices, and modded items, still are (issue #10).
 - A barter for a very dear item could ask for far less than it's worth: at most 20 of the dearest common or rare barter item (20 water filters, 2.2M, for a 12M item). Such an offer now stays a money offer.
-
-## 3.0.0
-
-For SPT 5.0. Better Flea 2.x stays the version for SPT 4.1.
-
-**Changes**
-- Works on SPT 5.0. The game plugin is rebuilt for 5.0's game, which runs under IL2CPP with BepInEx 6.
-- The plugin's settings file is new. Set `ShowFleaBannedIcon` and `ShowTraderIcon` again if you changed them.
-- **Item unlock levels are the game's own now, and on by default.** The 5.0 game locks items by level on the flea itself, at the live game's levels (the M4A1 from 25, a graphics card from 40), so Better Flea's own version from 2.x is gone. The game shows the locks, and SPT checks buying and listing.
-  - One switch is left: `itemUnlockLevels` (Bans tab). Off: every item opens with the flea. Players see a change when they next log in.
-  - Gone with the old one: your own levels, levels for modded items by price (they go by their handbook category now), selling below the level, the `/betterflea/item-levels` route and the level fields in `/betterflea/client-data`. Old `levelLock` settings are ignored.
-  - The Live progression flea style is now Better Flea plus the Wipe Cycle.
-- Loose rounds are sold, as on live. Plain SPT 5.0 bans all of them; Better Flea only keeps off the ones the game itself bans.
-- SPT 5.0 now tells the game about a new flea rating itself, so Better Flea no longer sends it too (no double message).
-- The API routes now answer the way SPT 5.0's own routes do (see the API guide). Read them with `RequestHandler`, or send `responsecompressed: 0` to get plain JSON.
-- Live trader prices: Better Flea knows SPT 5.0's own trader cuts, so it no longer reports that "another mod changed what these traders pay" on a plain install.
-- SPT 4.1's tiered flea is gone in 5.0, so Better Flea no longer checks for it.
 
 ## 2.7.0
 
