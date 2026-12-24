@@ -617,6 +617,7 @@
   "not in the real game (modded), ": "正式服中没有（模组）， ",
   "keeps SPT's price": "保留 SPT 的价格",
   "ignored, too far from SPT's price and the handbook's to trust": "已忽略，与 SPT 价格和手册价格相差太大，不可信",
+  "none, no live prices have been downloaded": "无，尚未下载实时价格",
   "the real flea doesn't sell it": "真实跳蚤市场不出售",
   "none, it keeps SPT's price": "无，保留 SPT 的价格",
   "Base price now: {0} ₽": "当前基础价格：{0} ₽",

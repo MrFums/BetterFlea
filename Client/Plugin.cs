@@ -12,7 +12,7 @@ namespace BetterFlea.Client;
 
 // SPT 5.0: a BepInEx 6 IL2CPP plugin. Load() instead of Awake(), and Unity callbacks (Update) live on an injected
 // MonoBehaviour, since BasePlugin isn't one.
-[BepInPlugin("com.fums.betterflea", "Fums-BetterFleaClient", "3.0.0")]
+[BepInPlugin("com.fums.betterflea", "Fums-BetterFleaClient", "3.0.1")]
 [BepInDependency("com.sptushonka.core", BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BasePlugin
 {
@@ -45,7 +45,7 @@ public class Plugin : BasePlugin
         Enable(() => new MedPricePatch());
 
         AddComponent<Ticker>();
-        Log.LogInfo("Fums-BetterFleaClient 3.0.0 loaded.");
+        Log.LogInfo("Fums-BetterFleaClient 3.0.1 loaded.");
     }
 
     private static void Enable(Func<ModulePatch> create)

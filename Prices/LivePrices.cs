@@ -805,10 +805,11 @@ internal static class LivePrices
         Overridden.Clear();
     }
 
-    // For the settings page: SPT's own price, the live price (null if the real flea doesn't sell it, or it was too
+    // For the settings page: SPT's own price, the live price (null if the real flea doesn't sell it, no
+    // live prices were ever downloaded: LiveLoaded false, or it was too
     // far from SPT's price and the handbook's to trust: LiveIgnored), Better Flea's price, and whether the real game
     // has the item at all. Override: the admin's own base price, if set.
-    public record PriceLookup(double? Spt, double? Live, bool LiveIgnored, double? Index, bool BaseGame, double? Override);
+    public record PriceLookup(double? Spt, double? Live, bool LiveIgnored, double? Index, bool BaseGame, double? Override, bool LiveLoaded);
 
     public static PriceLookup Lookup(MongoId tpl)
     {
@@ -821,7 +822,7 @@ internal static class LivePrices
             && (IndexSettings.ContentBackport || Index.Value.Backport?.Contains(id) != true) ? fixedPrice : null;
         var baseGame = _cache?.Known?.Contains(id) == true || Index.Value?.Known?.Contains(id) == true;
         double? own = _config?.Mod.Economy.PriceOverrides.TryGetValue(id, out var set) == true && set > 0 ? set : null;
-        return new PriceLookup(spt, ignored ? null : live, ignored, index, baseGame, own);
+        return new PriceLookup(spt, ignored ? null : live, ignored, index, baseGame, own, _cache is { Prices.Count: > 0 });
     }
 
     // The items whose live price (or Better Flea's, with index) is furthest from SPT's, each way: (item, SPT price,

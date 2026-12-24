@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.1
+
+For SPT 5.0.
+
+**Fixed**
+- **Some default settings were wrong in 3.0.0**, on new installs and after updating from 2.x, and the flea style showed as "Custom". Guns could be up to 30% under normal, cheap offers stayed up for 10 to 90 minutes instead of 1 to 6, and after updating from 2.x there were fewer gear offers and more heavily modded guns than intended. They're put right on the next server start. Settings you changed yourself are kept, unless one is exactly the wrong value 3.0.0 set.
+- Item lookup said "the real flea doesn't sell it" for items it does sell, when live prices had never been downloaded.
+
 ## 3.0.0
 
 For SPT 5.0. Better Flea 2.x stays the version for SPT 4.1.

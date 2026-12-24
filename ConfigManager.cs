@@ -479,7 +479,66 @@ public class ConfigManager(
         ("3.0.0-live", "condition.jsonc", ["keys", "oneUsePricePercent"], 40, 25),
         ("3.0.0-live", "condition.jsonc", ["markedKeys", "oneUsePricePercent"], 45, 40),
         ("3.0.0-live", "condition.jsonc", ["keycards", "oneUsePricePercent"], 25, 20),
-        ("3.0.0-live", "condition.jsonc", ["meds", "amountPriceWeight"], 0.85, 1)
+        ("3.0.0-live", "condition.jsonc", ["meds", "amountPriceWeight"], 0.85, 1),
+        // The first 3.0.0 build ran the updates above out of order, which left these on an older default.
+        ("3.0.0-order", "market.jsonc", ["simulatedSales", "normalSellChancePerHour"], 0.09, 0.04),
+        ("3.0.0-order", "market.jsonc", ["simulatedSales", "dealSpeedup"], 1.5, 20),
+        ("3.0.0-order", "market.jsonc", ["simulatedSales", "dealGoneMinMinutes"], 10, 1),
+        ("3.0.0-order", "market.jsonc", ["simulatedSales", "dealGoneMaxMinutes"], 90, 6),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "max"], 350, 500),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "topChance"], 0.002, 0.01),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "topBulkChance"], 0.03, 0.06),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "everydayMax"], 75, 100),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "regularChance"], 0.2, 0.25),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "flipperChance"], 0.5, 0.65),
+        ("3.0.0-order", "market.jsonc", ["sellerRating", "newSellerChance"], 0.15, 0.05),
+        ("3.0.0-order", "prices.jsonc", ["guns", "offerMinPercent"], -30, -12),
+        ("3.0.0-order", "prices.jsonc", ["guns", "offerMaxPercent"], 20, 0),
+        ("3.0.0-order", "prices.jsonc", ["guns", "stockOfferMinPercent"], -30, -15),
+        ("3.0.0-order", "prices.jsonc", ["guns", "stockOfferMaxPercent"], 20, -3),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armbands"], 0.94, 2.35),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armorPlates"], 0.65, 1.625),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.armoredRigs"], 0.86, 2.15),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.backpacks"], 0.81, 2.025),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.bodyArmor"], 0.84, 2.1),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.chestRigs"], 0.56, 1.4),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.containers"], 0.8, 2),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.eyewear"], 0.56, 1.4),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.faceCovers"], 0.85, 2.125),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.headphones"], 0.82, 2.05),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.headwear"], 0.76, 1.9),
+        ("3.0.0-order", "listings.jsonc", ["listings", "categoryMultipliers", "gear.helmetAttachments"], 0.76, 1.9),
+        ("3.0.0-order", "prices.jsonc", ["sellers", "trollChance"], 0.012, 0.019),
+        ("3.0.0-order", "prices.jsonc", ["sellers", "trollMaxMultiplier"], 20, 18),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "stripped", "weight"], 0.12, 0.21),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "stock", "weight"], 0.1, 0.22),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "stock", "dearWeight"], 0.08, 0.12),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "found", "grip"], 0.95, 0.85),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "found", "other"], 0.9, 0.85),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "found", "factory"], 0.12, 0.16),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "found", "goodMagazineChance"], 0.3, 0.22),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "modded", "weight"], 0.45, 0.28),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "modded", "dearWeight"], 0.7, 0.52),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "modded", "grip"], 1, 0.95),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "modded", "other"], 0.95, 0.88),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "modded", "goodMagazineChance"], 0.6, 0.5),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "broken", "weight"], 0.08, 0.16),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "gutted", "weight"], 0.02, 0.04),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "budget", "weight"], 0.35, 0.32),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "ground", "weight"], 0.85, 0.65),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "ground", "dearWeight"], 0.85, 0.55),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "ground", "magazine"], 0.97, 0.91),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "loadedMagazineChance"], 0.45, 0.38),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "nearStockMin"], 1, 3),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "nearStockMax"], 4, 10),
+        ("3.0.0-order", "weapons.jsonc", ["presets", "comboTacticalWeight"], 1, 2)
+    ];
+
+    // The 3.0.0 updates in the order they were made (the table groups them by setting). Updates not named here come first.
+    private static readonly string[] UpdateOrder =
+    [
+        "3.0.0", "3.0.0-live", "3.0.0-live-b", "3.0.0-live-c", "3.0.0-live-d", "3.0.0-fuller", "3.0.0-keys-back", "3.0.0-consumables-back",
+        "3.0.0-badges-back", "3.0.0-balance", "3.0.0-badges-b", "3.0.0-gear-x2.5", "3.0.0-keys-c", "3.0.0-order"
     ];
 
     private const string UpdatesFile = "applied-updates.json";
@@ -548,10 +607,12 @@ public class ConfigManager(
         return moved > 0;
     }
 
+    private static JsonNode? At(JsonNode? node, string[] path) => path.Aggregate(node, (at, key) => (at as JsonObject)?[key]);
+
     private bool MoveOldDefaults()
     {
         var applied = DataFiles.Read<List<string>>(UpdatesFile) ?? [];
-        var pending = ChangedDefaults.Where(change => !applied.Contains(change.Update)).ToList();
+        var pending = ChangedDefaults.Where(change => !applied.Contains(change.Update)).OrderBy(change => Array.IndexOf(UpdateOrder, change.Update)).ToList();
         if (pending.Count == 0)
         {
             return false;
@@ -567,16 +628,25 @@ public class ConfigManager(
                     continue;
                 }
 
+                // A setting already at this version's default stays: a new default can equal an older one further back.
+                var current = FileDefaults(group.Key);
+                var settled = group.Select(change => change.Path).Where(path => At(values, path) is { } now && JsonNode.DeepEquals(now, At(current, path)))
+                    .Select(path => string.Join('/', path)).ToHashSet();
                 var movedHere = new List<string[]>();
                 foreach (var change in group)
                 {
+                    if (settled.Contains(string.Join('/', change.Path)))
+                    {
+                        continue;
+                    }
+
                     var section = change.Path[..^1].Aggregate((JsonNode?)values, (node, key) => node?[key]) as JsonObject;
                     var key = change.Path[^1];
                     // A true/false setting goes as 1/0.
                     var flag = section?[key] is JsonValue boolValue && boolValue.TryGetValue<bool>(out var on) ? on : (bool?)null;
                     if (double.IsNaN(change.Old) ? section is not null && !section.ContainsKey(key)
                         : flag is { } set ? (set ? 1 : 0) == change.Old
-                        : section?[key] is JsonValue value && value.TryGetValue<double>(out var current) && Math.Abs(current - change.Old) < 1e-9)
+                        : section?[key] is JsonValue value && value.TryGetValue<double>(out var number) && Math.Abs(number - change.Old) < 1e-9)
                     {
                         moved++;
                         // A new default of NaN: the entry is gone from the defaults (a table entry that now does nothing).

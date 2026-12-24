@@ -376,6 +376,7 @@ public class ConfigPage(ISptLogger<ConfigPage> logger, ConfigManager configManag
             result["sptPrice"] = lookup.Spt is { } s ? Math.Round(s) : null;
             result["livePrice"] = lookup.Live;
             result["liveIgnored"] = lookup.LiveIgnored;
+            result["liveLoaded"] = lookup.LiveLoaded;
             result["indexPrice"] = lookup.Index;
             result["baseGame"] = lookup.BaseGame;
             result["ownPrice"] = lookup.Override;

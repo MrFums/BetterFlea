@@ -617,6 +617,7 @@
   "not in the real game (modded), ": "実際のゲームに存在しない（Mod追加）: ",
   "keeps SPT's price": "SPTの価格のまま",
   "ignored, too far from SPT's price and the handbook's to trust": "SPTの価格やハンドブックの価格と離れすぎていて信頼できないため無視",
+  "none, no live prices have been downloaded": "なし（ライブ価格は未ダウンロード）",
   "the real flea doesn't sell it": "実際のフリマでは販売されていない",
   "none, it keeps SPT's price": "なし、SPTの価格のまま",
   "Base price now: {0} ₽": "現在の基本価格: {0} ₽",

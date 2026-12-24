@@ -3142,6 +3142,7 @@ function itemDetail(e, d) {
   const modded = "not in the real game (modded), " + (estimates ? "estimated from similar items" : "keeps SPT's price");
   const liveText = d.livePrice ? count(d.livePrice) + " ₽"
     : d.liveIgnored ? "ignored, too far from SPT's price and the handbook's to trust"
+    : d.baseGame && !d.liveLoaded ? "none, no live prices have been downloaded"
     : d.baseGame ? "the real flea doesn't sell it"
     : modded;
   const indexText = d.indexPrice ? count(d.indexPrice) + " ₽" : d.baseGame ? "none, it keeps SPT's price" : modded;

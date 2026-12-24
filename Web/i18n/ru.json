@@ -617,6 +617,7 @@
   "not in the real game (modded), ": "нет в оригинальной игре (мод), ",
   "keeps SPT's price": "сохраняет цену SPT",
   "ignored, too far from SPT's price and the handbook's to trust": "не учитывается: слишком далеко от цены SPT и справочника, чтобы ей доверять",
+  "none, no live prices have been downloaded": "нет, реальные цены не загружены",
   "the real flea doesn't sell it": "на настоящей Барахолке не продаётся",
   "none, it keeps SPT's price": "нет, сохраняет цену SPT",
   "Base price now: {0} ₽": "Базовая цена сейчас: {0} ₽",

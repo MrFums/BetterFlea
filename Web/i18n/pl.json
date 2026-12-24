@@ -617,6 +617,7 @@
   "not in the real game (modded), ": "nie ma w prawdziwej grze (mod), ",
   "keeps SPT's price": "zachowuje cenę SPT",
   "ignored, too far from SPT's price and the handbook's to trust": "pominięte, zbyt odległe od ceny SPT i podręcznika, by im ufać",
+  "none, no live prices have been downloaded": "brak, ceny live nie zostały pobrane",
   "the real flea doesn't sell it": "prawdziwy targ go nie sprzedaje",
   "none, it keeps SPT's price": "brak, zachowuje cenę SPT",
   "Base price now: {0} ₽": "Cena bazowa teraz: {0} ₽",
