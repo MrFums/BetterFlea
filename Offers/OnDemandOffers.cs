@@ -181,14 +181,19 @@ internal static class OnDemandOffers
         LastLooked.TryGetValue(tpl, out var looked)
         && Stopwatch.GetElapsedTime(looked).TotalSeconds < Settings.KeepSeconds;
 
-    public static bool TieredFleaOn => _ragfairConfig?.TieredFlea.Enabled == true;
-
     public static IEnumerable<RagfairOffer> OffersOf(HashSet<MongoId> items) =>
         items.SelectMany(tpl => _offers!.GetOffersOfType(tpl) ?? []);
 
     private static int FakeOffers(MongoId tpl) => _offers!.GetOffersOfType(tpl)?.Count(offer => offer.IsFakePlayerOffer()) ?? 0;
 
+#if SPT41
+    public static bool TieredFleaOn => _ragfairConfig?.TieredFlea.Enabled == true;
+#endif
+
     // SPT rerolls the count every time it asks; keep the first so the fill and AddOffer's cap agree.
+    // How many offers of the item players see in all, made yet or not. Null when offers aren't made on demand.
+    public static int? Full(MongoId tpl) => Enabled && FullCounts.TryGetValue(tpl, out var full) ? full : null;
+
     public static int FullCount(MongoId tpl, int rolled) => Enabled ? FullCounts.GetOrAdd(tpl, rolled) : rolled;
 
     public static int CountToMake(MongoId tpl, int full)
@@ -244,6 +249,12 @@ internal static class OnDemandOffers
             if (!FullCounts.TryGetValue(tpl, out var full) || !Assorts.TryGetValue(tpl, out var byRoot) || byRoot.IsEmpty)
             {
                 continue;
+            }
+
+            // An ended offer isn't shown but held its place until SPT's clean-up, so the list came up short.
+            foreach (var ended in Trimmable(tpl).Where(offer => offer.EndTime is { } end && end <= DateTimeOffset.UtcNow.ToUnixTimeSeconds()))
+            {
+                _offers!.RemoveOfferById(ended.Id);
             }
 
             var missing = full - FakeOffers(tpl) - Gaps(tpl);
@@ -553,6 +564,25 @@ public class FillOnSearchPatch : AbstractPatch
     private static readonly PassesFilters? Passes = Bind<PassesFilters>("PassesSearchFilterCriteria");
     private static readonly Displayable? IsDisplayable = Bind<Displayable>("IsDisplayableOffer");
 
+#if SPT5
+    // A player offer of an item the player is below the level for is handed over as a locked copy (its flea
+    // lock by handbook category, RagfairLevelService). SPT's own GetValidOffers does that, so this one does too.
+    private delegate RagfairOffer LockBelowLevel(RagfairOfferHelper helper, RagfairOffer offer, PmcData pmc);
+
+    private static readonly LockBelowLevel? LockWhenBelowLevel = Bind<LockBelowLevel>("LockWhenBelowLevel");
+
+    // Any of SPT's methods missing: leave the search to SPT.
+    private static bool Ready => Passes is not null && IsDisplayable is not null && LockWhenBelowLevel is not null;
+
+    private static RagfairOffer Shown(RagfairOfferHelper helper, RagfairOffer offer, PmcData pmc) => LockWhenBelowLevel!(helper, offer, pmc);
+#else
+    // Any of SPT's methods missing: leave the search to SPT. SPT 4.1's tiered flea too, it copies offers per player.
+    private static bool Ready => Passes is not null && IsDisplayable is not null && !OnDemandOffers.TieredFleaOn;
+
+    // Better Flea's own unlock levels are put on the page of offers the player sees (LevelLock).
+    private static RagfairOffer Shown(RagfairOfferHelper helper, RagfairOffer offer, PmcData pmc) => offer;
+#endif
+
     private static T? Bind<T>(string name) where T : Delegate =>
         typeof(RagfairOfferHelper).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic) is { } method
             ? (T?)Delegate.CreateDelegate(typeof(T), method, throwOnBindFailure: false)
@@ -569,8 +599,7 @@ public class FillOnSearchPatch : AbstractPatch
     {
         OnDemandOffers.FillUp(itemsToAdd);
 
-        // Tiered flea copies offers per player, leave it to SPT.
-        if (Passes is null || IsDisplayable is null || OnDemandOffers.TieredFleaOn)
+        if (!Ready)
         {
             return true;
         }
@@ -580,10 +609,10 @@ public class FillOnSearchPatch : AbstractPatch
         foreach (var offer in OnDemandOffers.OffersOf(itemsToAdd))
         {
             var root = offer.Items?.FirstOrDefault();
-            if (root is not null && Passes(__instance, searchRequest, offer, root, pmcData)
-                && IsDisplayable(__instance, searchRequest, itemsToAdd, traderAssorts, offer, root, pmcData, fleaBanned))
+            if (root is not null && Passes!(__instance, searchRequest, offer, root, pmcData)
+                && IsDisplayable!(__instance, searchRequest, itemsToAdd, traderAssorts, offer, root, pmcData, fleaBanned))
             {
-                result.Add(offer);
+                result.Add(Shown(__instance, offer, pmcData));
             }
         }
 
@@ -638,10 +667,20 @@ public class FullCategoryCountsPatch : AbstractPatch
         return typeof(RagfairCategoriesService).GetMethod(nameof(RagfairCategoriesService.GetCategoriesFromOffers), BindingFlags.Instance | BindingFlags.Public)!;
     }
 
+#if SPT5
+    // SPT BEM 64eb88e (2026-12-15) dropped GetCategoriesFromOffers' fleaUnlocked parameter and its locked-flea filter.
+    [PatchPrefix]
+    public static bool Prefix(IEnumerable<RagfairOffer> offers, SearchRequestData searchRequestData, ref Dictionary<MongoId, int> __result)
+    {
+        __result = OnDemandOffers.CountByItem(offers, searchRequestData, fleaUnlocked: true);
+        return false;
+    }
+#else
     [PatchPrefix]
     public static bool Prefix(IEnumerable<RagfairOffer> offers, SearchRequestData searchRequestData, bool fleaUnlocked, ref Dictionary<MongoId, int> __result)
     {
         __result = OnDemandOffers.CountByItem(offers, searchRequestData, fleaUnlocked);
         return false;
     }
+#endif
 }

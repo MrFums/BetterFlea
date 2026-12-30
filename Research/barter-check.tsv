@@ -1,0 +1,731 @@
+by	LL	level	reward	id	inputs (cheapest condition)	cost	traderPays	flea	toTrader	toFlea	flea/cost	limit	notes
+ref	4	35	T H I C C item case	5c0a840b86f7742ffa4f2482	3x Lega Medal (flea-banned); 500x GP coin (flea-banned)	4200000	1581000	10600000	-2619000	6400000	2.52	1	
+prapor	2	6	RB-BK marked key	5d80c60f86f77440373c4ece	1x RDA-78 vaccine (Replicative DNA Attenuator)	2900000	127500	4970000	-2772500	2070000	1.71	1	
+therapist	3	18	Item case	59fb042886f7746c5005a7b2	80x Dogtag USEC (flea-banned)	121600	627296	1630000	505696	1508400	13.4	1	dogtag
+therapist	1	0	RDA-78 vaccine (Replicative DNA Attenuator)	6acc4e8fada0d6309902b04d	3x Blood sample; 1x Infected tissue sample; 1x TG-Vi-24 vaccine prototype (B.1.2 strain)	1494000	0	2900000	-1494000	1406000	1.94	3	
+ref	4	35	T H I C C Weapon case	5b6d9ce188a4501afc1b2b25	2x Lega Medal (flea-banned); 350x GP coin (flea-banned)	2925000	688500	4330000	-2236500	1405000	1.48	1	
+therapist	2	5	Lucky Scav Junk box	5b7c710788a4506dec015957	40x Dogtag USEC (flea-banned)	60800	619787	1390000	558987	1329200	22.86	1	dogtag
+jaeger	4	33	Dorm room 314 marked key	5780cf7f2459777de4559322	25x Silver Badge	4000000	765000	5320000	-3235000	1320000	1.33	1	
+peacekeeper	4	37	FN SCAR-H 7.62x51 assault rifle	6183afd850224f204c1da514	3x Military circuit board; 1x Microcontroller board (flea-banned)	298600	164164	1184040	-134436	885440	3.97	1	
+ref	4	35	Leon's hideout key	664d3de85f2355673b09aed5	1x Lega Medal (flea-banned); 100x GP coin (flea-banned)	900000	433500	1680000	-466500	780000	1.87	1	
+mechanic	4	40	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	1x Microcontroller board (flea-banned); 1x Iridium military thermal vision module	215900	159520	975460	-56380	759560	4.52	1	
+ref	3	25	Voron's hideout key	664d3ddfdda2e85aca370d75	1x Lega Medal (flea-banned); 100x GP coin (flea-banned)	900000	408000	1580000	-492000	680000	1.76	1	
+therapist	1	0	Lucky Scav Junk box	5b7c710788a4506dec015957	3x Infected tissue sample; 2x Blood sample	735000	619787	1390000	-115213	655000	1.89	1	
+ref	2	15	APOK Tactical Wasteland Gladius	664a5428d5e33a713b622379	3x Lega Medal (flea-banned)	450000	376800	1090000	-73200	640000	2.42	1	
+peacekeeper	4	37	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	1x LEDX Skin Transilluminator	657000	268417	1282670	-388583	625670	1.95	1	
+mechanic	3	26	Kalashnikov AK-104 7.62x39 assault rifle	5ac66d725acfc43b321d4b60	4x UHF RFID Reader; 2x Virtex programmable processor	473000	151081	1069440	-321919	596440	2.26	1	
+ref	2	15	Grumpy's hideout key	664d3dd590294949fe2d81b7	1x Lega Medal (flea-banned); 100x GP coin (flea-banned)	900000	382500	1480000	-517500	580000	1.64	1	
+ref	1	1	Shatun's hideout key	664d3db6db5dea2bad286955	1x Lega Medal (flea-banned); 100x GP coin (flea-banned)	900000	357000	1380000	-543000	480000	1.53	1	
+mechanic	4	40	FLIR RS-32 2.25-9x 35mm 60Hz thermal riflescope	5d1b5e94d7ad1a2b865a96b0	2x Iridium military thermal vision module; 2x Military gyrotachometer; 3x Military circuit board	371800	69501	844000	-302299	472200	2.27	1	
+therapist	3	18	LEDX Skin Transilluminator	5c0530ee86f774697952d952	20x Dogtag USEC (flea-banned); 140x Dogtag USEC (flea-banned)	243200	494700	657000	251500	413800	2.7	1	dogtag
+skier	4	38	Miller Bros. Blades M-2 Tactical Sword	5bffdd7e0db834001b734a1a	2x Military COFDM Wireless Signal Transmitter; 1x Military checkpoint key (1 use left); 2x Chain with Prokill medallion; 2x Phased array element	679800	376800	1060000	-303000	380200	1.56	1	
+ref	3	25	Item case	59fb042886f7746c5005a7b2	1x Lega Medal (flea-banned); 150x GP coin (flea-banned)	1275000	627296	1630000	-647704	355000	1.28	1	
+prapor	4	36	TKPD 9.3x64 carbine	68aee763130c00663d08aea8	1x Chain with Prokill medallion	100000	116990	443990	16990	343990	4.44	2	
+prapor	4	36	6B45 body armor (EMR)	68948a95d8f2b85fb705e2a6	10x Dogtag USEC (flea-banned)	15200	77500	327873	62300	312673	21.57	1	dogtag
+mechanic	4	40	AS VAL MOD.4 9x39 special assault rifle	6871284e9a353bb50606f3ed	1x Chain with Prokill medallion	100000	89433	412350	-10567	312350	4.12	2	
+therapist	3	18	Item case	59fb042886f7746c5005a7b2	10x Ophthalmoscope; 25x Pile of meds	1327000	627296	1630000	-699704	303000	1.23	1	
+therapist	4	37	Item case	59fb042886f7746c5005a7b2	4x Infected tissue sample; 5x Blood sample	1330000	627296	1630000	-702704	300000	1.23	1	
+peacekeeper	3	19	L3Harris GPNVG-18 night vision goggles	5c0558060db834001b735271	9x Dogtag BEAR (flea-banned)	13680	69601	313000	55921	299320	22.88	1	dogtag
+mechanic	3	26	Weapon case	59fb023c86f7746d0d4b423c	8x Electric motor; 15x Bundle of wires; 4x Broken LCD; 1x Phased array element	1234900	557535	1520000	-677365	285100	1.23	1	
+prapor	4	36	SR-3M 9x39 compact assault rifle	651450ce0e00edc794068371	5x Dogtag USEC (flea-banned)	7600	54497	287040	46897	279440	37.77	1	dogtag
+therapist	2	5	Medicine case	5aafbcd986f7745e590fff23	10x Medical bloodset; 10x Disposable syringe; 10x Medical tools	603000	243653	877000	-359347	274000	1.45	1	
+therapist	3	18	TerraGroup Labs keycard (Green)	5c1d0dc586f7744baf2e7b79	2x Infected tissue sample; 4x Blood sample	890000	890511	1160000	511	270000	1.3	1	
+peacekeeper	4	37	Ops-Core FAST MT Super High Cut helmet (Black)	5a154d5cfcdbcb001a3b00da	1x Military COFDM Wireless Signal Transmitter; 1x Military gyrotachometer	170700	99497	424146	-71203	253446	2.48	2	
+skier	4	38	L3Harris GPNVG-18 night vision goggles	5c0558060db834001b735271	1x UHF RFID Reader	79800	69601	313000	-10199	233200	3.92	2	
+ragman	4	42	FORT Redut-T5 body armor (Smog)	5ca21c6986f77479963115a7	3x Bronze lion figurine	315000	107098	542122	-207902	227122	1.72	1	
+jaeger	3	17	Saiga-12K ver.10 12ga semi-automatic shotgun	576165642459773c7a400233	10x Can of sprats; 10x Aquamari water bottle with filter; 10x Can of squash spread	873000	145557	1098804	-727443	225804	1.26	1	
+jaeger	3	17	Saiga-12K ver.10 12ga semi-automatic shotgun	576165642459773c7a400233	10x Can of sprats; 10x Aquamari water bottle with filter; 10x Can of squash spread	873000	143537	1092894	-729463	219894	1.25	1	
+mechanic	2	12	Physical Bitcoin	59faff1d86f7746c51718c9c	2x Tetriz portable game console; 2x GreenBat lithium battery	564000	540175	760000	-23825	196000	1.35	1	
+peacekeeper	4	37	CQC Osprey MK4A plate carrier (Protection, MTP)	60a3c68c37ea821725773ef5	3x SAS drive	194400	86749	387017	-107651	192617	1.99	1	
+peacekeeper	3	19	Remington R11 RSASS 7.62x51 marksman rifle	5a367e5dc4a282000e49738f	8x Dogtag BEAR (flea-banned); 8x Dogtag USEC (flea-banned)	24320	74554	209390	50234	185070	8.61	3	dogtag
+jaeger	4	33	Weapon case	59fb023c86f7746d0d4b423c	5x Pistol case; 5x Expeditionary fuel tank (empty)	1339624	557535	1520000	-782089	180376	1.13	1	
+prapor	1	0	Kalashnikov AK-308 7.62x51 assault rifle	689166b6c2d6fa42e7044756	2x AMG-10 hydraulic fluid	244000	130276	423590	-113724	179590	1.74	2	
+ragman	1	1	Rys-T assault helmet (Black)	5f60c74e3b85f6263c145586	2x Memento Server RAM Module	432000	89000	601101	-343000	169101	1.39	5	
+peacekeeper	4	37	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	3x Bottle of Dan Jackiel whiskey; 1x Bottle of Tarkovskaya vodka	156100	113438	322598	-42662	166498	2.07	1	
+peacekeeper	4	37	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	3x Bottle of Dan Jackiel whiskey; 1x Bottle of Tarkovskaya vodka	156100	113357	321930	-42743	165830	2.06	1	
+mechanic	4	40	DS Arms SA58 7.62x51 assault rifle	5b0bbe4e5acfc40dc528a72d	2x NIXXOR lens; 1x LVNDMARK's rat poison	92900	93012	254980	112	162080	2.74	1	
+ragman	4	42	FORT Defender-2 body armor	5e9dacf986f774054d6b89f4	1x Fierce Blow sledgehammer	131000	79450	290579	-51550	159579	2.22	1	
+ragman	4	42	Altyn assault helmet (Olive Drab)	5aa7e276e5b5b000171d0647	3x Round pliers; 1x Hand drill; 3x Pack of nails	180100	84000	339600	-96100	159500	1.89	1	
+ragman	4	42	ANA Tactical M2 plate carrier (OD Green)	5ab8dced86f774646209ec87	10x Dogtag USEC (flea-banned)	15200	47301	171694	32101	156494	11.3	3	dogtag
+ragman	3	27	BNTI Gzhel-K body armor	5ab8e79e86f7742d8b372e78	1x Golden neck chain; 2x Can of Majaica coffee beans	89100	39049	244193	-50051	155093	2.74	3	
+ragman	4	42	Vulkan-5 LShZ-5 bulletproof helmet (Black)	5ca20ee186f774799474abc2	1x Graphics card	295000	73245	449216	-221755	154216	1.52	1	
+prapor	4	36	Kalashnikov AKS-74U 5.45x39 assault rifle	57dc2fa62459775949412633	1x Military COFDM Wireless Signal Transmitter	110000	109414	258620	-586	148620	2.35	1	
+skier	4	38	Saiga-12K 12ga automatic shotgun	674fe9a75e51f1c47c04ec23	1x Inseq gas pipe wrench; 1x Axel parrot figurine; 10x Dundukk sport sunglasses	97900	82024	244320	-15876	146420	2.5	2	
+ref	4	35	BNTI Zhuk body armor (EMR)	5c0e625a86f7742d77340f62	12.55x GP coin (flea-banned)	94125	47076	240444	-47049	146319	2.55	2	
+peacekeeper	2	8	Knight's Armament Company SR-25 7.62x51 marksman rifle	5df8ce05b11454561e39243b	1x Cyclon rechargeable battery	71200	48655	217360	-22545	146160	3.05	1	
+jaeger	2	9	Mr. Holodilnick thermal bag	5c093db286f7740a1b2617e3	10x Can of Hot Rod energy drink; 5x Can of TarCola soda; 5x Can of herring; 5x Can of squash spread	642500	173400	788000	-469100	145500	1.23	1	
+prapor	3	21	VSS Vintorez 9x39 special sniper rifle	57838ad32459774a17445cd2	"1x Ratchet wrench; 1x Gunpowder ""Kite"""	96800	55670	237371	-41130	140571	2.45	1	
+peacekeeper	3	19	HK G28 7.62x51 marksman rifle	6176aca650224f204c1da3fb	1x TerraGroup Labs access keycard	94500	77541	229320	-16959	134820	2.43	1	
+ref	4	35	Atlant Armour Titan Aramid helmet (OD Green)	69ce70a321c1fc42cd01affa	17.35x GP coin (flea-banned)	130125	43728	263084	-86397	132959	2.02	2	
+ref	4	35	Atlant Armour Titan Aramid helmet (MultiCam)	69ce70df606696c00301a760	17.35x GP coin (flea-banned)	130125	43728	263084	-86397	132959	2.02	3	
+peacekeeper	4	37	NFM THOR Integrated Carrier body armor	60a283193cb70855c43a381d	1x SAS drive	64800	64751	187827	-49	123027	2.9	1	
+ragman	4	42	Altyn helmet face shield	5aa7e373e5b5b000137b76f0	6x Dogtag USEC (flea-banned)	9120	33681	132000	24561	122880	14.47	3	dogtag
+mechanic	1	1	PP-19-01 Vityaz 9x19 submachine gun	59984ab886f7743e98271174	1x Roler Submariner gold wrist watch	61100	61068	176815	-32	115715	2.89	1	
+mechanic	2	12	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	2x Chain with Prokill medallion	200000	111239	314810	-88761	114810	1.57	2	
+ragman	4	42	HighCom Trooper TFO body armor (MultiCam)	5c0e655586f774045612eeb2	3x Axel parrot figurine	99000	46500	211472	-52500	112472	2.14	2	
+peacekeeper	3	19	First Spear Siege-R Optimized M.A.S.S. Plate Carrier (Black Division)	68947a4be4bf255d1b0ca746	1x AMG-10 hydraulic fluid	122000	73612	231064	-48388	109064	1.89	1	
+ragman	4	42	FORT Redut-T5 body armor (Smog)	5ca21c6986f77479963115a7	1x Bronze lion figurine	105000	53432	206522	-51568	101522	1.97	2	
+ragman	4	42	IOTV Gen4 body armor (Full Protection Kit, MultiCam)	5b44cd8b86f774503d30cba2	1x VPX Flash Storage Module	116000	50241	217274	-65759	101274	1.87	2	
+ragman	3	27	NFM THOR Concealable Reinforced Vest body armor	609e8540d5c319764c2bc2e9	2x Slim diary	85000	37288	183492	-47712	98492	2.16	2	
+ragman	2	12	NFM THOR Concealable Reinforced Vest body armor	609e8540d5c319764c2bc2e9	2x Slim diary	85000	37288	183492	-47712	98492	2.16	2	
+prapor	4	36	6B43 Zabralo-Sh body armor (EMR)	545cdb794bdc2d3a198b456a	2x Topographic survey maps; 1x Phase control relay	145000	56523	236394	-88477	91394	1.63	3	
+ragman	3	27	Gruppa 99 T30 backpack (MultiCam)	62a1b7fbc30cfa1d366af586	10x Dogtag USEC (flea-banned)	15200	32438	105000	17238	89800	6.91	2	dogtag
+therapist	4	37	Money case	59fb016586f7746d0d4b423a	5x Golden neck chain; 2x Roler Submariner gold wrist watch; 2x Gold skull ring	355700	203082	445000	-152618	89300	1.25	1	
+ref	2	15	5.56x45mm MK 318 Mod 0 (SOST) ammo pack (100 pcs)	6570266bc5d7d4cb4d078594	17.91x GP coin (flea-banned)	134325	716	221340	-133609	87015	1.65	3	
+prapor	3	21	RPK-16 5.45x39 light machine gun	5beed0f50db834001c062b12	"2x Gunpowder ""Kite""; 3x Weapon parts"	99900	48630	184859	-51270	84959	1.85	2	
+mechanic	1	1	HK MP5 9x19 submachine gun (Navy 3 Round Burst)	5926bb2186f7744b1c6c6e60	1x Magnet; 1x NIXXOR lens	55800	33535	138880	-22265	83080	2.49	1	
+peacekeeper	1	1	SIG MPX 9x19 submachine gun	58948c8e86f77409493f7266	5x Dogtag USEC (flea-banned)	7600	24232	90610	16632	83010	11.92	1	dogtag
+peacekeeper	3	19	L3Harris GPNVG-18 night vision goggles	5c0558060db834001b735271	1x Bottle of Fierce Hatchling moonshine	231000	69601	313000	-161399	82000	1.35	1	
+ref	3	25	Crye Precision AirFrame helmet (Old School)	69ce47f01bb66daf5b0d62fd	24.88x GP coin (flea-banned)	186600	43728	266635	-142872	80035	1.43	1	
+jaeger	3	17	FLIR RS-32 2.25-9x 35mm 60Hz thermal riflescope	5d1b5e94d7ad1a2b865a96b0	10x Pack of sugar; 6x Aquamari water bottle with filter	764600	69501	844000	-695099	79400	1.1	1	
+peacekeeper	3	19	IWI UZI PRO Pistol 9x19 submachine gun	6680304edadb7aa61d00cef0	1x BakeEzy cook book	46800	46832	125413	32	78613	2.68	1	
+jaeger	4	33	Remington Model 700 7.62x51 bolt-action sniper rifle	5bfea6e90db834001b7347f3	1x Hand drill; 1x SurvL Survivor Lighter	81600	48645	158320	-32955	76720	1.94	2	
+skier	2	7	Kel-Tec RFB 7.62x51 rifle	5f2a9575926fd9352339381f	3x Pack of oat flakes; 2x Can of RatCola soda	142900	86259	214430	-56641	71530	1.5	3	
+peacekeeper	1	1	S I C C organizational pouch	5d235bb686f77443f4331278	1x Ultralink satellite communication module; 2x IBX Gigachad cryptographic processor	1129000	382500	1200000	-746500	71000	1.06	5	
+ragman	4	42	Crye Precision AVS plate carrier (Ranger Green)	544a5caa4bdc2d1a388b4568	2x Golden neck chain; 1x Tokarev TT-33 7.62x25 TT pistol (Golden) (worn)	73200	47554	142398	-25646	69198	1.95	1	
+ragman	2	12	Interceptor OTV body armor (UCP)	64abd93857958b4249003418	1x Golden rooster figurine	71400	37499	140566	-33901	69166	1.97	2	
+ragman	2	12	6B3TM-01 armored rig (Khaki)	5d5d646386f7742797261fd9	3x Chainlet; 1x Antique teapot	65100	22210	134087	-42890	68987	2.06	1	
+ref	3	25	HighCom Striker ULACH IIIA helmet (Coyote Stripes)	68bee2e876e02b9e340ef113	27.61x GP coin (flea-banned)	207075	46789	276055	-160286	68980	1.33	2	
+ref	3	25	HighCom Striker ULACH IIIA helmet (Winter Mesh Spray)	693be8f650fafa102607aed4	27.61x GP coin (flea-banned)	207075	46789	276055	-160286	68980	1.33	2	
+ref	3	25	HighCom Striker ULACH IIIA helmet (Mesh Spray)	68bee2e0ede5c8489f08e1b5	27.61x GP coin (flea-banned)	207075	46789	276055	-160286	68980	1.33	2	
+prapor	2	6	Metal fuel tank	5d1b36a186f7742523398433	2x Propane tank (5L); 2x Fuel conditioner	197600	24480	266000	-173120	68400	1.35	1	
+prapor	4	36	Kalashnikov AK-12 5.45x39 assault rifle	6499849fc93611967b034949	2x Golden rooster figurine	142800	77656	210920	-65144	68120	1.48	1	
+mechanic	4	40	AR-15 5.56x45 Beta C-Mag 100-round drum magazine	6761765f1f08ed5e8800b7a6	1x RAM stick; 3x Electronic components	141400	20374	209000	-121026	67600	1.48	2	
+ref	3	25	Diamond Age NeoSteel High Cut helmet (Aces)	68a9beecbba00932ed0bc256	23.86x GP coin (flea-banned)	178950	40677	245286	-138273	66336	1.37	3	
+ref	3	25	Diamond Age NeoSteel High Cut helmet (Orange Stains)	68a9be93f260f4e1c2038686	23.86x GP coin (flea-banned)	178950	40677	245286	-138273	66336	1.37	3	
+ragman	4	42	Hexatac HPC Plate Carrier (MultiCam Black)	63737f448b28897f2802b874	3x Roler Submariner gold wrist watch	183300	69499	247200	-113801	63900	1.35	2	
+peacekeeper	3	19	M203 40mm underbarrel grenade launcher	6357c98711fb55120211f7e1	1x Intelligence folder; 3x Electronic components	335500	27900	398000	-307600	62500	1.19	5	
+prapor	3	21	GP-25 Kostyor 40mm underbarrel grenade launcher	62e7e7bbe6da9612f743f1e0	1x Intelligence folder; 2x OFZ 30x165mm shell	287800	22905	350000	-264895	62200	1.22	1	
+ragman	2	12	6B3TM-01 armored rig (Khaki)	5d5d646386f7742797261fd9	2x 6B3TM-01 armored rig (Khaki) (worn)	72800	22210	134087	-50590	61287	1.84	2	
+ref	3	25	HighCom Striker ULACH IIIA helmet (Green Stripes)	68bee2d9af253218c00ebbb4	28.85x GP coin (flea-banned)	216375	46789	276055	-169586	59680	1.28	2	
+ref	3	25	HighCom Striker ULACH IIIA helmet (Sand)	68bee2ccd6da72c13f03db95	28.85x GP coin (flea-banned)	216375	46789	276055	-169586	59680	1.28	2	
+skier	1	1	BNTI Zhuk body armor (Press)	5c0e5edb86f77461f55ed1f7	1x Horse figurine; 1x Pompon hat	37000	19760	89095	-17240	52095	2.41	1	
+ragman	4	42	FORT Redut-M body armor	5ca2151486f774244a3b8d30	2x Battered antique book; 4x Tech manual	208400	76599	260462	-131801	52062	1.25	1	
+ragman	1	1	NPP KlASS Kora-Kulon body armor (Black)	64be79c487d1510151095552	1x Raven figurine	24500	16621	73480	-7879	48980	3.0	1	
+skier	2	7	AK-74 TGP-A 5.45x39 sound suppressor	564caa3d4bdc2d17108b458e	4x Dogtag BEAR (flea-banned)	6080	18850	53800	12770	47720	8.85	4	dogtag
+skier	3	22	Metal fuel tank	5d1b36a186f7742523398433	6x Bottle of Pevko Light beer	218400	24480	266000	-193920	47600	1.22	1	
+mechanic	3	26	FN SCAR-H 7.62x51 assault rifle (FDE)	6165ac306ef05c2ce828ef74	2x Secure magnetic tape cassette; 1x Flat screwdriver (Long)	185200	54991	231890	-130209	46690	1.25	1	
+peacekeeper	2	8	DS Arms SA58 7.62x51 assault rifle	5b0bbe4e5acfc40dc528a72d	3x RAM stick	59700	36705	105580	-22995	45880	1.77	1	
+mechanic	1	1	IWI UZI 9x19 submachine gun	66992b349950f5f4cd06029f	1x Inseq gas pipe wrench	36700	36695	80960	-5	44260	2.21	1	
+peacekeeper	1	1	HK MP5 9x19 submachine gun (Navy 3 Round Burst)	5926bb2186f7744b1c6c6e60	1x ER FULCRUM BAYONET; 2x Bars A-2607 95Kh18 knife	41140	19070	84320	-22070	43180	2.05	2	
+peacekeeper	2	8	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	3x PC CPU; 1x CPU fan	70300	29764	112620	-40536	42320	1.6	1	
+mechanic	3	26	DS Arms SA58 7.62x51 assault rifle	5b0bbe4e5acfc40dc528a72d	8x Weapon parts	168800	71437	210910	-97363	42110	1.25	5	
+jaeger	1	1	Dogtag case	5c093e3486f77430cb02e593	1x Video cassette with the Cyborg Killer movie; 1x Military flash drive	158100	158100	200000	0	41900	1.27	1	
+jaeger	2	9	Factory emergency exit key	5448ba0b4bdc2d02308b456c	1x Factory emergency exit key (1 use left); 3x Iskra ration pack; 1x MRE ration pack	218400	26066	260000	-192334	41600	1.19	1	
+ref	4	35	Atomic Defense CQCM ballistic mask (Demon)	67a5c61c7f52620c5b05b4d8	25.13x GP coin (flea-banned)	188475	54231	230000	-134244	41525	1.22	2	
+mechanic	3	26	Springfield Armory M1A 7.62x51 rifle	5aafa857e5b5b00018480968	8x Wilston cigarettes	87200	52798	128350	-34402	41150	1.47	1	
+mechanic	2	12	Glock 17 9x19 pistol	5a7ae0c351dfba0017554310	2x WD-40 (400ml)	30200	28420	70446	-1780	40246	2.33	2	
+ragman	2	12	UNTAR helmet	5aa7d03ae5b5b00016327db5	2x Anti-fragmentation glasses (worn)	18640	14166	58416	-4474	39776	3.13	3	
+ref	2	15	DevTaс Samurai Menpo Mask	68bee22e79c8186398098e6d	8.88x GP coin (flea-banned)	66600	25119	106000	-41481	39400	1.59	2	
+ref	1	1	DevTaс Samurai Menpo Mask (White)	68bee246ede5c8489f08e1b3	8.88x GP coin (flea-banned)	66600	25119	106000	-41481	39400	1.59	2	
+ref	4	35	Eberlestock F4 Terminator load bearing backpack (Tiger Stripe)	5f5e46b96bdad616ad46d613	25.03x GP coin (flea-banned)	187725	45240	226000	-142485	38275	1.2	2	
+skier	2	7	Kel-Tec RFB 7.62x51 rifle	5f2a9575926fd9352339381f	2x Gas analyzer	52200	29836	88586	-22364	36386	1.7	1	
+peacekeeper	2	8	Springfield Armory M1A 7.62x51 rifle	5aafa857e5b5b00018480968	4x USB Adapter	56000	32751	91384	-23249	35384	1.63	1	
+mechanic	2	12	Mosin 7.62x54R bolt-action rifle (Sniper)	5ae08f0a5acfc408fb1398a1	1x Mosin Rifle sniper carbine stock; 1x Mosin Rifle 7.62x54R 730mm regular barrel; 1x Wilston cigarettes	21580	14273	56220	-7307	34640	2.61	1	
+ragman	2	12	6B47 Ratnik-BSh helmet (EMR cover)	5aa7cfc0e5b5b00015693143	2x Ox bleach	39000	17705	73639	-21295	34639	1.89	5	
+mechanic	2	12	Molot Arms Simonov OP-SKS 7.62x39 carbine	587e02ff24597743df3deaeb	3x Weapon parts	63300	35584	97363	-27716	34063	1.54	2	
+mechanic	2	12	M14 UltiMAK M8 Forward Optic mount	5addbfbb5acfc400194dbcf7	3x Printed circuit board	83100	7619	116000	-75481	32900	1.4	3	
+ref	2	15	Galvion Caiman Hybrid helmet (MultiCam)	68a9b3ca0a9c4f9398032c46	16.25x GP coin (flea-banned)	121875	25660	154754	-96215	32879	1.27	2	
+ref	2	15	Galvion Caiman Hybrid helmet (Mutualist)	68a9b5a5863d2a71fa0494a6	16.25x GP coin (flea-banned)	121875	25660	154754	-96215	32879	1.27	2	
+ref	2	15	Galvion Caiman Hybrid helmet (MultiCam Alpine)	693be003582cc8870b090b41	16.25x GP coin (flea-banned)	121875	25660	154754	-96215	32879	1.27	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Scars)	67a5c5df782ce4655104db14	26.39x GP coin (flea-banned)	197925	54231	230000	-143694	32075	1.16	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (El Día de Muertos)	67a5c657782ce4655104db16	26.39x GP coin (flea-banned)	197925	54231	230000	-143694	32075	1.16	3	
+ref	3	25	Atomic Defense CQCM ballistic mask (Skull)	67a5c6068fcd9fb73f0752cf	26.39x GP coin (flea-banned)	197925	54231	230000	-143694	32075	1.16	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Stop Me)	67a5c5b6dfdf568c9009af66	26.39x GP coin (flea-banned)	197925	54231	230000	-143694	32075	1.16	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Smile)	67a4b71ad3228756b6088ee2	26.39x GP coin (flea-banned)	197925	54231	230000	-143694	32075	1.16	2	
+mechanic	2	12	Glock 17 9x19 pistol	5a7ae0c351dfba0017554310	2x Broken GPhone smartphone; 1x Printed circuit board	54100	36025	85990	-18075	31890	1.59	2	
+skier	2	7	SIG MCX .300 Blackout assault rifle	5fbcc1d9016cce60e8341ab3	1x Broken GPhone X smartphone; 1x Golden 1GPhone smartphone; 2x Broken GPhone smartphone	92100	37813	123220	-54287	31120	1.34	2	
+therapist	2	5	Grizzly medical kit	590c657e86f77412b013051d	1x Gas analyzer; 1x Ultraviolet lamp	37600	14297	68600	-23303	31000	1.82	2	
+therapist	4	37	Ibuprofen painkillers	5af0548586f7743a532b7e99	1x Medical bloodset; 3x Pile of meds	95400	10295	124000	-85105	28600	1.3	1	
+ragman	2	12	6B47 Ratnik-BSh helmet (EMR Arctic cover)	6745895717824b1ec20570a6	2x Ox bleach	39000	17837	66839	-21163	27839	1.71	2	
+ragman	1	1	PACA Soft Armor	5648a7494bdc2d9d488b4583	3x Lower half-mask	29940	13131	55350	-16809	25410	1.85	3	
+ref	4	35	Crye Precision AirFrame Chops (MultiCam)	69cbd3188eeaa243ed09710e	9.95x GP coin (flea-banned)	74625	29837	100000	-44788	25375	1.34	3	
+ref	1	1	Death Shadow mask (Gray)	68a9b852cdf661cc5a0626c9	11.29x GP coin (flea-banned)	84675	26065	110000	-58610	25325	1.3	3	
+ref	3	25	Crye Precision AirFrame Ears (MultiCam)	69cbd32a05c5beb41b0781b3	7.46x GP coin (flea-banned)	55950	24062	80600	-31888	24650	1.44	3	
+peacekeeper	1	1	HK UMP .45 ACP submachine gun	5fc3e272f8b6a877a729eac5	4x Bars A-2607 Damascus knife; 1x ER FULCRUM BAYONET	42980	21137	67350	-21843	24370	1.57	2	
+ragman	1	1	MF-UNTAR body armor	5ab8e4ed86f7742d8e50c7fa	2x Can of Max Energy energy drink	48200	13112	72414	-35088	24214	1.5	1	
+skier	3	22	Kiba Arms Titan ballistic plate	656fa25e94b480b8a500c0e0	2x Strike Cigarettes	22800	10810	45700	-11990	22900	2.0	2	
+ref	2	15	BlackRock chest rig (Khaki)	67ab3f146d7ece17bf0096ff	9.16x GP coin (flea-banned)	68700	27472	91500	-41228	22800	1.33	2	
+ref	3	25	ANA Tactical Alpha chest rig (MultiCam)	67ab3ea96d7ece17bf0096f6	11.26x GP coin (flea-banned)	84450	32161	107000	-52289	22550	1.27	2	
+ref	3	25	ANA Tactical Alpha chest rig (A-TACS AU)	68a85ac615a5769d50029cd9	11.26x GP coin (flea-banned)	84450	32161	107000	-52289	22550	1.27	3	
+mechanic	2	12	Glock 17 9x19 pistol	5a7ae0c351dfba0017554310	2x Magnet	47000	21197	69250	-25803	22250	1.47	2	
+ragman	3	27	Shellback Tactical Banshee plate carrier (A-TACS AU)	639343fce101f4caa40a4ef3	1x Video cassette with the Cyborg Killer movie; 1x Emergency Water Ration	89600	31000	111722	-58600	22122	1.25	1	
+ref	2	15	FALKE LE reflex sight	68a5ab09c44fa287ba0a97b5	12.52x GP coin (flea-banned)	93900	9137	116000	-84763	22100	1.24	3	
+jaeger	3	17	Torrey Pines Logic T12W 30Hz thermal reflex sight	609bab8b455afd752b2e6138	1x Bottle of Pevko Light beer	36400	36381	58500	-19	22100	1.61	1	
+skier	4	38	EOTech Vudu 1-6x24 30mm riflescope	5b3b99475acfc432ff4dcbee	2x Broken GPhone X smartphone	71800	21285	93900	-50515	22100	1.31	1	
+mechanic	3	26	Graphics card	57347ca924597744596b4e71	7x Car battery	273000	100980	295000	-172020	22000	1.08	3	
+mechanic	1	1	SIG MPX 9x19 submachine gun	58948c8e86f77409493f7266	5x DVD drive; 5x Ultraviolet lamp; 2x Weapon parts	202200	79036	223150	-123164	20950	1.1	2	
+jaeger	2	9	Splav Tarzan M22 chest rig (Smog)	5e4abfed86f77406a2713cf7	1x Hunting matches	20800	9600	41600	-11200	20800	2.0	2	
+prapor	3	21	AK-12 5.45x39 sound suppressor	64c196ad26a15b84aa07132f	2x Smoked Chimney drain cleaner	43600	20438	63800	-23162	20200	1.46	2	
+skier	3	22	Hensoldt FF 4-16x56 34mm riflescope	56ea70acd2720b844b8b4594	5x Dogtag USEC (flea-banned)	7600	26776	27500	19176	19900	3.62	1	dogtag
+ref	1	1	26x75mm flare cartridge (Green)	62389aaba63f32501b1b444f	1.25x GP coin (flea-banned)	9375	2795	29000	-6580	19625	3.09	3	
+mechanic	1	1	MP-133 12ga pump-action shotgun	54491c4f4bdc2db1078b4568	2x Pliers Elite; 1x Screwdriver	80900	36229	100070	-44671	19170	1.24	2	
+therapist	2	5	Rye croutons	57347d3d245977448f7b7f61	1x Emelya rye croutons	20500	1595	39600	-18905	19100	1.93	3	
+prapor	3	21	RPK-16 5.45x39 95-round drum magazine	5bed625c0db834001c062946	2x Alkaline cleaner for heat exchangers	39600	16020	58500	-23580	18900	1.48	2	
+ref	3	25	AR-15 Strike Industries GRIDLOK 8.5 inch handguard	68a5dc4eed35a7eac1048ff6	1.23x GP coin (flea-banned)	9225	6266	28100	-2959	18875	3.05	5	
+prapor	3	21	Tokarev AVT-40 7.62x54R automatic rifle	6410733d5dd49d77bd07847e	2x Antique teapot	68400	18704	86856	-49696	18456	1.27	1	
+mechanic	3	26	.300 Blackout CBJ ammo pack (50 pcs)	657023a9126cc4a57d0e17a6	1x Military gyrotachometer	60700	697	79050	-60003	18350	1.3	5	
+peacekeeper	2	8	MSA Gallet TC 800 High Cut combat helmet (Black)	5e4bfc1586f774264f7582d3	1x Topographic survey maps; 1x Damaged hard drive	90500	27060	108214	-63440	17714	1.2	3	
+prapor	1	0	Kalashnikov AKS-74UB 5.45x39 assault rifle	5839a40f24597726f856b511	2x USB Adapter; 1x Malboro Cigarettes	46600	29299	64170	-17301	17570	1.38	2	
+jaeger	1	1	Remington Model 700 7.62x51 bolt-action sniper rifle	5bfea6e90db834001b7347f3	1x Deadlyslob's beard oil	35200	24193	52670	-11007	17470	1.5	1	
+prapor	3	21	Korund-VM ballistic plates (Front)	656f664200d62bcd2e024077	1x Golden egg	34700	16390	52100	-18310	17400	1.5	2	
+mechanic	2	12	AS VAL Rotor 43 pistol grip with buffer tube	5a69a2ed8dc32e000d46d1f1	1x Pack of milk	36400	3690	53200	-32710	16800	1.46	3	
+ragman	3	27	Stich Profi Plate Carrier V2 (Black)	66b6296d7994640992013b17	2x Viibiin sneaker	106400	33098	123039	-73302	16639	1.16	3	
+ref	2	15	Galvion Caiman Hybrid Ballistic Applique (MultiCam Alpine)	693be0ee50fafa102607aebd	12.6x GP coin (flea-banned)	94500	33165	111000	-61335	16500	1.17	2	
+ref	4	35	Galvion Caiman Hybrid Ballistic Applique (Mutualist)	68a9b669fa39b6976e07de96	12.6x GP coin (flea-banned)	94500	33165	111000	-61335	16500	1.17	2	
+ref	4	35	Galvion Caiman Hybrid Ballistic Applique (MultiCam)	68a9b601863d2a71fa0494ae	12.6x GP coin (flea-banned)	94500	33165	111000	-61335	16500	1.17	2	
+prapor	4	36	ASh-12 12.7x55 assault rifle	5cadfbf7ae92152ac412eeef	1x Military circuit board; 1x Bundle of wires	76700	63603	91600	-13097	14900	1.19	1	
+ragman	2	12	LBT-1476A 3Day Pack (Woodland)	618cfae774bb2d036a049e7c	1x Cordura polyamide fabric	26200	14250	40300	-11950	14100	1.54	1	
+peacekeeper	2	8	HK MP5 9x19 X Products X-5 50-round drum magazine	5a351711c4a282000b1521a4	1x Fuel conditioner	40500	6275	54500	-34225	14000	1.35	3	
+jaeger	2	9	Grizzly medical kit	590c657e86f77412b013051d	1x Salty Dog beef sausage; 1x Army crackers	54700	14297	68600	-40403	13900	1.25	2	
+prapor	4	36	ASh-12 12.7x55 assault rifle	5cadfbf7ae92152ac412eeef	2x Bottle of Tarkovskaya vodka	68000	51188	81890	-16812	13890	1.2	2	
+therapist	1	0	Iskra ration pack	590c5d4b86f774784e1b9c45	1x Disposable syringe	26100	9872	39900	-16228	13800	1.53	2	
+skier	3	22	SIG Sauer SRD762-QD 7.62x51 sound suppressor	5fbe760793164a5b6278efc8	1x Raven figurine	24500	24534	38200	34	13700	1.56	1	
+mechanic	4	40	SA58/FAL 7.62x51 X Products X-FAL 50-round drum magazine	5b7bef9c5acfc43d102852ec	1x Broken GPhone smartphone	13200	11832	26500	-1368	13300	2.01	10	
+mechanic	4	40	UZI 9x19 Beta C-Mag 100-round drum magazine	676176a162e0497044079f46	1x Baddie's red beard	26200	6863	39400	-19337	13200	1.5	3	
+prapor	4	36	AK AK-EVO stock	6761779c48fa5c377e06fc3f	1x Bottle of Tarkovskaya vodka	34000	10331	47200	-23669	13200	1.39	5	
+ref	3	25	Gruppa 99 T30 backpack (Black)	628e1ffc83ec92260c0f437f	11.35x GP coin (flea-banned)	85125	32438	97900	-52687	12775	1.15	2	
+ragman	4	42	Altyn helmet face shield	5aa7e373e5b5b000137b76f0	4x Piece of plexiglass	119600	33681	132000	-85919	12400	1.1	3	
+ref	2	15	Wiley X SPEAR ballistic goggles (Black)	69cfe083ce0df53f230f29b0	2.49x GP coin (flea-banned)	18675	6377	30700	-12298	12025	1.64	3	
+prapor	1	0	6B23-1 body armor (EMR)	5c0e5bab86f77461f55ed1f3	1x Propane tank (5L)	58300	18747	70223	-39553	11923	1.2	1	
+ref	1	1	Sunglasses (Deal With It)	68bede896b0736bebc012ad7	0.61x GP coin (flea-banned)	4575	3350	16100	-1225	11525	3.52	3	
+ref	1	1	Shutter glasses (Black)	68d6b3568f9527c33609ce83	0.61x GP coin (flea-banned)	4575	3350	16100	-1225	11525	3.52	3	
+ref	1	1	Shutter glasses (White)	68bede355f1439bc3c0bf814	0.61x GP coin (flea-banned)	4575	3350	16100	-1225	11525	3.52	5	
+ref	1	1	Figley sunglasses	68beded9233f2c935b0eda04	0.63x GP coin (flea-banned)	4725	3350	16100	-1375	11375	3.41	3	
+ref	1	1	Figley sunglasses (Red)	68bedeedd6da72c13f03db93	0.63x GP coin (flea-banned)	4725	3350	16100	-1375	11375	3.41	3	
+ref	1	1	Figley sunglasses (Green)	68bedee076e02b9e340ef111	0.63x GP coin (flea-banned)	4725	3350	16100	-1375	11375	3.41	3	
+mechanic	3	26	Kalashnikov AK-74M 5.45x39 assault rifle	5ac4cd105acfc40016339859	4x Malboro Cigarettes; 1x Military cable	114600	46062	125766	-68538	11166	1.1	4	
+ref	3	25	AR-15 Strike Industries GRIDLOK 11 inch handguard	68a6f3b27279296357007cd7	2.5x GP coin (flea-banned)	18750	6680	29900	-12070	11150	1.59	3	
+ref	3	25	AR-15 Strike Industries GRIDLOK Extension (Yellow)	68a6ff732885e0bbd30bb6f9	1.25x GP coin (flea-banned)	9375	2052	20300	-7323	10925	2.17	5	
+ref	1	1	Hussar mustache	68bedfdd233f2c935b0eda06	0.63x GP coin (flea-banned)	4725	3555	15100	-1170	10375	3.2	2	
+ref	1	1	Wrestling Legend mustache	68bedfa56b0736bebc012ad9	0.63x GP coin (flea-banned)	4725	3555	15100	-1170	10375	3.2	1	
+mechanic	3	26	Degtyarev RPDN 7.62x39 machine gun	65268d8ecb944ff1e90ea385	1x Military circuit board; 1x Cyclon rechargeable battery	117400	34179	127752	-83221	10352	1.09	5	
+peacekeeper	2	8	FN P90 5.7x28 submachine gun	5cc82d76e24e8d00134b4b83	2x Military cable	80400	23101	90150	-57299	9750	1.12	1	
+therapist	3	18	Propital regenerative stimulant injector	5c0e530286f7747fa1419862	2x Bottle of OLOLO Multivitamins	51800	10740	61500	-41060	9700	1.19	3	
+ragman	3	27	ANA Tactical M1 plate carrier (OD Green)	5c0e722886f7740458316a57	2x Bottle of Norvinsky Yadreniy premium kvass (0.6L); 1x Aquamari water bottle with filter	94500	35094	103630	-59406	9130	1.1	3	
+jaeger	2	9	Surv12 field surgical kit	5d02797c86f774203f38e30a	2x Antique vase	88000	29376	96900	-58624	8900	1.1	1	
+peacekeeper	3	19	Ferfrans CRD 5.56x45 Concussion Reduction Device	5f6339d53ada5942720e2dc3	1x WD-40 (400ml)	15100	4342	24000	-10758	8900	1.59	3	
+ref	4	35	Oakley SI M Frame safety glasses (Orange lenses)	67af42942676ade5750b50e8	0.42x GP coin (flea-banned)	3150	2500	12000	-650	8850	3.81	3	
+ref	3	25	Round frame sunglasses (Green lenses)	67af42b38d9ef5c57e0d5126	0.42x GP coin (flea-banned)	3150	2500	12000	-650	8850	3.81	3	
+ref	1	1	Dundukk sport sunglasses (Orange lenses)	67af41dd1eb308667602db4a	0.42x GP coin (flea-banned)	3150	2500	12000	-650	8850	3.81	3	
+ref	1	1	RayBench Aviator glasses (Green lenses)	67af425c2676ade5750b50e6	0.42x GP coin (flea-banned)	3150	2500	12000	-650	8850	3.81	3	
+therapist	1	0	Toothpaste	57347c93245977448d35f6e3	2x Ortodontox toothpaste	27800	982	35600	-26818	7800	1.28	2	
+ragman	1	1	Ushanka ear flap hat	59e7708286f7742cbd762753	1x Bars A-2607 95Kh18 knife	8720	2506	16400	-6214	7680	1.88	3	
+ragman	2	12	Hazard 4 Pillbox backpack (Black)	60a2828e8689911a226117f9	1x Horse figurine	16900	10700	24400	-6200	7500	1.44	1	
+ref	2	15	Cold Fear infrared balaclava (Surpat)	67a9dcbac185de5a4d0c2a06	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	2	15	Neoprene mask (Zombie)	67aaf851bf7609058606a928	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	4	35	Balaclava (Luxury)	67a9cd6ecade15e0f00123b8	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	2	
+ref	2	15	Cold Fear infrared balaclava (SBEU)	67a9dc997faa4210bb0807c6	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Balaclava (Green)	67a9cc9cf05be177170bcd76	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	2	15	Balaclava (Red Oni)	67a9ea39de7fb0f19e077da6	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	3	25	Balaclava (Skull)	67a9e9f09de6826a650ee074	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	2	15	Cold Fear infrared balaclava (DPM Desert)	67a9dccf9de6826a650ee06a	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	3	25	Cold Fear infrared balaclava (Tiger Stripe)	67a9dd619de6826a650ee06c	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	2	15	Lower half-mask (Zombie)	67a5f94e802d287c670bb966	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Cold Fear infrared balaclava (Green)	67a9dc769de6826a650ee066	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	3	25	Lower half-mask (Moss)	67a5f968fafb8efd440694b6	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	3	25	Lower half-mask (MultiCam)	67a5f917dfdf568c9009af6b	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	3	25	Balaclava (Not Nice)	67a9cd381fb22063280728a6	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	2	
+ref	3	25	Cold Fear infrared balaclava (Oak)	67a9dca99de6826a650ee068	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	4	35	Balaclava (White Oni)	67a9ea7e4fb4a4a8a00d282a	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	2	
+ref	3	25	Balaclava (Fear)	67a9ea004fb4a4a8a00d2828	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	3	25	Balaclava (Born to Die)	67a9cd28cade15e0f00123b6	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	2	
+ref	1	1	Lower half-mask (Balaclavas Green)	67a5f9c8fafb8efd440694b8	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Neoprene mask (Lucha Libre)	67aaf84104dca1c82c071cf6	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Balaclava (Yellow Oni)	67a9ea10c185de5a4d0c2a15	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Cold Fear infrared balaclava (MultiCam Tropic)	67a9dce47faa4210bb0807c8	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Balaclava (Red Nose)	67a9e9d04fb4a4a8a00d2826	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	2	15	Lower half-mask (Balaclavas Red)	67a5f9e7f7041a25760dda38	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	2	15	Balaclava (Scars)	67a9ccfff05be177170bcd78	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Lower half-mask (Balaclavas White)	67a5fa01fafb8efd440694ba	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Balaclava (Scratches)	67a9cd18f05be177170bcd7a	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	1	1	Neoprene mask (M90 Desert)	67aaf808bf7609058606a926	0.42x GP coin (flea-banned)	3150	2500	10600	-650	7450	3.37	3	
+ref	4	35	AR-15 Strike Industries GRIDLOK 15 inch handguard	68a6fbb07279296357007ce2	3.81x GP coin (flea-banned)	28575	8030	36000	-20545	7425	1.26	3	
+ragman	2	12	MSA Sordin Supreme PRO-X/L headset	5aa2ba71e5b5b000137b758f	1x Veritas guitar pick	37500	22513	44900	-14987	7400	1.2	2	
+ragman	4	42	FORT Redut-M body armor	5ca2151486f774244a3b8d30	1x Battered antique book; 2x Tech manual	104200	37453	111462	-66747	7262	1.07	2	
+ref	2	15	V40 Mini-Grenade	66dae7cbeb28f0f96809f325	1.2x GP coin (flea-banned)	9000	3208	16000	-5792	7000	1.78	4	
+prapor	1	0	Mosin 7.62x54R bolt-action rifle (Sniper)	5ae08f0a5acfc408fb1398a1	2x D Size battery; 2x AA Battery	63800	19339	70563	-44461	6763	1.11	1	
+ref	3	25	AR-15 Strike Industries GRIDLOK base (Yellow)	68a6fff085a17dc1cb008066	1.24x GP coin (flea-banned)	9300	3530	15800	-5770	6500	1.7	5	
+jaeger	2	9	Nightforce ATACR 7-35x56 34mm riflescope	5aa66be6e5b5b0214e506e97	1x Portable Powerbank; 2x Magnet; 1x Ultraviolet lamp	90300	42142	96800	-48158	6500	1.07	1	
+jaeger	1	1	Scav Vest	572b7adb24597762ae139821	1x Slickers chocolate bar	14100	2099	20200	-12001	6100	1.43	10	
+therapist	1	0	Salewa first aid kit	544fb45d4bdc2dee738b4568	1x PAID AntiRoach spray	25900	7695	32000	-18205	6100	1.24	1	
+skier	2	7	KRISS Vector 9x19 6 inch barrel	5fbbc383d5cb881a7363194a	1x Chainlet	10300	4656	16300	-5644	6000	1.58	3	
+ref	1	1	Cold Fear infrared balaclava (MultiCam Alpine)	6936ff4ec5b365205f082e38	0.63x GP coin (flea-banned)	4725	2500	10600	-2225	5875	2.24	5	
+ref	1	1	Cold Fear infrared balaclava (Typhon)	68beef6ca3433485d30d5ae3	0.63x GP coin (flea-banned)	4725	2500	10600	-2225	5875	2.24	5	
+ref	1	1	Cold Fear infrared balaclava (Alien)	68beef31a3433485d30d5ae1	0.63x GP coin (flea-banned)	4725	2500	10600	-2225	5875	2.24	5	
+mechanic	1	1	Ammunition case	5aafbde786f774389d0cbc0f	"2x Can of thermite; 2x Gunpowder ""Eagle"""	226800	82901	232000	-143899	5200	1.02	1	
+mechanic	2	12	VOG-17 Khattabka improvised hand grenade	5e32f56fcb6d5863cc5e5ee4	1x UZRGM grenade fuze	24700	3692	29700	-21008	5000	1.2	5	
+mechanic	2	12	AR-15 FAB Defense GL-SHOCK buttstock	5a9eb32da2750c00171b3f9c	1x WD-40 (400ml)	15100	4978	19900	-10122	4800	1.32	3	
+mechanic	1	1	Gas analyzer	590a3efd86f77437d351a25b	1x CPU fan	21400	11065	26100	-10335	4700	1.22	1	
+ref	1	1	Work Peak training mask (Gym Duty)	68bee0fac89ccaee060c81d4	0.62x GP coin (flea-banned)	4650	2129	9020	-2521	4370	1.94	3	
+ref	1	1	Work Peak training mask	68bee0ee79c8186398098e6b	0.62x GP coin (flea-banned)	4650	2129	9020	-2521	4370	1.94	3	
+ref	1	1	Work Peak training mask (Yellow)	68bee21213febe37b20e7e11	0.62x GP coin (flea-banned)	4650	2129	9020	-2521	4370	1.94	3	
+ref	1	1	Work Peak training mask (Gray)	68bee1066b0736bebc012adb	0.62x GP coin (flea-banned)	4650	2129	9020	-2521	4370	1.94	3	
+ref	1	1	Work Peak training mask (Sharky)	68bee20bede5c8489f08e1b1	0.62x GP coin (flea-banned)	4650	2129	9020	-2521	4370	1.94	3	
+therapist	2	5	Disposable syringe	5d1b3f2d86f774253763b735	2x AA Battery	22800	4355	26100	-18445	3300	1.14	3	
+therapist	1	0	Bottle of water (0.6L)	5448fee04bdc2dbc018b4567	1x Bottle of hydrogen peroxide	12400	1249	15600	-11151	3200	1.26	2	
+ragman	1	1	Pompon hat	5b4329075acfc400153b78ff	1x Horse figurine	16900	2280	20100	-14620	3200	1.19	10	
+ragman	2	12	LBT-1476A 3Day Pack (MultiCam Alpine)	67458794e21e5d724e066976	1x Cordura polyamide fabric	26200	14250	29100	-11950	2900	1.11	2	
+ref	3	25	AR-15 Daniel Defense Enhanced Collapsible Buttstock (FDE)	6516e971a3d4c6497930b450	1.26x GP coin (flea-banned)	9450	2964	12200	-6486	2750	1.29	3	
+ref	1	1	EFT: ARENA baseball cap	68daab6d1e0a6a3f2f0db279	0.63x GP coin (flea-banned)	4725	1806	7440	-2919	2715	1.57	3	
+ref	2	15	AR-15 Phase5 Universal Mini Stock (Yellow)	698b3592e700c6d632003753	2.49x GP coin (flea-banned)	18675	4224	21300	-14451	2625	1.14	5	
+skier	1	1	SKS 7.62x39 TAPCO 6610 20-round magazine	587df583245977373c4f1129	1x Chainlet	10300	2563	12300	-7737	2000	1.19	3	
+therapist	1	0	Salewa first aid kit	544fb45d4bdc2dee738b4568	1x Emergency Water Ration	30000	7695	32000	-22305	2000	1.07	2	
+ref	3	25	HighCom Striker ULACH IIIA helmet (Black)	5b40e1525acfc4771e1c6611	25.11x GP coin (flea-banned)	188325	46789	190055	-141536	1730	1.01	2	
+ref	3	25	Stark SE-5 Express Forward foregrip	5b057b4f5acfc4771e1bd3e9	3.47x GP coin (flea-banned)	26025	4860	27600	-21165	1575	1.06	3	
+peacekeeper	3	19	AR-15 Ferfrans CQB 5.56x45 muzzle brake	5f6372e2865db925d54f3869	1x WD-40 (100ml)	16100	3780	17400	-12320	1300	1.08	3	
+jaeger	2	9	20/70 Dangerous Game Slug ammo pack (25 pcs)	67657773b83469e4f102dc27	1x Pack of sodium bicarbonate	30200	579	31410	-29621	1210	1.04	4	
+ref	1	1	NPP KlASS Kora-Kulon body armor (Black)	64be79c487d1510151095552	9.64x GP coin (flea-banned)	72300	16621	73480	-55679	1180	1.02	3	
+jaeger	3	17	20/70 TSS Armor Piercing Slug ammo pack (25 pcs)	67657764c832f8c59c016d45	1x Repellent	26900	595	28080	-26305	1180	1.04	3	
+jaeger	3	17	20/70 Flechette ammo pack (25 pcs)	676577166d874f6502106a21	1x Can of white salt	24500	551	25480	-23949	980	1.04	2	
+skier	1	1	Molot Arms VPO-136 Vepr-KM 7.62x39 carbine	59e6152586f77473dc057aa1	1x Salty Dog beef sausage	36300	12274	37216	-24026	916	1.03	3	
+ragman	1	1	Soap	5c13cd2486f774072c757944	1x Awl	13600	1983	14500	-11617	900	1.07	1	
+ref	1	1	Lower half-mask (Skull Santa)	6936fe4a3f4d6dfa3900c33c	0.62x GP coin (flea-banned)	4650	1294	5480	-3356	830	1.18	5	
+ref	1	1	Balaclava (Unicorn)	68a9acd9389d6cb1f90af562	0.63x GP coin (flea-banned)	4725	1294	5480	-3431	755	1.16	5	
+ref	1	1	Balaclava (Zaebtsa)	68a9adc2bc09b91c4f07dbe6	0.63x GP coin (flea-banned)	4725	1294	5480	-3431	755	1.16	5	
+prapor	1	0	PPSh-41 7.62x25 71-round drum magazine	5ea034f65aad6446a939737e	1x Weapon parts	21100	7200	21800	-13900	700	1.03	2	
+ref	1	1	Baseball cap (Zaebtsa Woodland)	6a622ebeace4474db90fc85c	0.94x GP coin (flea-banned)	7050	1875	7730	-5175	680	1.1	3	
+ref	1	1	Baseball cap (Zaebtsa Flecktarn)	69ce8fa8579d5d18300a1fd3	0.94x GP coin (flea-banned)	7050	1875	7730	-5175	680	1.1	5	
+ref	1	1	Baseball cap (Zaebtsa Berezka)	69ce8ea6c5fbc777150faf69	0.94x GP coin (flea-banned)	7050	1875	7730	-5175	680	1.1	5	
+prapor	4	36	6Sh118 raid backpack (EMR)	5df8a4d786f77412672a1e3b	1x Cyclon rechargeable battery; 2x Military gyrotachometer	192600	72000	193000	-120600	400	1.0	1	
+peacekeeper	3	19	Monoclete level III PE ballistic plate	656fad8c498d1b7e3e071da0	1x Press pass (issued for NoiceGuy)	31500	9310	31800	-22190	300	1.01	2	
+ref	1	1	Fit Viper glasses (Straya)	6a83173e350dd848e70feeec	0.82x GP coin (flea-banned)	6150	1300	6260	-4850	110	1.02	3	
+ref	1	1	Fit Viper glasses (Actualbush)	6a8317166a6ba231700536ce	0.82x GP coin (flea-banned)	6150	1300	6260	-4850	110	1.02	3	
+ragman	4	42	Rys-T face shield	5f60c85b58eff926626a60f7	4x Piece of plexiglass; 1x Bolts	148900	39730	149000	-109170	100	1.0	2	
+ref	2	15	DI Optical FC1 Spacer	6985bee16be2752c150e689b	1.25x GP coin (flea-banned)	9375	952	9400	-8423	25	1.0	5	
+jaeger	2	9	26x75mm flare cartridge (Green)	62389aaba63f32501b1b444f	1x Aquapeps water purification tablets	29000	2795	29000	-26205	0	1.0	1	
+jaeger	3	17	Armasight Zeus-Pro 640 2-8x50 30Hz thermal scope	63fc44e2429a8a166c7f61e6	10x Cultist knife	518000	166537	518000	-351463	0	1.0	1	
+mechanic	1	1	Local network hacking device	68e63a53371639e1e4004b6e	1x Wilston cigarettes; 2x Apollo Soyuz cigarettes	48700	14436	48700	-34264	0	1.0	3	
+mechanic	4	40	AK-50 .50 BMG muzzle brake	67d41883f378a36c4706eeb7	1x Gas analyzer	26100	7935	26100	-18165	0	1.0	1	
+mechanic	4	40	AK-50 M-LOK handguard with gas tube	67d417c023ec241bb70d4896	1x Pressure gauge	40300	5652	40300	-34648	0	1.0	1	
+prapor	1	0	PNV-57E night vision goggles	67506ca81f18589016006aa6	2x Apollo Soyuz cigarettes	37800	6225	37800	-31575	0	1.0	3	
+skier	4	38	Cult Locust ballistic plate	656fa8d700d62bcd2e024084	1x Golden rooster figurine	71400	20177	71400	-51223	0	1.0	1	
+therapist	1	0	Model 8230 CS gas grenade (RDA-78)	6a9854955358fa10380b8509	1x Model 8230 CS gas grenade (flea-banned)	18945	0	18945	-18945	0	1.0	3	
+therapist	1	0	Model 8230 CS gas grenade (RDA-68)	6a9854e0788619fe8502a6b7	1x Model 8230 CS gas grenade (flea-banned)	18945	0	18945	-18945	0	1.0	3	
+ragman	4	42	Granit Br4 ballistic plate	65573fa5655447403702a816	1x Wooden clock	74500	19573	74500	-54927	0	1.0	4	
+ragman	4	42	Tasmanian Tiger Trooper 35 backpack (Khaki)	639346cc1c8f182ad90c8972	2x Can of condensed milk; 1x Pack of milk	86000	41382	86000	-44618	0	1.0	2	
+mechanic	4	40	Trijicon REAP-IR thermal scope	5a1eaa87fcdbcb001865f75e	4x Iridium military thermal vision module; 4x Military circuit board; 4x Military power filter	777200	170781	777000	-606419	-200	1.0	1	
+peacekeeper	2	8	M67 hand grenade	58d3db5386f77426186285a0	1x Zibbo lighter	29400	3208	29200	-26192	-200	0.99	8	
+ref	1	1	Revision ShadowStrike tactical glasses (Gray)	69cfc77a596291dd380576e6	1.24x GP coin (flea-banned)	9300	1875	9030	-7425	-270	0.97	5	
+mechanic	4	40	AR-10 7.62x51 X Products X-25 50-round drum magazine	6761770e48fa5c377e06fc3c	1x Awl; 3x TP-200 TNT brick	127300	20086	127000	-107214	-300	1.0	5	
+mechanic	4	40	AK-50 .50 BMG 24 inch barrel	67d4178bffb910d21f04720a	1x Pipe grip wrench; 2x Fuel conditioner	164300	36688	164000	-127612	-300	1.0	1	
+peacekeeper	2	8	SIG Sauer BRAVO4 4x30 scope	57adff4f24597737f373b6e6	1x Bottle of Dan Jackiel whiskey	40700	21724	40400	-18976	-300	0.99	2	
+ref	2	15	DI Optical FC1 sight mount	6985bed26be2752c150e6898	1.25x GP coin (flea-banned)	9375	907	8950	-8468	-425	0.95	5	
+peacekeeper	4	37	AR-15 5.56x45 Magpul PMAG D-60 STANAG 60-round magazine	59c1383d86f774290a37e0ca	3x Gas mask air filter	148500	6935	148000	-141565	-500	1.0	4	
+mechanic	2	12	M1A ProMag Archangel chassis	5addbf175acfc408fb13965b	1x Portable Powerbank	31800	11933	31100	-19867	-700	0.98	3	
+ref	3	25	AR-15 Tyrant Designs MOD Chevron pistol grip (Yellow)	698dac21772d6f3dc00e4284	2.52x GP coin (flea-banned)	18900	3150	17800	-15750	-1100	0.94	5	
+ref	3	25	AR-15 Tyrant Designs MOD Chevron pistol grip (Red)	6985eb089edef67ade080b72	2.52x GP coin (flea-banned)	18900	3150	17800	-15750	-1100	0.94	5	
+mechanic	2	12	Glock 9x19 SGM Tactical 50-round drum magazine	5a718f958dc32e00094b97e7	2x Tube of Poxeram cold welding	21000	3897	19900	-17103	-1100	0.95	2	
+jaeger	2	9	Remington Model 700 7.62x51 bolt-action sniper rifle	5bfea6e90db834001b7347f3	2x Repellent	53800	24193	52670	-29607	-1130	0.98	1	
+prapor	2	6	Serdyukov SR-1MP Gyurza 9x21 pistol	59f98b4986f7746f546d2cef	"1x Gunpowder ""Kite"""	18300	9358	17150	-8942	-1150	0.94	2	
+ref	3	25	AR-15 Daniel Defense Enhanced Collapsible Buttstock (Black)	6516e91f609aaf354b34b3e2	2.51x GP coin (flea-banned)	18825	4185	17000	-14640	-1825	0.9	3	
+ref	3	25	Stich Profi Chest Rig MK2 (Recon, EMR)	69cfbf627eaa38bd240704ad	7.45x GP coin (flea-banned)	55875	16200	54000	-39675	-1875	0.97	3	
+ref	1	1	Cold Fear infrared balaclava (DNC)	69c12d74e0921a7ebc0f0a58	1.25x GP coin (flea-banned)	9375	1727	7310	-7648	-2065	0.78	5	
+ref	1	1	Cold Fear infrared balaclava (Blue Moss)	69c129fe5929f7d94804fe30	1.25x GP coin (flea-banned)	9375	1727	7310	-7648	-2065	0.78	5	
+ref	1	1	Cold Fear infrared balaclava (M90)	69d46480fe02b60eed07a402	1.25x GP coin (flea-banned)	9375	1727	7310	-7648	-2065	0.78	5	
+ref	1	1	Cold Fear infrared balaclava (Kukla)	69c133c82c6b85dee30fab20	1.25x GP coin (flea-banned)	9375	1727	7310	-7648	-2065	0.78	5	
+mechanic	1	1	M870 Magpul MOE handguard	5a788068c5856700137e4c8f	1x Rechargeable battery	11900	3533	9820	-8367	-2080	0.83	3	
+therapist	2	5	Propital regenerative stimulant injector	5c0e530286f7747fa1419862	3x Pack of apple juice	63900	10740	61500	-53160	-2400	0.96	2	
+ragman	3	27	Poyas-A + Poyas-B gear rig	5c0e6a1586f77404597b4965	1x Antique teapot	34200	20662	31800	-13538	-2400	0.93	3	
+ragman	3	27	First Spear Strandhogg plate carrier (Ranger Green)	61bcc89aef0f505f0c6cd0fc	1x Sewing kit; 2x Cordura polyamide fabric; 1x Bottle of Tarkovskaya vodka	112900	34901	110312	-77999	-2588	0.98	2	
+peacekeeper	3	19	KAC PRS/QDC 7.62x51 sound suppressor	5dfa3d2b0dee1b22f862eade	1x Golden rooster figurine	71400	19575	68800	-51825	-2600	0.96	2	
+ref	2	15	OPSMEN Earmor M32 headset (White)	693bb59250fafa102607aeb7	3.73x GP coin (flea-banned)	27975	12283	25200	-15692	-2775	0.9	3	
+ragman	4	42	Vulkan-5 helmet face shield	5ca2113f86f7740b2547e1d2	5x Piece of plexiglass; 1x Bottle of Pevko Light beer	185900	31234	183000	-154666	-2900	0.98	1	
+ragman	4	42	SSO Attack 2 raid backpack (Khaki)	5ab8ebf186f7742d8b372e80	1x Chain with Prokill medallion	100000	43725	96800	-56275	-3200	0.97	1	
+prapor	1	0	Lebedev PL-15 9x19 pistol	602a9740da11d6478d5a06dc	1x Bottle of Tarkovskaya vodka	34000	7564	30730	-26436	-3270	0.9	5	
+jaeger	1	1	Labrys access keycard	679b9819a2f2dd4da9023512	2x Salty Dog beef sausage; 2x Bottle of Tarkovskaya vodka; 1x Bottle of Fierce Hatchling moonshine	371600	61573	368000	-310027	-3600	0.99	2	
+prapor	1	0	Yarygin MP-443 Grach 9x19 pistol	576a581d2459771e7b1bc4f1	1x PC CPU	16300	5701	12662	-10599	-3638	0.78	2	
+therapist	1	0	Slickers chocolate bar	544fb6cc4bdc2d34748b456e	1x Pack of Vita juice	17800	3195	14100	-14605	-3700	0.79	5	
+mechanic	1	1	AR-15 Badger Ordnance Tactical Charging Handle Latch	56ea7165d2720b6e518b4583	1x Wilston cigarettes	10900	1654	6900	-9246	-4000	0.63	3	
+ref	3	25	WARTECH MK3 TV-104 chest rig (Moss)	68a986615db8a4a66404ff9a	8.81x GP coin (flea-banned)	66075	18479	61600	-47596	-4475	0.93	2	
+mechanic	1	1	HK MP7A1 4.6x30 submachine gun	5ba26383d4351e00334c93d9	5x Working LCD; 1x NIXXOR lens	180300	77198	175720	-103102	-4580	0.97	1	
+skier	3	22	Thunder Beast Arms Ultra 5 sound suppressor	5d44064fa4b9361e4f6eb8b5	1x BOSS cap; 2x Leather cap	52200	27900	47500	-24300	-4700	0.91	1	
+peacekeeper	2	8	FN Five-seveN MK2 5.7x28 pistol (FDE)	5d67abc1a4b93614ec50137f	1x Pestily plague mask	60200	12623	55430	-47577	-4770	0.92	3	
+ref	1	1	Baseball cap (Boston)	69ceab1a8562e71bbe063511	0.94x GP coin (flea-banned)	7050	510	2100	-6540	-4950	0.3	5	
+ragman	2	12	Tac-Kek JayPC plate carrier (OD Green)	693fd13aa490096a05028cc8	5x Pack of instant noodles; 1x Can of Hot Rod energy drink	91600	13852	86600	-77748	-5000	0.95	2	
+ragman	4	42	Mystery Ranch Blackjack 50 backpack (MultiCam)	5c0e774286f77468413cc5b2	1x VPX Flash Storage Module	116000	63350	111000	-52650	-5000	0.96	1	
+mechanic	3	26	UZI 9x19 50-round magazine	6699272a3c4fda6471005cc1	1x Tube of Poxeram cold welding	10500	1085	5330	-9415	-5170	0.51	5	
+skier	2	7	Glock .45 ACP KRISS G30 MagEx 30-round magazine	5fb651dc85f90547f674b6f4	1x Strike Cigarettes	11400	1845	6140	-9555	-5260	0.54	6	
+peacekeeper	4	37	Steyr AUG Ase Utra S Series SL7i 5.56x45 sound suppressor	634eba08f69c710e0108d386	3x WD-40 (400ml)	45300	26550	40000	-18750	-5300	0.88	2	
+peacekeeper	4	37	SAPI level III+ ballistic plate	655746010177119f4a097ff7	1x SAS drive	64800	18542	59500	-46258	-5300	0.92	5	
+jaeger	3	17	Magnum Research Desert Eagle L5 .50 AE pistol	669fa3f88abd2662d80eee77	1x Fuel conditioner	40500	22890	35003	-17610	-5497	0.86	1	
+mechanic	1	1	SKS TAPCO Intrafuse chassis	5afd7ded5acfc40017541f5e	1x PC CPU	16300	4153	10800	-12147	-5500	0.66	2	
+peacekeeper	4	37	SilencerCo Saker ASR 556 5.56x45 sound suppressor	60926df0132d4d12c81fd9df	2x Can of TarCola soda; 1x Bottle of Dan Jackiel whiskey	95700	28046	90000	-67654	-5700	0.94	3	
+ref	2	15	Galvion Caiman Hybrid Ballistic Mandible Guard (MultiCam Alpine)	693be056fd3a5c751e00de04	6.29x GP coin (flea-banned)	47175	12250	41100	-34925	-6075	0.87	2	
+ref	3	25	Galvion Caiman Hybrid Ballistic Mandible Guard (Mutualist)	68a9b73bd3a061d8b6058348	6.29x GP coin (flea-banned)	47175	12250	41100	-34925	-6075	0.87	2	
+ref	3	25	Galvion Caiman Hybrid Ballistic Mandible Guard (MultiCam)	68a9b6c8d3a061d8b6058346	6.29x GP coin (flea-banned)	47175	12250	41100	-34925	-6075	0.87	2	
+prapor	2	6	AK-74 5.45x39 6L31 60-round magazine	55d482194bdc2d1d4e8b456b	1x Analog thermometer	28700	8243	22200	-20457	-6500	0.77	6	
+ragman	2	12	Tac-Kek JayPC plate carrier (Black)	693fd1200ec97e98040bd3f9	3x Slickers chocolate bar; 1x Can of Hot Rod energy drink	59900	12575	53300	-47325	-6600	0.89	2	
+peacekeeper	1	1	AR-15 Daniel Defense RIS II 9.5 handguard (Coyote Brown)	55f84c3c4bdc2d5f408b4576	1x Emergency Water Ration	30000	4702	23200	-25298	-6800	0.77	2	
+prapor	1	0	Makarov PM 9x18PM pistol	5448bd6b4bdc2dfc2f8b4569	1x Screw nuts	17300	4178	10370	-13122	-6930	0.6	5	
+ragman	4	42	LBT-1961A Load Bearing Chest Rig (MAS Grey)	5e9db13186f7742f845ee9d3	1x Axel parrot figurine; 2x Can of white salt	82000	19125	75000	-62875	-7000	0.91	2	
+therapist	1	0	Army crackers	5448ff904bdc2d6f028b456e	1x Pile of meds	25800	1225	18400	-24575	-7400	0.71	5	
+skier	2	7	SureFire SOCOM556-MINI MONSTER 5.56x45 sound suppressor	55d6190f4bdc2d87028b4567	1x Video cassette with the Cyborg Killer movie	59600	26100	51700	-33500	-7900	0.87	1	
+ragman	2	12	Tactical fleece beanie (Tan)	5aa2ba19e5b5b00014028f4e	1x Construction measuring tape	13300	2255	5330	-11045	-7970	0.4	4	
+mechanic	2	12	AK Zenit B-30 handguard with B-31S upper handguard rail	5efaf417aeb21837e749c7f2	1x Electronic components	40500	8247	32500	-32253	-8000	0.8	1	
+mechanic	1	1	Glock 17 9x19 pistol	5a7ae0c351dfba0017554310	5x Light bulb	93500	28250	85260	-65250	-8240	0.91	2	
+peacekeeper	4	37	HK MP7A2 4.6x30 submachine gun	5bd70322209c4d00d7167b8f	1x Broken GPhone X smartphone; 1x Portable Powerbank	67700	24216	59293	-43484	-8407	0.88	2	
+jaeger	1	1	Lobaev Arms 30mm scope mount	57c69dd424597774c03b7bbc	1x Ortodontox toothpaste	13900	1961	5350	-11939	-8550	0.38	4	
+therapist	2	5	IFAK individual first aid kit	590c678286f77426c9660122	1x Pack of sodium bicarbonate	30200	9695	21400	-20505	-8800	0.71	3	
+mechanic	1	1	P226 Stainless Elite Wooden pistol grip	5c00076d0db834001d23ee1f	1x Strike Cigarettes	11400	927	2580	-10473	-8820	0.23	3	
+mechanic	1	1	WI-FI Camera	5b4391a586f7745321235ab2	1x Electronic components; 1x Portable Powerbank	72300	15791	63400	-56509	-8900	0.88	4	
+ref	3	25	Stark SE-5 Express Forward foregrip (FDE)	655df24fdf80b12750626d0a	4.39x GP coin (flea-banned)	32925	4680	23800	-28245	-9125	0.72	3	
+jaeger	2	9	Magnum Research Desert Eagle L5 .357 pistol	669fa409933e898cce0c2166	1x Pressure gauge	40300	22510	31143	-17790	-9157	0.77	5	
+skier	2	7	Rotor 43 9x19 sound suppressor	5a9fb739a2750c003215717f	1x Can of Majaica coffee beans	30000	9806	20400	-20194	-9600	0.68	2	
+jaeger	2	9	Bottle of OLOLO Multivitamins	62a0a043cf4a99369e2624a5	2x Pack of Vita juice	35600	12795	25900	-22805	-9700	0.73	2	
+ragman	3	27	Kinda cowboy hat	5aa2b9ede5b5b000137b758b	1x KEKTAPE duct tape	46400	9756	36600	-36644	-9800	0.79	3	
+skier	3	22	VPO-101 Rotor 43 7.62x51 sound suppressor	5f63407e1b231926f2329f15	1x NIXXOR lens; 1x AA Battery	43700	14850	33700	-28850	-10000	0.77	2	
+ragman	3	27	Velocity Systems MPPV Multi-Purpose Patrol Vest (Wolf Grey)	5df8a42886f77412640e2e75	3x Can of condensed milk	74400	21648	64400	-52752	-10000	0.87	3	
+prapor	3	21	SVD SAG MK1 chassis	5dfcd0e547101c39625f66f9	1x Military corrugated tube	32800	7155	22000	-25645	-10800	0.67	3	
+peacekeeper	3	19	Spiritus Systems LV-119 Plate Carrier (Black Division V1)	689479a4a733b1602007e2eb	1x Black Division Team Leader figurine	237000	43176	226034	-193824	-10966	0.95	2	
+therapist	4	37	SJ6 TGLabs combat stimulant injector	5c0e531d86f7747fa23f4d42	2x Bottle of saline solution; 1x Bottle of hydrogen peroxide	113000	14254	102000	-98746	-11000	0.9	1	
+prapor	2	6	RGD-5 hand grenade	5448be9a4bdc2dfd2f8b456a	1x Energy-saving lamp	35000	2892	23900	-32108	-11100	0.68	3	
+mechanic	1	1	M1911A1 NcSTAR trigger guard mount	5ef369b08cef260c0642acaf	1x USB Adapter	14000	1104	2880	-12896	-11120	0.21	3	
+mechanic	4	40	AK-50 dust cover	67d416e19bd76ef20f0e743b	2x Damaged hard drive	84800	4339	73600	-80461	-11200	0.87	1	
+peacekeeper	2	8	Secure container Beta	5857a8b324597729ab0a0e7d	1x 6-STEN-140-M military battery; 3x Iridium military thermal vision module; 3x Virtex programmable processor; 5x Military cable	808400	0	797000	-808400	-11400	0.99	1	
+prapor	2	6	7.62x39mm PS gzh ammo pack (20 pcs)	5649ed104bdc2d3d1c8b458b	1x Malboro Cigarettes	18600	558	6867	-18042	-11733	0.37	5	
+mechanic	2	12	Rotor 43 7.62x39 sound suppressor	5a9fbacda2750c00141e080f	2x Magnet	47000	19845	35000	-27155	-12000	0.74	4	
+ref	2	15	5.45x39mm FMJ ammo pack (30 pcs)	5737330a2459776af32363a1	1.97x GP coin (flea-banned)	14775	479	2759	-14296	-12016	0.19	15	
+mechanic	1	1	SilencerCo Hybrid 46 Direct Thread Mount adapter	59bffc1f86f77435b128b872	1x Screw nuts	17300	1854	5150	-15446	-12150	0.3	3	
+ragman	2	12	Peltor ComTac II headset (OD Green)	5645bcc04bdc2d363b8b4572	2x Classic matches	52000	19025	39800	-32975	-12200	0.77	5	
+mechanic	2	12	AR-15 Daniel Defense RIS II FSP 9.5 handguard (Coyote Brown)	5c9a26332e2216001219ea70	2x CPU fan	42800	7110	30100	-35690	-12700	0.7	4	
+ref	2	15	Haley Strategic D3CRX Chest Harness (Black)	69d37050705756116e0a9037	8.74x GP coin (flea-banned)	65550	15800	52600	-49750	-12950	0.8	3	
+therapist	2	5	Medicine case	5aafbcd986f7745e590fff23	2x Infected tissue sample; 4x Blood sample	890000	243653	877000	-646347	-13000	0.99	1	
+mechanic	1	1	P226 9x19 20-round extended magazine	5c920e902e221644f31c3c99	1x Malboro Cigarettes	18600	1323	5520	-17277	-13080	0.3	5	
+skier	2	7	KRISS Vector Mk.5 modular rail	5fbb978207e8a97d1f0902d3	1x Horse figurine	16900	1056	3300	-15844	-13600	0.2	3	
+skier	2	7	KRISS Vector non-folding stock adapter	5fb655b748c711690e3a8d5a	1x DVD drive	20500	1872	6730	-18628	-13770	0.33	3	
+mechanic	2	12	Health Resort east wing room 328 key	5a0eee1486f77402aa773226	2x CPU fan; 2x Printed circuit board; 4x AA Battery	143800	33660	130000	-110140	-13800	0.9	1	
+ref	2	15	Direct Action Thunderbolt compact chest rig (Ranger Green)	69b11f46f3783ec37c03a116	7.46x GP coin (flea-banned)	55950	12580	41900	-43370	-14050	0.75	3	
+peacekeeper	2	8	SLR-106/AK 5.56x45 Circle 10 30-round magazine	5c0548ae0db834001966a3c2	1x Alkaline cleaner for heat exchangers	19800	1080	5400	-18720	-14400	0.27	10	
+peacekeeper	2	8	ELCAN SpecterDR 1x/4x scope (FDE)	57aca93d2459771f2c7e26db	1x Freeman crowbar	49500	19132	35000	-30368	-14500	0.71	2	
+prapor	1	0	F-1 hand grenade	5710c24ad2720bc3458b45a3	1x Energy-saving lamp	35000	2240	20000	-32760	-15000	0.57	2	
+mechanic	1	1	P226 Stainless Elite pistol slide	5c0009510db834001966907f	1x Pliers	20900	1912	5310	-18988	-15590	0.25	3	
+prapor	1	0	UMTBS 6Sh112 Scout-Sniper chest rig (EMR)	5929a2a086f7744f4b234d43	1x Pack of milk	36400	10711	20600	-25689	-15800	0.57	2	
+prapor	1	0	Stechkin APS 9x18PM machine pistol	5a17f98cfcdbcb0980087290	1x Bolts	29300	6547	13335	-22753	-15965	0.46	3	
+prapor	3	21	Cyclone Shakhin 3.7x thermal scope	67641b461c2eb66ade05dba6	5x Secure Flash drive; 2x Topographic survey maps	190700	132210	174000	-58490	-16700	0.91	1	
+jaeger	4	33	T H I C C Weapon case	5b6d9ce188a4501afc1b2b25	2x Weapon case; 4x Ammunition case; 10x Metal spare parts	4347000	688500	4330000	-3658500	-17000	1.0	1	
+therapist	2	5	Pistol case	567143bf4bdc2d1a0f8b4567	6x Pile of meds; 4x Disposable syringe	259200	5280	242000	-253920	-17200	0.93	1	
+ref	2	15	IRBIS-GUN 30AL Foregrip	6984b690b457c5047e0c01fa	4.99x GP coin (flea-banned)	37425	3937	20000	-33488	-17425	0.53	3	
+therapist	2	5	Adrenaline injector	5c10c8fd86f7743d7d706df3	1x Classic matches; 1x Ultraviolet lamp	37500	16044	19800	-21456	-17700	0.53	1	
+therapist	1	0	Car first aid kit	590c661e86f7741e566b646a	1x Can of humpback salmon	29900	3769	12000	-26131	-17900	0.4	5	
+ragman	4	42	Tasmanian Tiger Plate Carrier MKIII (Coyote Brown)	66b6295a8ca68c6461709efa	3x Veritas guitar pick; 2x Old firesteel	192500	47883	174200	-144617	-18300	0.9	3	
+peacekeeper	1	1	MP9 9x19 30-round magazine	5de8eac42a78646d96665d91	1x Gas analyzer	26100	1845	7690	-24255	-18410	0.29	3	
+prapor	1	0	AK 7.62x39 30-round magazine (issued '55 or later)	59d625f086f774661516605d	1x Pliers	20900	793	2400	-20107	-18500	0.11	4	
+mechanic	1	1	Magpul M-LOK 4.1 inch rail	5b7be4895acfc400170e2dd5	1x D Size battery	20500	755	1950	-19745	-18550	0.1	10	
+therapist	1	0	Analgin painkillers	544fb37f4bdc2dee738b4567	1x Classic matches	26000	2325	7400	-23675	-18600	0.28	10	
+skier	3	22	Lobaev Arms DVL-10 7.62x51 bolt-action sniper rifle	588892092459774ac91d4b11	5x Horse figurine; 1x Antique teapot	118700	49473	99720	-69227	-18980	0.84	1	
+peacekeeper	3	19	AR-15 5.56x45 SureFire MAG5-60 STANAG 60-round magazine	544a37c44bdc2d25388b4567	2x Printed circuit board; 1x Geiger-Muller counter	118900	10239	99800	-108661	-19100	0.84	5	
+ref	2	15	Hazard 4 Takedown sling backpack (MultiCam)	6038d614d10cbf667352dd44	7.5x GP coin (flea-banned)	56250	13555	36900	-42695	-19350	0.66	2	
+ref	1	1	NFM HJELM helmet (Hellhound Grey)	61bca7cda0eae612383adf57	15.02x GP coin (flea-banned)	112650	29065	92724	-83585	-19926	0.82	2	
+prapor	1	0	PP-91-01 Kedr-B 9x18PM submachine gun	57f3c6bd24597738e730fa2f	3x Clin window cleaner	76800	19900	56800	-56900	-20000	0.74	2	
+skier	2	7	12/70 RIP ammo pack (5 pcs)	5c1127d0d174af29be75cf68	1x T-Shaped plug	25500	765	5497	-24735	-20003	0.22	12	
+prapor	2	6	5.45x39mm BT gs ammo pack (30 pcs)	57372c89245977685d4159b1	2x Can of beef stew (Large)	62200	693	41740	-61507	-20460	0.67	2	
+peacekeeper	4	37	Desert Tech MDR 5.56x45 assault rifle	5c488a752e221602b412af63	2x VPX Flash Storage Module; 1x Analog thermometer	260700	113916	239920	-146784	-20780	0.92	1	
+jaeger	2	9	UNV DLOC-IRD sight mount	5a1ead28fcdbcb001912fa9f	4x D Size battery	82000	3002	61200	-78998	-20800	0.75	4	
+prapor	2	6	VSS/VAL 9x39 6L25 20-round magazine (Plum)	57838f9f2459774a150289a0	1x Tech manual	32300	2699	11400	-29601	-20900	0.35	5	
+jaeger	4	33	AI AXMC GTAC AR-type pistol grip adapter	62811e335631d45211793c95	1x Pack of Tarker dried meat	24900	720	3630	-24180	-21270	0.15	5	
+ref	4	35	Diamond Age NeoSteel helmet ballistic mandible (Black)	68a9bf7d9f4c45817b0d83b6	11.29x GP coin (flea-banned)	84675	18925	63400	-65750	-21275	0.75	2	
+ref	4	35	Diamond Age NeoSteel helmet ballistic mandible (Aces)	68a9c0ed6d47c49b700faaf9	11.29x GP coin (flea-banned)	84675	18925	63400	-65750	-21275	0.75	2	
+peacekeeper	1	1	Flyye MBSS backpack (UCP)	544a5cde4bdc2d39388b456b	1x Damaged hard drive	42400	9160	21100	-33240	-21300	0.5	3	
+jaeger	1	1	MP-133 12ga pump-action shotgun	54491c4f4bdc2db1078b4568	1x Pack of Arseniy buckwheat	50800	10825	29380	-39975	-21420	0.58	2	
+prapor	2	6	SV-98 7.62x54R bolt-action sniper rifle	55801eed4bdc2d89578b4588	2x Apollo Soyuz cigarettes; 2x Malboro Cigarettes	75000	19659	53330	-55341	-21670	0.71	2	
+ref	2	15	Vortex Razor AMG UH-1 holographic sight	59f9d81586f7744c7506ee62	7.5x GP coin (flea-banned)	56250	12582	34500	-43668	-21750	0.61	3	
+mechanic	2	12	M14 Leapers UTG 4-Point Locking Deluxe mount	5addbfef5acfc400185c2857	1x Round pliers; 1x Nippers	35000	4709	13200	-30291	-21800	0.38	1	
+prapor	2	6	RPK-16 5.45x39 light machine gun	5beed0f50db834001c062b12	2x Bottle of Tarkovskaya vodka; 3x Can of beef stew (Small)	165800	36752	143819	-129048	-21981	0.87	1	
+prapor	3	21	NPP KlASS Condor glasses	603409c80ca681766b6a0fb2	1x Slim diary	42500	7800	20100	-34700	-22400	0.47	4	
+ragman	2	12	ZSh-1-2M face shield	5aa7e3abe5b5b000171d064d	2x Piece of plexiglass	59800	13447	37200	-46353	-22600	0.62	3	
+mechanic	2	12	.308 ME ammo pack (20 pcs)	68e91494ad87d322fb0497f9	1x Kinda cowboy hat	36600	685	13754	-35915	-22846	0.38	1	
+peacekeeper	2	8	M14 Leapers UTG 4-Point Locking Deluxe mount	5addbfef5acfc400185c2857	1x Weapon parts; 1x WD-40 (100ml)	37200	4709	13200	-32491	-24000	0.35	3	
+ref	3	25	EOTech EXPS3-0 holographic sight (Tan)	558022b54bdc2dac148b458d	7.52x GP coin (flea-banned)	56400	17973	32100	-38427	-24300	0.57	3	
+prapor	4	36	Maska-1SCh face shield (Olive Drab)	5c0919b50db834001b7ce3b9	2x Propane tank (5L)	116600	36125	92000	-80475	-24600	0.79	1	
+prapor	1	0	PP-19-01 Vityaz 9x19 submachine gun	59984ab886f7743e98271174	2x T-Shaped plug	51000	11142	25715	-39858	-25285	0.5	2	
+ragman	3	27	LShZ-2DTM face shield	5d6d3829a4b9361bc8618943	3x Piece of plexiglass	89700	16675	63500	-73025	-26200	0.71	3	
+ref	2	15	5.45x39mm PP gs ammo pack (120 pcs)	57372d1b2459776862260581	13.02x GP coin (flea-banned)	97650	648	70556	-97002	-27094	0.72	3	
+mechanic	1	1	Alpha Dog Alpha 9 9x19 sound suppressor	5a33a8ebc4a282000c5a950d	2x Can of white salt	49000	16496	21900	-32504	-27100	0.45	5	
+prapor	1	0	AK-74 5.45x39 6L18 45-round magazine	564ca9df4bdc2d35148b4569	1x Xenomorph sealing foam	44600	1588	17300	-43012	-27300	0.39	7	
+skier	4	38	.338 Lapua Magnum FMJ ammo pack (20 pcs)	657023ccbfc87b3a3409320a	3x Golden neck chain	87300	1260	59430	-86040	-27870	0.68	1	
+mechanic	4	40	Saiga-12K ver.10 12ga semi-automatic shotgun	576165642459773c7a400233	1x VPX Flash Storage Module; 2x Military gyrotachometer	237400	75054	209420	-162346	-27980	0.88	1	
+peacekeeper	2	8	HK 416 5.56x45 11 inch barrel	5bb20d92d4351e00853263eb	1x Corrugated hose	60300	11582	32300	-48718	-28000	0.54	3	
+mechanic	2	12	IEA Mil-Optics KH/F 34mm one-piece magmount	5c86592b2e2216000e69e77c	2x DVD drive	41000	4080	12900	-36920	-28100	0.31	3	
+ref	2	15	5.7x28mm SS197SR ammo pack (50 pcs)	657025281419851aef03e71b	5.67x GP coin (flea-banned)	42525	517	14382	-42008	-28143	0.34	6	
+ref	2	15	Walker's Razor Slim headset (Woodland)	6a56665a3b664c6b2c0d784a	8.72x GP coin (flea-banned)	65400	17550	36000	-47850	-29400	0.55	2	
+therapist	2	5	42 Signature Blend English Tea	5bc9be8fd4351e00334cae6e	4x Can of Ice Green tea	51200	14154	21700	-37046	-29500	0.42	2	
+ref	2	15	Steiner LAS/TAC 2 tactical flashlight	5b07dd285acfc4001754240d	7.53x GP coin (flea-banned)	56475	9408	26800	-47067	-29675	0.47	5	
+prapor	3	21	SVDS Lynx Arms AK-series pistol grip adapter	6516b129609aaf354b34b3a8	1x Schaman shampoo	31800	585	1950	-31215	-29850	0.06	3	
+ref	2	15	HK MP5 9x19 X Products X-5 50-round drum magazine	5a351711c4a282000b1521a4	11.27x GP coin (flea-banned)	84525	6275	54500	-78250	-30025	0.64	4	
+mechanic	1	1	MP-133 custom plastic forestock with rails	55d45f484bdc2d972f8b456d	1x Damaged hard drive	42400	4117	12000	-38283	-30400	0.28	5	
+mechanic	1	1	Pliers Elite	5af04b6486f774195a3ebb49	1x Pliers; 1x Nippers; 1x Round pliers	55900	14790	25200	-41110	-30700	0.45	2	
+ref	4	35	LBT-1961A Load Bearing Chest Rig (DNC)	69b124822c6ed131290d921f	12.62x GP coin (flea-banned)	94650	19125	63700	-75525	-30950	0.67	3	
+mechanic	1	1	HK UMP .45 ACP submachine gun	5fc3e272f8b6a877a729eac5	1x DVD drive; 1x Damaged hard drive; 2x Capacitors	98300	21137	67350	-77163	-30950	0.69	1	
+jaeger	3	17	MP-155 Ultima thermal camera	606f2696f2cb2e02a42aceb1	2x NIXXOR lens	64600	23585	33600	-41015	-31000	0.52	1	
+peacekeeper	2	8	AR-15 KAC QDC 5.56x45 Flash Suppressor Kit	56ea8180d2720bf2698b456a	2x USB Adapter; 1x Construction measuring tape	41300	2475	10300	-38825	-31000	0.25	1	
+ref	3	25	5.7x28mm SS190 ammo pack (50 pcs)	648986bbc827d4637f01791e	11.76x GP coin (flea-banned)	88200	657	57120	-87543	-31080	0.65	3	
+ref	3	25	Safariland Liberator HP 2.0 Hearing Protection Headset (Black)	69c14efe66c213ea750e1960	9.95x GP coin (flea-banned)	74625	21172	43400	-53453	-31225	0.58	2	
+ref	2	15	7.62x51mm TCW SP ammo pack (20 pcs)	65702566bfc87b3a3409324d	4.85x GP coin (flea-banned)	36375	526	5145	-35849	-31230	0.14	10	
+ref	3	25	Weapon repair kit	5910968f86f77425cf569c32	57.52x GP coin (flea-banned)	431400	31500	400000	-399900	-31400	0.93	2	
+therapist	2	5	Aluminum splint	5af0454c86f7746bf20992e8	2x Disposable syringe	52200	3394	20800	-48806	-31400	0.4	1	
+prapor	1	0	Zhuk-3 ballistic plate (Front)	656f57dc27aed95beb08f628	1x Pack of Grand juice	49300	5092	17800	-44208	-31500	0.36	3	
+therapist	3	18	eTG-change regenerative stimulant injector	5c0e534186f7747fa1419867	4x Schaman shampoo	127200	19293	95200	-107907	-32000	0.75	1	
+mechanic	2	12	Steyr AUG A1 5.56x45 assault rifle	62e7c4fba689e8c9c50dfc38	2x Electronic components; 2x Spark plug	135400	33025	102760	-102375	-32640	0.76	1	
+peacekeeper	2	8	AR-15 5.56x45 10.3 inch barrel	55d35ee94bdc2d61338b4568	2x Broken LCD	66200	9176	33300	-57024	-32900	0.5	1	
+mechanic	1	1	SilencerCo Osprey 9 9x19 sound suppressor	5a32a064c4a28200741e22de	1x Electric drill	65900	17883	32900	-48017	-33000	0.5	2	
+ragman	3	27	Cottage back door key	5a0eb6ac86f7743124037a28	1x Golden rooster figurine; 5x Chainlet	122900	27091	89900	-95809	-33000	0.73	1	
+therapist	2	5	CMS surgical kit	5d02778e86f774203e7dedbe	2x Repellent	53800	14688	20300	-39112	-33500	0.38	1	
+therapist	3	18	SJ1 TGLabs combat stimulant injector	5c0e531286f7747fa54205c2	1x Disposable syringe; 1x Bottle of hydrogen peroxide; 1x Pack of sodium bicarbonate	68700	18305	35200	-50395	-33500	0.51	1	
+peacekeeper	2	8	HK 416 Midwest Industries 9 inch M-LOK handguard	5c6d10fa2e221600106f3f23	1x Propane tank (5L)	58300	5445	24800	-52855	-33500	0.43	3	
+mechanic	1	1	AKS-74U Zenit B-11 handguard	57ffa9f4245977728561e844	2x D Size battery	41000	2337	7480	-38663	-33520	0.18	2	
+ref	3	25	Monoclete level III PE ballistic plate	656fad8c498d1b7e3e071da0	8.72x GP coin (flea-banned)	65400	9310	31800	-56090	-33600	0.49	4	
+prapor	4	36	TOZ KS-23M 23x75mm pump-action shotgun	5e848cc2988a8701445df1e8	1x Corrugated hose; 1x Military corrugated tube	93100	15033	59380	-78067	-33720	0.64	1	
+prapor	4	36	SR-2M Veresk 9x21 submachine gun	62e14904c2699c0ec93adc47	1x Bulbex cable cutter; 1x Pipe grip wrench	149400	35500	115330	-113900	-34070	0.77	4	
+ref	3	25	AK-74 5.45x39 6L31 60-round magazine	55d482194bdc2d1d4e8b456b	7.51x GP coin (flea-banned)	56325	8243	22200	-48082	-34125	0.39	4	
+mechanic	1	1	Remington Model 870 12ga pump-action shotgun	5a7828548dc32e5a9c28b516	2x Portable Powerbank; 4x Weapon parts	148000	42224	113640	-105776	-34360	0.77	1	
+therapist	1	0	Can of pacific saury	5673de654bdc2d180f8b456d	1x Classic matches; 1x Crickent lighter	65400	4363	30200	-61037	-35200	0.46	5	
+mechanic	2	12	HK MP5SD B&T tri-rail ring mount	59c63b4486f7747afb151c1c	1x Tech manual; 1x AA Battery	43700	1576	8010	-42124	-35690	0.18	3	
+prapor	3	21	VSS/VAL 9x39 SR3M.130 30-round magazine	5a9e81fba2750c00164f6b11	4x Pliers	83600	9008	47700	-74592	-35900	0.57	5	
+prapor	3	21	Valday PS-320 1/6x scope	5c0517910db83400232ffee5	2x Bottle of Tarkovskaya vodka	68000	22502	31800	-45498	-36200	0.47	1	
+peacekeeper	2	8	LBT-8005A Day Pack backpack (MultiCam Black)	5e9dcf5986f7746c417435b3	1x Damaged hard drive; 1x DVD drive	62900	11300	26700	-51600	-36200	0.42	4	
+prapor	2	6	MPL-50 entrenching tool	5bead2e00db834001c062938	2x Pompon hat	40200	1708	3700	-38492	-36500	0.09	2	
+mechanic	2	12	Working LCD	5d1b304286f774253763a528	2x Broken LCD	66200	19380	29600	-46820	-36600	0.45	10	
+ref	3	25	TerraGroup Labs access keycard	5c94bbff86f7747ee735c08f	17.5x GP coin (flea-banned)	131250	51000	94500	-80250	-36750	0.72	2	
+mechanic	2	12	HK MP5 9x19 X Products X-5 50-round drum magazine	5a351711c4a282000b1521a4	3x Bundle of wires	91500	6275	54500	-85225	-37000	0.6	3	
+therapist	2	5	Dorm room 114 key	59387a4986f77401cc236e62	1x Bottle of hydrogen peroxide; 1x Bottle of saline solution; 1x Pile of meds	88500	10735	51200	-77765	-37300	0.58	1	
+ref	3	25	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	92.94x GP coin (flea-banned)	697050	110165	658870	-586885	-38180	0.95	1	
+therapist	1	0	Portable bunkhouse key	5938144586f77473c2087145	1x Pack of Vita juice; 1x Pack of milk; 1x Toilet paper	79900	1712	41700	-78188	-38200	0.52	1	
+mechanic	1	1	Glock 17 9x19 pistol	5a7ae0c351dfba0017554310	3x Kinda cowboy hat	109800	21465	71490	-88335	-38310	0.65	2	
+jaeger	1	1	CMS surgical kit	5d02778e86f774203e7dedbe	1x Nippers; 1x Wrench	58700	14688	20300	-44012	-38400	0.35	2	
+mechanic	4	40	M14 7.62x51 X Products X-14 50-round drum magazine	5addccf45acfc400185c2989	1x Geiger-Muller counter	63500	8460	24900	-55040	-38600	0.39	5	
+prapor	3	21	9x39mm SPP gs ammo pack (8 pcs)	5c12619186f7743f871c8a32	2x Insulating tape	49000	648	10340	-48352	-38660	0.21	50	
+jaeger	3	17	Trijicon REAP-IR scope eyecup	5a1eacb3fcdbcb09800872be	1x Crickent lighter	39400	160	560	-39240	-38840	0.01	3	
+mechanic	4	40	SOK-12 12ga MaxRounds Powermag 20-round drum magazine	5cf8f3b0d7f00c00217872ef	4x Round pliers	83600	11250	44300	-72350	-39300	0.53	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Toxic)	68a9a0b01696fb8c1e0ee9cc	26.31x GP coin (flea-banned)	197325	37401	158000	-159924	-39325	0.8	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Demonic Face)	68a9a15d73d52d47830759c9	26.31x GP coin (flea-banned)	197325	37401	158000	-159924	-39325	0.8	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Crash Tested)	68a9a1223e1ee5a70504c126	26.31x GP coin (flea-banned)	197325	37401	158000	-159924	-39325	0.8	2	
+ref	3	25	Atomic Defense CQCM ballistic mask (Loui Peeton)	68a9a04373d52d47830759c7	26.31x GP coin (flea-banned)	197325	37401	158000	-159924	-39325	0.8	2	
+jaeger	2	9	Nightforce Magmount 34mm ring scope mount	5aa66a9be5b5b0214e506e89	1x Propane tank (5L)	58300	4564	18700	-53736	-39600	0.32	3	
+ref	4	35	AR-15 5.56x45 Magpul PMAG D-60 STANAG 60-round magazine	59c1383d86f774290a37e0ca	25.02x GP coin (flea-banned)	187650	6935	148000	-180715	-39650	0.79	2	
+prapor	1	0	BelOMO PSO-1M2-1 4x24 scope	576fd4ec2459777f0b518431	2x Spark plug	54400	9496	14700	-44904	-39700	0.27	5	
+ref	4	35	LBT-1961A Load Bearing Chest Rig (AOR1)	68bee2b431902bb4d90c3a2a	16.25x GP coin (flea-banned)	121875	24500	81600	-97375	-40275	0.67	3	
+ref	2	15	DI Optical FC1 reflex sight	6985bebd812f88c79b0eed3b	8.72x GP coin (flea-banned)	65400	8093	24900	-57307	-40500	0.38	5	
+jaeger	1	1	Kiba Arms SPRM rail mount for pump-action shotguns	55d48a634bdc2d8b2f8b456a	1x Classic matches; 1x Apollo Soyuz cigarettes	44900	1576	4300	-43324	-40600	0.1	4	
+ref	2	15	Safariland Liberator HP 2.0 Hearing Protection Headset (MultiCam Black)	69c14fa8b33aad3beb036878	11.22x GP coin (flea-banned)	84150	21172	43400	-62978	-40750	0.52	2	
+therapist	1	0	Can of humpback salmon	57347d5f245977448b40fa81	2x Toothpaste	71200	5027	29900	-66173	-41300	0.42	3	
+ref	3	25	RPK-16 5.45x39 95-round drum magazine	5bed625c0db834001c062946	13.35x GP coin (flea-banned)	100125	16020	58500	-84105	-41625	0.58	2	
+ref	4	35	5.56x45mm M855A1 ammo pack (50 pcs)	657024e3c5d7d4cb4d07856a	18.25x GP coin (flea-banned)	136875	769	94860	-136106	-42015	0.69	3	
+jaeger	2	9	Pack of sugar	59e3577886f774176a362503	5x Emelya rye croutons	102500	10959	60200	-91541	-42300	0.59	1	
+ref	2	15	Expeditionary fuel tank	5d1b371186f774253763a656	18.75x GP coin (flea-banned)	140625	25500	98200	-115125	-42425	0.7	1	
+ref	3	25	Peltor TEP-300 tactical earplug (Coyote Brown)	68bf405779c8186398099017	18.77x GP coin (flea-banned)	140775	19025	98000	-121750	-42775	0.7	3	
+ref	4	35	.45 ACP AP ammo pack (50 pcs)	6489879db5a2df1c815a04ef	16.79x GP coin (flea-banned)	125925	751	83130	-125174	-42795	0.66	2	
+jaeger	3	17	Mosin Rifle Bramit 7.62x54R sound suppressor	5b86a0e586f7745b600ccb23	2x Iskra ration pack	79800	18563	36500	-61237	-43300	0.46	3	
+ref	3	25	Metal fuel tank	5d1b36a186f7742523398433	41.28x GP coin (flea-banned)	309600	24480	266000	-285120	-43600	0.86	5	
+mechanic	1	1	Tokarev TT-33 7.62x25 TT pistol	571a12c42459771f627b58a0	1x Bundle of wires; 2x Capacitors	65900	8989	22160	-56911	-43740	0.34	2	
+prapor	3	21	RSh-12 12.7x55 revolver	633ec7c2a6918cb895019c6c	1x Military cable; 5x AA Battery	97200	17254	52300	-79946	-44900	0.54	2	
+ref	1	1	BNTI Kirasa-N body armor (Green)	67ab2f28dafe3b22670c9116	13.69x GP coin (flea-banned)	102675	12486	57682	-90189	-44993	0.56	2	
+therapist	1	0	CALOK-B hemostatic applicator	5e8488fa988a8701445df1e4	2x Pack of screws	64400	2330	19000	-62070	-45400	0.3	2	
+skier	2	7	Hexagon 12K 12ga sound suppressor	59c0ec5b86f77435b128bfca	1x Wooden clock	74500	10367	28900	-64133	-45600	0.39	2	
+jaeger	1	1	Metal fuel tank	5d1b36a186f7742523398433	8x Classic matches; 5x Hunting matches	312000	24480	266000	-287520	-46000	0.85	1	
+prapor	3	21	SVDS custom cut dust cover	5dfce88fe9dc277128008b2e	1x Phase control relay	48800	652	2180	-48148	-46620	0.04	3	
+jaeger	2	9	Schmidt & Bender PM II 1-8x24 30mm riflescope	617151c1d92c473c770214ab	2x Pack of Arseniy buckwheat	101600	24240	54300	-77360	-47300	0.53	2	
+ref	3	25	.300 Blackout CBJ ammo pack (50 pcs)	657023a9126cc4a57d0e17a6	16.86x GP coin (flea-banned)	126450	697	79050	-125753	-47400	0.63	3	
+prapor	1	0	Kalashnikov AKM 7.62x39 assault rifle	59d6088586f774275f37482f	3x Can of beef stew (Small)	97800	17874	49295	-79926	-48505	0.5	1	
+ref	3	25	Atomic Defense CQCM ballistic mask (Blasted Ice)	6936ff8734029a096c06f95a	27.55x GP coin (flea-banned)	206625	37401	158000	-169224	-48625	0.76	3	
+mechanic	1	1	Armasight Vulcan MG 3.5x Bravo night vision scope	5b3b6e495acfc4330140bd88	1x Electric drill; 1x Broken GPhone smartphone	79100	22536	29700	-56564	-49400	0.38	5	
+peacekeeper	3	19	KAC QDSS NT4 5.56x45 sound suppressor (Black)	57da93632459771cb65bf83f	1x Can of humpback salmon; 1x Can of condensed milk; 1x Toilet paper	80400	21470	30400	-58930	-50000	0.38	5	
+ref	4	35	AAC 762-SDN-6 multi-caliber sound suppressor	5a34fe59c4a282000b1521a2	13.8x GP coin (flea-banned)	103500	30296	51500	-73204	-52000	0.5	2	
+mechanic	1	1	M870 Magpul SGA polymer stock	5a78813bc5856700186c4abe	2x AA Battery; 2x D Size battery	63800	4283	11200	-59517	-52600	0.18	3	
+mechanic	3	26	TerraGroup Labs access keycard	5c94bbff86f7747ee735c08f	1x Bulbex cable cutter; 1x Pipe grip wrench	149400	51000	94500	-98400	-54900	0.63	2	
+ragman	4	42	Crye Precision JPC Plate Carrier (MultiCam)	693fd0e9deee848f70054999	2x Wooden clock; 1x Roler Submariner gold wrist watch	210100	57347	153800	-152753	-56300	0.73	1	
+peacekeeper	2	8	Avon M53A1 gas mask	689b880fff8b4adc420f5b56	1x DesmondPilak CD; 1x Walker's XCEL 500BT Digital headset	70400	3193	13500	-67207	-56900	0.19	2	
+mechanic	3	26	RPK-16 5.45x39 light machine gun	5beed0f50db834001c062b12	8x Capacitors; 2x Weapon parts	183800	32610	126359	-151190	-57441	0.69	2	
+therapist	1	0	Key case	67d3ed3271c17ff82e0a5b0b	2x Gingy keychain; 2x WZ Wallet; 1x 6-STEN-140-M military battery	373800	252960	316000	-120840	-57800	0.85	1	
+ref	4	35	LBT-1961A Load Bearing Chest Rig (MultiCam)	69cfc2d7a9102bdca0080070	16.26x GP coin (flea-banned)	121950	19125	63700	-102825	-58250	0.52	3	
+ragman	1	1	GSSh-01 active headset	5b432b965acfc47a8774094e	3x Toilet paper	77100	8028	18300	-69072	-58800	0.24	2	
+mechanic	2	12	AR-15 5.56x45 10.3 inch barrel	55d35ee94bdc2d61338b4568	3x Malboro Cigarettes; 2x Apollo Soyuz cigarettes	93600	9176	33300	-84424	-60300	0.36	3	
+ref	2	15	SwampFox Justice reflex sight	68a5ac69b55a6b93c20a2bc7	12.52x GP coin (flea-banned)	93900	10730	33100	-83170	-60800	0.35	3	
+ref	2	15	MSA Gallet TC 800 High Cut combat helmet (Black)	5e4bfc1586f774264f7582d3	22.55x GP coin (flea-banned)	169125	27060	108214	-142065	-60911	0.64	2	
+jaeger	4	33	Leupold Mark 5HD 5-25x56mm 35mm riflescope (FDE)	676175789dcee773150c6925	2x Jar of pickles	123600	49213	62300	-74387	-61300	0.5	5	
+jaeger	4	33	Vortex Razor HD Gen.2 1-6x24 30mm riflescope	618ba27d9008e4636a67f61d	5x Fuel conditioner	202500	34560	141000	-167940	-61500	0.7	1	
+therapist	1	0	Tarcone Director's office key	5780d0532459777a5108b9a2	1x Can of Ice Green tea; 2x Army crackers; 1x Can of squash spread	86200	10764	24700	-75436	-61500	0.29	1	
+mechanic	2	12	SilencerCo Hybrid 46 multi-caliber sound suppressor	59bffbb386f77435b379b9c2	3x Bundle of wires; 2x Capacitors	126900	31320	64700	-95580	-62200	0.51	3	
+prapor	2	6	Kalashnikov AK-74M 5.45x39 assault rifle	5ac4cd105acfc40016339859	5x Apollo Soyuz cigarettes	94500	16165	32026	-78335	-62474	0.34	2	
+mechanic	4	40	TerraGroup Labs keycard (Black)	5c1d0f4986f7744bb01837fa	5x 6-STEN-140-M military battery; 8x Cyclon rechargeable battery; 2x UHF RFID Reader; 1x Secure magnetic tape cassette	1853500	382500	1790000	-1471000	-63500	0.97	1	
+mechanic	1	1	L3Harris AN/PVS-14 night vision monocular	57235b6f24597759bf5a30f1	2x Broken GPhone smartphone; 3x Broken LCD	125700	44136	62100	-81564	-63600	0.49	1	
+ref	4	35	AK-74 Hexagon Wafflemaker 5.45x39 sound suppressor	615d8f8567085e45ef1409ca	16.31x GP coin (flea-banned)	122325	42750	58700	-79575	-63625	0.48	2	
+jaeger	3	17	Goshan cash register key	5ad7247386f7747487619dc3	6x Toilet paper; 5x Repellent; 2x SurvL Survivor Lighter; 2x Pack of chlorine	356100	7869	292000	-348231	-64100	0.82	1	
+ref	4	35	Champion's helmet	68bee28f79c8186398098e6f	42.63x GP coin (flea-banned)	319725	43502	255480	-276223	-64245	0.8	1	
+jaeger	3	17	OLI logistics department office key	5ad5cfbd86f7742c825d6104	4x Hunting matches; 2x SurvL Survivor Lighter; 1x Dry fuel	142000	39281	77500	-102719	-64500	0.55	1	
+therapist	3	18	Health Resort west wing office room 112 key	5a0dc95c86f77452440fc675	4x Pile of meds	103200	38260	38700	-64940	-64500	0.38	1	
+jaeger	2	9	Burris FullField TAC30 1-4x24 30mm riflescope	5b2388675acfc4771e1be0be	3x Bottle of Norvinsky Yadreniy premium kvass (0.6L)	101100	15104	36500	-85996	-64600	0.36	1	
+mechanic	1	1	Audio recorder	6526909b539ee574cb624991	1x Capacitors; 1x Magnet; 1x Printed circuit board	68900	0	3422	-68900	-65478	0.05	5	
+mechanic	1	1	20x1mm toy gun	66015072e9f84d5680039678	1x Tetriz portable game console	101000	11455	34880	-89545	-66120	0.35	10	
+ragman	2	12	ANA Tactical Alpha chest rig (Olive Drab)	592c2d1a86f7746dbe2af32a	5x Duct tape; 1x Alkaline cleaner for heat exchangers	125300	21440	58000	-103860	-67300	0.46	1	
+therapist	1	0	Bottle of OLOLO Multivitamins	62a0a043cf4a99369e2624a5	5x Apollo Soyuz cigarettes	94500	12795	25900	-81705	-68600	0.27	5	
+ref	4	35	6.8x51mm SIG FMJ ammo pack (20 pcs)	67600a42b32eb5d23e0eb459	15.05x GP coin (flea-banned)	112875	688	44100	-112187	-68775	0.39	3	
+jaeger	4	33	S I C C organizational pouch	5d235bb686f77443f4331278	12x Paracord; 15x Duct tape; 15x Insulating tape; 15x Pack of nails	1272000	382500	1200000	-889500	-72000	0.94	1	
+therapist	2	5	Health Resort west wing room 221 key	5a0ee37f86f774023657a86f	8x Pack of chlorine	152800	45900	79900	-106900	-72900	0.52	1	
+mechanic	3	26	DS Arms SA58 7.62x51 assault rifle	5b0bbe4e5acfc40dc528a72d	12x Weapon parts	253200	63971	178380	-189229	-74820	0.7	1	
+mechanic	2	12	AK 7.62x39 ProMag AK-A-16 73-round drum magazine	5c6175362e221600133e3b94	6x T-Shaped plug	153000	18720	78000	-134280	-75000	0.51	1	
+ref	4	35	12.7x55mm PS12B (10 pcs)	648983d6b5a2df1c815a04ec	12.5x GP coin (flea-banned)	93750	855	17490	-92895	-76260	0.19	3	
+ref	2	15	12.7x55mm PS12 ammo pack (10 pcs)	6570241bcfc010a0f50069f5	11.19x GP coin (flea-banned)	83925	612	5390	-83313	-78535	0.06	12	
+prapor	2	6	Dorm room 303 key	593aa4be86f77457f56379f8	2x Zibbo lighter; 2x D Size battery	99800	3787	21200	-96013	-78600	0.21	1	
+ref	1	1	Extreme cold weather face mask	69412e1d0045b2176002e4eb	12.45x GP coin (flea-banned)	93375	3193	13500	-90182	-79875	0.14	3	
+ref	1	1	BNTI Zhuk body armor (Press)	5c0e5edb86f77461f55ed1f7	22.53x GP coin (flea-banned)	168975	19760	89095	-149215	-79880	0.53	2	
+prapor	2	6	Kalashnikov AK-74 5.45x39 assault rifle	5bf3e03b0db834001d2c4a9c	2x Toilet paper; 2x Toothpaste	122600	14572	38362	-108028	-84238	0.31	1	
+ragman	3	27	Altyn helmet face shield	5aa7e373e5b5b000137b76f0	3x Altyn helmet face shield (worn)	217800	33681	132000	-184119	-85800	0.61	3	
+ref	4	35	7.62x39mm BP gzh ammo pack (20 pcs)	64acea16c4eda9354b0226b0	19.62x GP coin (flea-banned)	147150	949	61110	-146201	-86040	0.42	3	
+ref	4	35	SWORD International Mk-18 .338 LM marksman rifle	5fc22d7c187fea44d52eda44	1x Lega Medal (flea-banned); 80x GP coin (flea-banned)	750000	199497	663140	-550503	-86860	0.88	1	
+mechanic	1	1	Toolset	590c2e1186f77425357b6124	1x Pliers; 1x Screwdriver; 1x Wrench; 1x Insulating tape; 1x Construction measuring tape	133800	15810	45000	-117990	-88800	0.34	2	
+ref	4	35	9x39mm SP-6 gs ammo pack (20 pcs)	657025dabfc87b3a34093256	17.14x GP coin (flea-banned)	128550	864	39480	-127686	-89070	0.31	5	
+prapor	2	6	6Kh5 Bayonet	5bffdc370db834001d23eca8	2x Aquamari water bottle with filter; 1x Gas mask air filter	103700	13459	14600	-90241	-89100	0.14	2	
+ref	3	25	7.62x51mm M80 ammo pack (20 pcs)	65702558cfc010a0f5006a25	15.32x GP coin (flea-banned)	114900	648	24360	-114252	-90540	0.21	2	
+mechanic	2	12	Springfield Armory M1A 7.62x51 rifle	5aafa857e5b5b00018480968	8x Insulating tape	196000	42528	104424	-153472	-91576	0.53	3	
+therapist	2	5	Tarcone Director's office key	5780d0532459777a5108b9a2	4x Golden neck chain	116400	10764	24700	-105636	-91700	0.21	1	
+ref	3	25	Stich Profi Plate Carrier V2 (MARPAT Woodland)	68a99207aa809946e507c2f6	24.23x GP coin (flea-banned)	181725	17020	89039	-164705	-92686	0.49	3	
+therapist	4	37	Pack of sugar	59e3577886f774176a362503	6x Pile of meds	154800	10959	60200	-143841	-94600	0.39	2	
+therapist	2	5	Document case	590c60fc86f77412b13fddcf	1x Cat figurine; 1x Bronze lion figurine; 4x Horse figurine	211300	85409	116000	-125891	-95300	0.55	1	
+mechanic	2	12	ELCAN SpecterDR 1x/4x scope (FDE)	57aca93d2459771f2c7e26db	2x SSD drive; 1x Flat screwdriver (Long)	132800	19132	35000	-113668	-97800	0.26	1	
+mechanic	2	12	Remington Model 700 7.62x51 bolt-action sniper rifle	5bfea6e90db834001b7347f3	2x Military cable; 5x Energy-saving lamp	255400	73070	155870	-182330	-99530	0.61	1	
+ref	3	25	Stich Profi Plate Carrier V2 (A-TACS FG)	69cfff5920eac4535609a008	25.4x GP coin (flea-banned)	190500	17520	90739	-172980	-99761	0.48	2	
+therapist	2	5	Expeditionary fuel tank	5d1b371186f774253763a656	4x Pack of Arseniy buckwheat	203200	25500	98200	-177700	-105000	0.48	1	
+peacekeeper	2	8	Health Resort east wing room 306 key	5a145d4786f7744cbb6f4a12	1x SAS drive; 3x Morphine injector; 1x Diary	147800	28060	42200	-119740	-105600	0.29	1	
+ref	4	35	SOK-12 12ga MaxRounds Powermag 20-round drum magazine	5cf8f3b0d7f00c00217872ef	20x GP coin (flea-banned)	150000	11250	44300	-138750	-105700	0.3	2	
+ref	3	25	9x21mm BT ammo pack (30 pcs)	6489875745f9ca4ba51c4808	17.24x GP coin (flea-banned)	129300	701	23559	-128599	-105741	0.18	3	
+jaeger	1	1	MP-153 12ga semi-automatic shotgun	56dee2bdd2720bc8328b4567	2x Wrench; 2x Screwdriver	150200	13335	43930	-136865	-106270	0.29	3	
+mechanic	2	12	RSP-30 reactive signal cartridge (Blue)	66d98233302686954b0c6f81	1x Pipe grip wrench; 1x Inseq gas pipe wrench	120000	0	10000	-120000	-110000	0.08	3	
+ref	3	25	Kalashnikov AK-12 5.45x39 assault rifle	6499849fc93611967b034949	77.4x GP coin (flea-banned)	580500	71850	464780	-508650	-115720	0.8	1	
+ref	2	15	Interceptor OTV body armor (Woodland)	68a89942431252e29a02dbf6	28.82x GP coin (flea-banned)	216150	20245	100066	-195905	-116084	0.46	3	
+jaeger	3	17	ZiD SP-81 26x75 signal pistol	620109578d82e67e7911abf2	"3x Makarov PM (t) 9x18PM pistol (worn); 2x Tokarev TT-33 7.62x25 TT pistol (worn); 1x Gunpowder ""Eagle"""	134152	4445	17100	-129707	-117052	0.13	1	
+peacekeeper	3	19	Intelligence folder	5c12613b86f7743bbe2c3f76	4x Diary; 4x Slim diary; 1x Topographic survey maps	331700	24840	214000	-306860	-117700	0.65	1	
+mechanic	1	1	Glock 17 9x19 pistol	5a7ae0c351dfba0017554310	5x Damaged hard drive	212000	34624	94230	-177376	-117770	0.44	5	
+skier	4	38	Lobaev Arms DVL-10 7.62x51 bolt-action sniper rifle	588892092459774ac91d4b11	4x Metal spare parts; 2x Can of thermite	251000	47448	131590	-203552	-119410	0.52	1	
+ref	3	25	Radian Weapons Model 1 FA 5.56x45 assault rifle	6895bb82c4519957df062f82	83.61x GP coin (flea-banned)	627075	80674	506710	-546401	-120365	0.81	1	
+ragman	1	1	Labrys access keycard	679b9819a2f2dd4da9023512	8x Golden neck chain; 4x Paracord; 4x Sewing kit; 2x Ox bleach	489800	61573	368000	-428227	-121800	0.75	1	
+ref	4	35	NPP KlASS Korund-VM body armor (Kamysh)	68a97093431252e29a02dc06	32.77x GP coin (flea-banned)	245775	24214	119707	-221561	-126068	0.49	1	
+prapor	3	21	Tokarev SVT-40 7.62x54R rifle	643ea5b23db6f9f57107d9fd	1x GreenBat lithium battery; 2x Rechargeable battery	204800	25154	76506	-179646	-128294	0.37	1	
+ref	3	25	HighCom Trooper TFO body armor (MultiCam)	5c0e655586f774045612eeb2	45.42x GP coin (flea-banned)	340650	46500	211472	-294150	-129178	0.62	3	
+ref	1	1	PP-19-01 Vityaz 9x19 submachine gun	59984ab886f7743e98271174	41.22x GP coin (flea-banned)	309150	61068	176815	-248082	-132335	0.57	1	
+ref	3	25	First Spear Strandhogg plate carrier (ABUPAT)	68a85ab8ef22d08bf401fa68	30.4x GP coin (flea-banned)	228000	18059	94512	-209941	-133488	0.41	3	
+ref	4	35	Hexatac HPC Plate Carrier (MultiCam)	67ab2eecfe82855dcc0f2af6	24.7x GP coin (flea-banned)	185250	15699	47800	-169551	-137450	0.26	2	
+jaeger	4	33	Armasight Zeus-Pro 640 2-8x50 30Hz thermal scope	63fc44e2429a8a166c7f61e6	1x LEDX Skin Transilluminator	657000	166537	518000	-490463	-139000	0.79	1	
+ref	4	35	7.62x51mm M61 ammo pack (20 pcs)	6570254fcfc010a0f5006a22	27.38x GP coin (flea-banned)	205350	990	66150	-204360	-139200	0.32	2	
+ref	4	35	7.62x54mm R BT gzh ammo pack (20 pcs)	65702572c5d7d4cb4d078576	27.39x GP coin (flea-banned)	205425	981	65100	-204444	-140325	0.32	2	
+ref	3	25	Crye Precision AVS plate carrier (MultiCam)	67ab49aab9c7a1e18c095686	32.95x GP coin (flea-banned)	247125	29314	105598	-217811	-141527	0.43	2	
+therapist	1	0	Pile of meds	5d1b3a5d86f774252167ba22	3x Crickent lighter; 2x Classic matches	170200	3315	25800	-166885	-144400	0.15	4	
+prapor	4	36	Serdyukov SR-1MP Gyurza 9x21 pistol	59f98b4986f7746f546d2cef	4x Pack of Arseniy buckwheat	203200	28693	55430	-174507	-147770	0.27	1	
+mechanic	4	40	Kalashnikov PKM 7.62x54R machine gun	64637076203536ad5600c990	"1x TerraGroup ""Blue Folders"" materials"	461000	51999	309368	-409001	-151632	0.67	1	
+ref	4	35	.338 Lapua Magnum FMJ ammo pack (20 pcs)	657023ccbfc87b3a3409320a	29.6x GP coin (flea-banned)	222000	1260	59430	-220740	-162570	0.27	1	
+ref	2	15	NFM THOR Concealable Reinforced Vest body armor (Head Eyes)	68a89146212dbbeead0d5636	34.29x GP coin (flea-banned)	257175	19048	94192	-238127	-162983	0.37	3	
+therapist	2	5	Dorm room 220 key	5780cfa52459777dfb276eb1	1x Pack of Arseniy buckwheat; 1x Aquapeps water purification tablets; 5x Pile of meds	208800	5661	42700	-203139	-166100	0.2	1	
+therapist	1	0	Dorm room 206 key	5938603e86f77435642354f4	7x Pile of meds	180600	884	7270	-179716	-173330	0.04	1	
+ref	3	25	EOTech Vudu 1-6x24 30mm riflescope	5b3b99475acfc432ff4dcbee	37.54x GP coin (flea-banned)	281550	21285	93900	-260265	-187650	0.33	2	
+therapist	1	0	Model 8230 CS gas grenade (RDA-78)	6a9854955358fa10380b8509	1x Infected tissue sample; 1x UZRGM grenade fuze; 1x WD-40 (100ml); 1x LVNDMARK's rat poison	214100	0	18945	-214100	-195155	0.09	3	
+prapor	3	21	TOZ KS-23M 23x75mm pump-action shotgun	5e848cc2988a8701445df1e8	5x Construction measuring tape; 5x T-Shaped plug; 5x USB Adapter	264000	16737	68180	-247263	-195820	0.26	1	
+therapist	1	0	Model 8230 CS gas grenade (RDA-68)	6a9854e0788619fe8502a6b7	1x Blood sample; 1x UZRGM grenade fuze; 1x WD-40 (100ml); 1x PAID AntiRoach spray	216700	0	18945	-216700	-197755	0.09	3	
+ref	1	1	SIG MPX 9x19 submachine gun	58948c8e86f77409493f7266	51.37x GP coin (flea-banned)	385275	63140	186440	-322135	-198835	0.48	1	
+ref	4	35	FN SCAR-H 7.62x51 assault rifle	6183afd850224f204c1da514	74.19x GP coin (flea-banned)	556425	92205	354720	-464220	-201705	0.64	1	
+ref	4	35	DevTac Ronin Respirator (Beast)	68a9a85c3e1ee5a70504c12e	55.09x GP coin (flea-banned)	413175	34721	208970	-378454	-204205	0.51	1	
+ref	4	35	DevTac Ronin Respirator (Eternal Green)	68a9a92b838d65bcb3050176	55.09x GP coin (flea-banned)	413175	34721	208970	-378454	-204205	0.51	1	
+ref	1	1	Kalashnikov AK-105 5.45x39 assault rifle	5ac66d9b5acfc4001633997a	55.7x GP coin (flea-banned)	417750	79875	208030	-337875	-209720	0.5	1	
+ref	3	25	HighCom Trooper TFO body armor (Coyote)	67ab2f94dafe3b22670c912c	39.09x GP coin (flea-banned)	293175	27880	80872	-265295	-212303	0.28	2	
+ref	3	25	ANA Tactical M2 plate carrier (MultiCam Alpine)	69412e5573dcf473e50be464	47.08x GP coin (flea-banned)	353100	25681	134394	-327419	-218706	0.38	2	
+ref	3	25	L3Harris GPNVG-18 night vision goggles	5c0558060db834001b735271	71.29x GP coin (flea-banned)	534675	69601	313000	-465074	-221675	0.59	2	
+ref	1	1	Kalashnikov AKM 7.62x39 assault rifle	59d6088586f774275f37482f	57.59x GP coin (flea-banned)	431925	71980	206090	-359945	-225835	0.48	2	
+skier	4	38	Trijicon REAP-IR thermal scope	5a1eaa87fcdbcb001865f75e	5x Wooden clock; 6x Roler Submariner gold wrist watch; 6x Gold skull ring	1003100	170781	777000	-832319	-226100	0.77	1	
+jaeger	2	9	Military checkpoint key	5913915886f774123603c392	2x Tech manual; 4x Bottle of Tarkovskaya vodka; 2x Can of beef stew (Small)	265800	12779	39200	-253021	-226600	0.15	1	
+therapist	1	0	Dorm room 303 key	593aa4be86f77457f56379f8	7x T-Shaped plug; 3x Insulating tape	252000	3787	21200	-248213	-230800	0.08	1	
+ref	3	25	Vortex Razor HD Gen.2 1-6x24 30mm riflescope	618ba27d9008e4636a67f61d	50.04x GP coin (flea-banned)	375300	34560	141000	-340740	-234300	0.38	2	
+ref	3	25	26x75mm flare cartridge (Red)	62389ba9a63f32501b1b4451	42.5x GP coin (flea-banned)	318750	13500	78800	-305250	-239950	0.25	1	
+prapor	3	21	Kalashnikov AK-12 5.45x39 assault rifle	6499849fc93611967b034949	"3x Gunpowder ""Eagle""; 4x Metal spare parts"	342700	38712	99180	-303988	-243520	0.29	5	
+therapist	3	18	EMERCOM medical unit key	5ad5db3786f7743568421cce	5x Disposable syringe; 3x Iskra ration pack; 1x Ophthalmoscope	318400	36726	71900	-281674	-246500	0.23	1	
+ref	4	35	FN40GL Mk2 40mm grenade launcher	5e81ebcd8e146c7080625e15	1x Lega Medal (flea-banned); 40x GP coin (flea-banned)	450000	50219	192300	-399781	-257700	0.43	1	
+ref	2	15	Interceptor OTV body armor (UCP)	64abd93857958b4249003418	53.37x GP coin (flea-banned)	400275	37499	140566	-362776	-259709	0.35	3	
+skier	4	38	MPS Auto Assault-12 Gen 2 12ga automatic shotgun	67124dcfa3541f2a1f0e788b	5x Topographic survey maps; 3x Weapon parts; 1x Military circuit board	350000	34277	76378	-315723	-273622	0.22	2	
+jaeger	3	17	Grenade case	5e2af55f86f7746d4159f07c	5x SurvL Survivor Lighter; 15x Hunting matches; 8x Repellent	600200	260100	322000	-340100	-278200	0.54	1	
+ref	3	25	Weapon case	59fb023c86f7746d0d4b423c	1x Lega Medal (flea-banned); 220x GP coin (flea-banned)	1800000	557535	1520000	-1242465	-280000	0.84	1	
+ref	2	15	B&T MP9-N 9x19 submachine gun	5de7bd7bfd6b4e6e2276dc25	57.7x GP coin (flea-banned)	432750	50102	149040	-382648	-283710	0.34	1	
+ref	2	15	HK MP5 9x19 submachine gun (Navy 3 Round Burst)	5926bb2186f7744b1c6c6e60	67.68x GP coin (flea-banned)	507600	61442	213390	-446158	-294210	0.42	1	
+ref	4	35	Vulkan-5 LShZ-5 bulletproof helmet (Camouflage)	68a987a1609a5cb2120ebd2f	98.88x GP coin (flea-banned)	741600	73245	440216	-668355	-301384	0.59	1	
+ref	4	35	Vulkan-5 LShZ-5 bulletproof helmet (Eight-ball)	68a986ca5c0073fa2d0d8cb8	98.88x GP coin (flea-banned)	741600	73245	440216	-668355	-301384	0.59	1	
+ref	4	35	Vulkan-5 LShZ-5 bulletproof helmet (Flame)	68a98762609a5cb2120ebd26	98.88x GP coin (flea-banned)	741600	73245	440216	-668355	-301384	0.59	1	
+ref	4	35	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	114.03x GP coin (flea-banned)	855225	153290	551050	-701935	-304175	0.64	1	
+ref	2	15	SIG MCX .300 Blackout assault rifle	5fbcc1d9016cce60e8341ab3	72.67x GP coin (flea-banned)	545025	89702	239910	-455323	-305115	0.44	1	
+jaeger	3	17	Camper axe	5c012ffc0db834001d23f03f	5x Toothpaste; 5x Toilet paper; 2x Bottle of hydrogen peroxide	331300	19776	19900	-311524	-311400	0.06	1	
+ref	4	35	SAPI level III+ ballistic plate	655746010177119f4a097ff7	50x GP coin (flea-banned)	375000	18542	59500	-356458	-315500	0.16	2	
+ref	3	25	CQC Osprey MK4A plate carrier (Assault, MTP)	60a3c70cde5f453f634816a3	62.59x GP coin (flea-banned)	469425	41450	151155	-427975	-318270	0.32	2	
+ref	4	35	FORT Redut-M body armor (Black)	69cfef0d6242b966d40803e7	68.19x GP coin (flea-banned)	511425	38453	188162	-472972	-323263	0.37	1	
+jaeger	4	33	RB-PP key	5d80cb8786f774405611c7d9	4x Can of RatCola soda; 8x Pompon hat; 4x Ushanka ear flap hat	356800	2550	12300	-354250	-344500	0.03	1	
+therapist	2	5	Key tool	59fafd4b86f7745ca07e1232	10x Bottle of hydrogen peroxide; 10x Bottle of saline solution; 10x Pack of chlorine	818000	381711	473000	-436289	-345000	0.58	1	
+ref	3	25	FN SCAR-L 5.56x45 assault rifle (FDE)	618428466ef05c2ce828f218	81.01x GP coin (flea-banned)	607575	79778	260460	-527797	-347115	0.43	2	
+therapist	3	18	Poster tube	697883474afb9f7de10380ba	4x Wooden clock; 2x Antique teapot; 1x Antique vase	410400	49228	61900	-361172	-348500	0.15	1	
+ref	4	35	AS VAL 9x39 special assault rifle	57c44b372459772d2b39b8ce	88.1x GP coin (flea-banned)	660750	95348	311670	-565402	-349080	0.47	1	
+peacekeeper	4	37	FN40GL Mk2 40mm grenade launcher	5e81ebcd8e146c7080625e15	1x VPX Flash Storage Module; 5x Military circuit board; 5x Military cable	548000	50219	192300	-497781	-355700	0.35	1	
+ref	1	1	Molot Arms Simonov OP-SKS 7.62x39 carbine	587e02ff24597743df3deaeb	75.29x GP coin (flea-banned)	564675	84844	206633	-479831	-358042	0.37	2	
+ref	4	35	Desert Tech MDR 7.62x51 assault rifle	5dcbd56fdbd3d91b3e5468d5	97.08x GP coin (flea-banned)	728100	116995	368880	-611105	-359220	0.51	1	
+ref	4	35	Ars Arma CPC MOD.1 plate carrier (A-TACS FG)	5e4ac41886f77406a511c9a8	69.79x GP coin (flea-banned)	523425	34495	162040	-488930	-361385	0.31	2	
+ref	3	25	CMMG Mk47 Mutant 7.62x39 assault rifle	606587252535c57a13424cfd	95.56x GP coin (flea-banned)	716700	111315	354280	-605385	-362420	0.49	1	
+ref	4	35	Granit 4 ballistic plate (Front)	656f611f94b480b8a500c0db	56.3x GP coin (flea-banned)	422250	17378	59300	-404872	-362950	0.14	2	
+ref	4	35	ASh-12 12.7x55 assault rifle	5cadfbf7ae92152ac412eeef	70.26x GP coin (flea-banned)	526950	85067	160980	-441883	-365970	0.31	2	
+ref	2	15	HK MP7A2 4.6x30 submachine gun	5bd70322209c4d00d7167b8f	76.66x GP coin (flea-banned)	574950	83989	202753	-490961	-372197	0.35	1	
+ref	3	25	DS Arms SA58 7.62x51 assault rifle	5b0bbe4e5acfc40dc528a72d	90.56x GP coin (flea-banned)	679200	107860	303890	-571340	-375310	0.45	1	
+ref	2	15	FN P90 5.7x28 submachine gun	5cc82d76e24e8d00134b4b83	70.05x GP coin (flea-banned)	525375	68057	149600	-457318	-375775	0.28	1	
+therapist	3	18	LBT-2670 Slim Field Med Pack (Black)	5e4abc6786f77406812bd572	2x Augmentin antibiotic pills; 2x Vaseline balm; 2x Surv12 field surgical kit; 3x Pile of meds	440400	10000	62600	-430400	-377800	0.14	1	
+ref	2	15	Kalashnikov AK-104 7.62x39 assault rifle	5ac66d725acfc43b321d4b60	81.36x GP coin (flea-banned)	610200	84940	228960	-525260	-381240	0.38	1	
+ref	2	15	Colt M4A1 5.56x45 assault rifle	5447a9cd4bdc2dbd208b4567	117.56x GP coin (flea-banned)	881700	108672	492153	-773028	-389547	0.56	1	
+ref	3	25	First Spear Strandhogg plate carrier (MultiCam Black)	69d36347705756116e0a901c	64.65x GP coin (flea-banned)	484875	18059	94512	-466816	-390363	0.19	2	
+ref	4	35	Body armor repair kit	591094e086f7747caa7bb2ef	99x GP coin (flea-banned)	742500	90000	350000	-652500	-392500	0.47	2	
+ref	2	15	ZiD SP-81 26x75 signal pistol	620109578d82e67e7911abf2	55x GP coin (flea-banned)	412500	4445	17100	-408055	-395400	0.04	2	
+ref	2	15	Rifle Dynamics RD-704 7.62x39 assault rifle	628a60ae6b1d481ff772e9c8	89.18x GP coin (flea-banned)	668850	95452	273380	-573398	-395470	0.41	1	
+therapist	3	18	RB-AK key	5d80c78786f774403a401e3e	2x Canister with purified water; 2x Water filter	418800	1669	22700	-417131	-396100	0.05	1	
+ref	4	35	SIG MCX-SPEAR 6.8x51 assault rifle	65290f395ae2ae97b80fdf2d	92.51x GP coin (flea-banned)	693825	99212	291090	-594613	-402735	0.42	1	
+ref	2	15	Knight's Armament Company SR-25 7.62x51 marksman rifle	5df8ce05b11454561e39243b	106.59x GP coin (flea-banned)	799425	108734	387010	-690691	-412415	0.48	1	
+ref	1	1	Wilcox Skull Lock head mount	5a16bb52fcdbcb001a3b00dc	67.67x GP coin (flea-banned)	507525	56879	88560	-450646	-418965	0.17	2	
+mechanic	2	12	Elektronik's key	68e95d71a3d110355b03e529	1x Physical Bitcoin (flea-banned)	760000	15300	319000	-744700	-441000	0.42	5	
+ref	4	35	FORT Defender-2 body armor (Flecktarn)	69b11935f3783ec37c03a105	85.58x GP coin (flea-banned)	641850	40304	199579	-601546	-442271	0.31	1	
+ref	3	25	Remington R11 RSASS 7.62x51 marksman rifle	5a367e5dc4a282000e49738f	124.34x GP coin (flea-banned)	932550	169335	488880	-763215	-443670	0.52	1	
+ref	3	25	Kalashnikov AK-74N 5.45x39 assault rifle	5644bd2b4bdc2d3b4c8b4572	101.58x GP coin (flea-banned)	761850	128554	311950	-633296	-449900	0.41	1	
+ref	2	15	ANA Tactical M2 plate carrier (OD Green)	5ab8dced86f774646209ec87	84.35x GP coin (flea-banned)	632625	47301	171694	-585324	-460931	0.27	2	
+ref	2	15	Grenade case	5e2af55f86f7746d4159f07c	104.55x GP coin (flea-banned)	784125	260100	322000	-524025	-462125	0.41	1	
+ref	4	35	FORT Gladiator-S plate carrier (Gray)	69d3708c8d8009073d0a9df4	88.39x GP coin (flea-banned)	662925	34662	171620	-628263	-491305	0.26	1	
+ref	4	35	FORT Gladiator-S plate carrier (Lightweight, MultiCam)	69d27ebeb855150a70092ba3	87.59x GP coin (flea-banned)	656925	34348	161472	-622577	-495453	0.25	1	
+therapist	4	37	Kiba Arms outer door key	5ad5d7d286f77450166e0a89	60x Can of condensed milk; 10x Pack of oat flakes	1747000	77530	1240000	-1669470	-507000	0.71	1	
+ragman	1	1	DevTac Ronin helmet	66bdc28a0b603c26902b2011	1x TG-Vi-24 vaccine prototype (B.1.2 strain)	899000	60026	386119	-838974	-512881	0.43	1	
+ref	2	15	Ballistic plate case	67600929bd0a0549d70993f6	248.75x GP coin (flea-banned)	1865625	382500	1320000	-1483125	-545625	0.71	1	
+ref	4	35	FORT Redut-M body armor (SK Woodland)	67ab2f5adafe3b22670c911f	97.55x GP coin (flea-banned)	731625	37453	185162	-694172	-546463	0.25	2	
+therapist	4	37	Injector case	619cbf7d23893217ec30b689	20x Medical tools; 15x Disposable syringe; 12x Bottle of hydrogen peroxide	864300	211650	273000	-652650	-591300	0.32	1	
+jaeger	4	33	RB-PSP2 key	5d95d6fa86f77424484aa5e9	7x Cyclon rechargeable battery; 5x Flat screwdriver (Long)	631400	14846	34700	-616554	-596700	0.05	1	
+ref	4	35	5.11 Tactical TacTec plate carrier (Storm)	67ab4b2d6f7ae4aa550bbcf6	102.81x GP coin (flea-banned)	771075	26199	137078	-744876	-633997	0.18	2	
+ref	4	35	Altyn assault helmet (Olive Drab)	5aa7e276e5b5b000171d0647	149.06x GP coin (flea-banned)	1117950	117681	471600	-1000269	-646350	0.42	2	
+skier	1	1	MPS Auto Assault-12 Gen 2 12ga automatic shotgun	67124dcfa3541f2a1f0e788b	1x TG-Vi-24 vaccine prototype (B.1.2 strain)	899000	49801	186840	-849199	-712160	0.21	2	
+ref	4	35	6B43 Zabralo-Sh body armor (EMR)	545cdb794bdc2d3a198b456a	187.53x GP coin (flea-banned)	1406475	132997	678994	-1273478	-727481	0.48	1	
+ref	4	35	IOTV Gen4 body armor (High Mobility Kit, MultiCam)	5b44d0de86f774503d30cba8	141.31x GP coin (flea-banned)	1059825	81998	263568	-977827	-796257	0.25	1	
+prapor	1	0	RShG-2 72.5mm rocket launcher	676bf44c5539167c3603e869	1x TG-Vi-24 vaccine prototype (B.1.2 strain)	899000	19125	100000	-879875	-799000	0.11	1	
+ref	4	35	Graphics card	57347ca924597744596b4e71	155.1x GP coin (flea-banned)	1163250	100980	295000	-1062270	-868250	0.25	1	
+ragman	2	12	Crash Axe	5bffe7930db834001b734a39	1x Dorm room 314 marked key (1 use left); 1x Health Resort west wing office room 112 key (1 use left); 5x Paracord	2277675	216000	1400000	-2061675	-877675	0.61	1	
+jaeger	3	17	Red Rebel ice pick	5c0126f40db834002a125382	15x Propane tank (5L); 10x Fuel conditioner; 15x Dry fuel	1723500	796773	837000	-926727	-886500	0.49	1	
+jaeger	2	9	SOG Voodoo Hawk tactical tomahawk	63920105a83e15700a00f168	1x SP-8 Survival Machete; 1x 6Kh5 Bayonet; 1x Crash Axe	1462500	48000	533000	-1414500	-929500	0.36	1	
+ref	2	15	Ammunition case	5aafbde786f774389d0cbc0f	157.68x GP coin (flea-banned)	1182600	82901	232000	-1099699	-950600	0.2	1	
+jaeger	1	1	FLIR RS-32 2.25-9x 35mm 60Hz thermal riflescope	5d1b5e94d7ad1a2b865a96b0	2x TG-Vi-24 vaccine prototype (B.1.2 strain)	1798000	69501	844000	-1728499	-954000	0.47	1	
+skier	3	22	Physical Bitcoin	59faff1d86f7746c51718c9c	2x TG-Vi-24 vaccine prototype (B.1.2 strain)	1798000	540175	760000	-1257825	-1038000	0.42	2	
+mechanic	4	40	Microcontroller board	6389c7750ef44505c87f5996	3x Virtex programmable processor; 1x Graphics card; 5x Broken GPhone X smartphone; 5x VPX Flash Storage Module	1285200	51000	160000	-1234200	-1125200	0.12	1	
+skier	4	38	Weapon case	59fb023c86f7746d0d4b423c	10x Bottle of Fierce Hatchling moonshine; 10x Bottle of Tarkovskaya vodka; 5x Slickers chocolate bar	2720500	557535	1520000	-2162965	-1200500	0.56	1	
+ref	2	15	Key case	67d3ed3271c17ff82e0a5b0b	206.67x GP coin (flea-banned)	1550025	252960	316000	-1297065	-1234025	0.2	1	
+ref	2	15	Magazine case	5c127c4486f7745625356c13	190.87x GP coin (flea-banned)	1431525	142800	195000	-1288725	-1236525	0.14	1	
+ref	1	1	Key tool	59fafd4b86f7745ca07e1232	228.28x GP coin (flea-banned)	1712100	381711	473000	-1330389	-1239100	0.28	1	
+skier	2	7	Sako TRG M10 .338 LM bolt-action sniper rifle	673cab3e03c6a20581028bc1	2x TG-Vi-24 vaccine prototype (B.1.2 strain)	1798000	175992	383300	-1622008	-1414700	0.21	1	
+peacekeeper	1	1	SIG MCX-SPEAR 6.8x51 assault rifle	65290f395ae2ae97b80fdf2d	2x TG-Vi-24 vaccine prototype (B.1.2 strain)	1798000	106228	312240	-1691772	-1485760	0.17	1	
+jaeger	3	17	Dorm room 314 marked key	5780cf7f2459777de4559322	1x RB-VO marked key (1 use left); 1x RB-PKPM marked key (1 use left); 1x RB-BK marked key (1 use left)	6832000	765000	5320000	-6067000	-1512000	0.78	1	
+peacekeeper	4	37	T H I C C item case	5c0a840b86f7742ffa4f2482	"20x TerraGroup ""Blue Folders"" materials; 30x Secure magnetic tape cassette; 30x Secure Flash drive"	12166000	1581000	10600000	-10585000	-1566000	0.87	1	
+ref	2	15	Medicine case	5aafbcd986f7745e590fff23	355.92x GP coin (flea-banned)	2669400	243653	877000	-2425747	-1792400	0.33	1	
+mechanic	4	40	Far-forward GPS Signal Amplifier Unit	6389c7f115805221fb410466	5x Military gyrotachometer; 10x Military cable; 5x UHF RFID Reader; 8x Military COFDM Wireless Signal Transmitter	1984500	61200	192000	-1923300	-1792500	0.1	1	
+skier	1	1	Trijicon REAP-IR thermal scope	5a1eaa87fcdbcb001865f75e	1x RDA-78 vaccine (Replicative DNA Attenuator)	2900000	170781	777000	-2729219	-2123000	0.27	1	
+ragman	1	1	BNTI Zhuk body armor (EMR)	5c0e625a86f7742d77340f62	1x RDA-78 vaccine (Replicative DNA Attenuator)	2900000	122149	677044	-2777851	-2222956	0.23	1	
+jaeger	1	1	SWORD International Mk-18 .338 LM marksman rifle	5fc22d7c187fea44d52eda44	1x RDA-78 vaccine (Replicative DNA Attenuator)	2900000	209891	639250	-2690109	-2260750	0.22	1	
+mechanic	2	12	Weapon case	59fb023c86f7746d0d4b423c	5x Physical Bitcoin (flea-banned)	3800000	557535	1520000	-3242465	-2280000	0.4	1	
+peacekeeper	1	1	Milkor M32A1 MSGL 40mm grenade launcher	6275303a9f372d6ea97f9ec7	1x RDA-78 vaccine (Replicative DNA Attenuator)	2900000	124256	394950	-2775744	-2505050	0.14	1	
+prapor	1	0	Kalashnikov PKP 7.62x54R infantry machine gun	64ca3d3954fc657e230529cc	1x RDA-78 vaccine (Replicative DNA Attenuator)	2900000	89782	361688	-2810218	-2538312	0.12	1	
+mechanic	4	40	T H I C C Weapon case	5b6d9ce188a4501afc1b2b25	10x Physical Bitcoin (flea-banned); 10x Gold skull ring	8040000	688500	4330000	-7351500	-3710000	0.54	1	
+therapist	4	37	T H I C C item case	5c0a840b86f7742ffa4f2482	50x Bottle of Fierce Hatchling moonshine; 50x Bottle of Tarkovskaya vodka; 30x Bottle of Dan Jackiel whiskey	14471000	1581000	10600000	-12890000	-3871000	0.73	1	
+mechanic	4	40	Advanced current converter	6389c85357baa773a825b356	30x Electronic components; 10x Phased array element; 10x Virtex programmable processor; 10x VPX Flash Storage Module	4394000	153000	480000	-4241000	-3914000	0.11	1	
+therapist	4	37	T H I C C item case	5c0a840b86f7742ffa4f2482	15x Portable defibrillator; 15x LEDX Skin Transilluminator; 15x Ibuprofen painkillers; 15x Toothpaste	14574000	1581000	10600000	-12993000	-3974000	0.73	1	
+skier	2	7	Weapon case	59fb023c86f7746d0d4b423c	2x RDA-78 vaccine (Replicative DNA Attenuator)	5800000	557535	1520000	-5242465	-4280000	0.26	1	
+jaeger	2	9	T-7 Thermal Goggles with a Night Vision mount	5c110624d174af029e69734c	12x RDA-78 vaccine (Replicative DNA Attenuator)	34800000	230400	12000000	-34569600	-22800000	0.34	1	
+peacekeeper	2	8	T H I C C item case	5c0a840b86f7742ffa4f2482	14x RDA-78 vaccine (Replicative DNA Attenuator)	40600000	1581000	10600000	-39019000	-30000000	0.26	1	

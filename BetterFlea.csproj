@@ -7,19 +7,38 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <OutputType>Library</OutputType>
-        <OutputPath>bin\$(Configuration)\$(ProjectName)\$(AssemblyName)\</OutputPath>
-        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <!-- Don't put this PC's folder path into the built DLL. -->
         <PathMap>$(MSBuildProjectDirectory)=/_/</PathMap>
+        <DebugType>none</DebugType>
+
+        <SPTRuntime>$(SPTPath)\SPT_Runtime</SPTRuntime>
     </PropertyGroup>
 
-    <ItemGroup>
+    <!-- SPT 5.0 has no NuGet packages yet, so the server's own DLLs are referenced, from the folder in spt-path.txt. -->
+    <ItemGroup Condition="'$(SptIs5)' == 'true'">
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <Reference Include="$(SPTRuntime)\SPTarkov.Common.dll" Private="false" />
+        <Reference Include="$(SPTRuntime)\SPTarkov.DI.dll" Private="false" />
+        <Reference Include="$(SPTRuntime)\SPTarkov.Reflection.dll" Private="false" />
+        <Reference Include="$(SPTRuntime)\SPTarkov.Server.Core.dll" Private="false" />
+        <!-- Only for the settings page link in the launcher's Mod Pages. -->
+        <Reference Include="$(SPTRuntime)\SPTarkov.Server.Web.dll" Private="false" />
+        <Reference Include="$(SPTRuntime)\SemanticVersioning.dll" Private="false" />
+        <Reference Include="$(SPTRuntime)\0Harmony.dll" Private="false" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(SptIs41)' == 'true'">
         <PackageReference Include="SPTarkov.Common" Version="4.1.0" />
         <PackageReference Include="SPTarkov.DI" Version="4.1.0" />
         <PackageReference Include="SPTarkov.Reflection" Version="4.1.0" />
         <PackageReference Include="SPTarkov.Server.Core" Version="4.1.0" />
         <!-- Only for the settings page link in the launcher's Mod Pages. -->
         <PackageReference Include="SPTarkov.Server.Web" Version="4.1.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Local tools and data, not part of the mod. -->
+        <Compile Remove="Research\**;Spike\**;bin\**;obj\**" />
     </ItemGroup>
 
     <ItemGroup>
@@ -34,9 +53,11 @@
     </ItemGroup>
 
     <ItemGroup>
-        <None Update="configs\*.jsonc" CopyToOutputDirectory="PreserveNewest" />
-        <!-- A copy of each settings file inside the DLL, written back out if a user deletes one. -->
-        <EmbeddedResource Include="configs\*.jsonc" LogicalName="BetterFlea.configs.%(Filename)%(Extension)" />
+        <!-- A copy of each settings file inside the DLL, written back out if a user deletes one. SPT 4.1's flea.jsonc is a
+             file of its own (Better Flea's own unlock levels in place of the game's). -->
+        <EmbeddedResource Include="configs\*.jsonc" Exclude="configs\flea.jsonc;configs\*.spt41.jsonc" LogicalName="BetterFlea.configs.%(Filename)%(Extension)" />
+        <EmbeddedResource Condition="'$(SptIs5)' == 'true'" Include="configs\flea.jsonc" LogicalName="BetterFlea.configs.flea.jsonc" />
+        <EmbeddedResource Condition="'$(SptIs41)' == 'true'" Include="configs\flea.spt41.jsonc" LogicalName="BetterFlea.configs.flea.jsonc" />
         <!-- The settings page at /betterflea. -->
         <EmbeddedResource Include="Web\index.html;Web\icon.png;CHANGELOG.md" LogicalName="BetterFlea.web.%(Filename)%(Extension)" />
         <EmbeddedResource Include="Web\i18n\*.json" LogicalName="BetterFlea.web.i18n.%(Filename)%(Extension)" />
@@ -44,24 +65,20 @@
         <EmbeddedResource Include="Prices\wipe-curves.json" LogicalName="BetterFlea.data.wipe-curves.json" />
         <!-- Better Flea's own fixed price for every base-game item (Research/tools/price_index.py). -->
         <EmbeddedResource Include="Prices\price-index.json" LogicalName="BetterFlea.data.price-index.json" />
-        <!-- The level each item can be bought from on the real flea (tarkov.dev's minLevelForFlea). -->
-        <EmbeddedResource Include="Flea\flea-levels.json" LogicalName="BetterFlea.data.flea-levels.json" />
+        <!-- SPT 4.1: the level each item can be bought from on the real flea (tarkov.dev's minLevelForFlea). 5.0's game has them. -->
+        <EmbeddedResource Condition="'$(SptIs41)' == 'true'" Include="Flea\flea-levels.json" LogicalName="BetterFlea.data.flea-levels.json" />
+        <!-- Per-item patterns of the live flea: how listed, how often used, several to an offer (Research/tools/item_patterns.py). -->
+        <EmbeddedResource Include="Offers\item-patterns.json" LogicalName="BetterFlea.data.item-patterns.json" />
     </ItemGroup>
 
     <PropertyGroup>
         <ModOutputDir>$(ServerDir)\user\mods\$(AssemblyName)</ModOutputDir>
-        <Version>2.8.0</Version>
     </PropertyGroup>
 
     <!-- Only with -p:ServerDir="C:\path\to\SPT\SPT_Runtime": copies the mod into that server. Without it, it just builds. -->
     <Target Name="DeployToServer" AfterTargets="AfterBuild" Condition=" '$(ServerDir)' != '' ">
-        <!-- Always update the dll, but never overwrite a settings file the user has edited. -->
-        <ItemGroup>
-            <ConfigFiles Include="configs\*.jsonc" />
-        </ItemGroup>
-        <MakeDir Directories="$(ModOutputDir);$(ModOutputDir)\configs"/>
+        <!-- Only the dll: the server writes any missing settings file out from it, and leaves the ones there alone. -->
+        <MakeDir Directories="$(ModOutputDir)"/>
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModOutputDir)" />
-        <Copy SourceFiles="@(ConfigFiles)" DestinationFolder="$(ModOutputDir)\configs"
-              Condition="!Exists('$(ModOutputDir)\configs\%(ConfigFiles.Filename)%(ConfigFiles.Extension)')" />
     </Target>
 </Project>

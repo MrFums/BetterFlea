@@ -7,7 +7,7 @@ using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace BetterFlea.Selling;
 
-// The flea's unlock level and offer slots are in the globals the game gets at login: players see a change after
+// The flea's unlock level, offer slots and listing fee rates are in the globals the game gets at login: players see a change after
 // logging in again. SPT reads the same unlock level on the server. Each value is only written while its setting is
 // changed, and put back once it isn't, so another mod's (SVM's) stays when these are left alone.
 public static class FleaAccess
@@ -15,8 +15,10 @@ public static class FleaAccess
     private static ConfigManager? _config;
     // SPT's own, the default: left alone, so another mod's level stays.
     private const int SptUnlockLevel = 15;
-    private static int? _sptLevel;
-    private static IEnumerable<MaxActiveOfferCount>? _sptSlots;
+    // Their types differ between SPT 4.1 and 5.0 (SptNames).
+    private static FleaLevel? _sptLevel;
+    private static FleaSlotTiers? _sptSlots;
+    private static (FleaFeeRate Item, double Requirement)? _sptFee;
 
     public static void Apply(ConfigManager configManager, GlobalTable globalTable)
     {
@@ -49,18 +51,33 @@ public static class FleaAccess
             ragfair.MaxActiveOfferCount = slots;
             _sptSlots = null;
         }
+
+        // The listing fee: SPT works it out from these rates on the server, and the game shows it from the same ones.
+        if (set.ListingFeeMultiplier != 1)
+        {
+            _sptFee ??= (ragfair.CommunityItemTax, ragfair.CommunityRequirementTax);
+            ragfair.CommunityItemTax = (FleaFeeRate)(_sptFee.Value.Item * set.ListingFeeMultiplier);
+            ragfair.CommunityRequirementTax = _sptFee.Value.Requirement * set.ListingFeeMultiplier;
+        }
+        else if (_sptFee is { } fee)
+        {
+            ragfair.CommunityItemTax = fee.Item;
+            ragfair.CommunityRequirementTax = fee.Requirement;
+            _sptFee = null;
+        }
     }
 
     // Rounded half up, like the settings page's table.
-    private static double Slots(double count, FleaAccessConfig set) =>
-        Math.Max(1, Math.Round(count * set.OfferSlotsMultiplier, MidpointRounding.AwayFromZero) + set.ExtraOfferSlots);
+    private static FleaSlotCount Slots(FleaSlotCount count, FleaAccessConfig set) =>
+        (FleaSlotCount)Math.Max(1, Math.Round(count * set.OfferSlotsMultiplier, MidpointRounding.AwayFromZero) + set.ExtraOfferSlots);
 
     // The offer slots by flea rep before these settings (SPT's, or another mod's), for the settings page.
-    public static IEnumerable<MaxActiveOfferCount> BaseSlots(GlobalTable globalTable) =>
+    public static IEnumerable<FleaSlotTier> BaseSlots(GlobalTable globalTable) =>
         _sptSlots ?? globalTable.Configuration.RagFair.MaxActiveOfferCount;
 
     internal static double RepGain => _config?.Mod.PlayerSelling.FleaAccess.RepGainMultiplier ?? 1;
 
+#if SPT41
     private static NotifierHelper? _notifier;
     private static NotificationSendHelper? _sender;
 
@@ -88,9 +105,11 @@ public static class FleaAccess
         {
         }
     }
+#endif
 }
 
-// Flea rep from a player's sale x repGainMultiplier, and the new rep sent to the game.
+// Flea rep from a player's sale x repGainMultiplier. SPT 5.0 sends the game the new rating itself
+// (RagfairOfferService.SendRatingChanged); 4.1 doesn't, so it's sent here.
 public class RepGainPatch : AbstractPatch
 {
     protected override MethodBase GetTargetMethod() =>
@@ -105,9 +124,11 @@ public class RepGainPatch : AbstractPatch
         }
     }
 
+#if SPT41
     [PatchPostfix]
     public static void Postfix(SptProfile profile)
     {
         FleaAccess.SendRating(profile);
     }
+#endif
 }

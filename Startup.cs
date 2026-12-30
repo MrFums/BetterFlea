@@ -26,8 +26,10 @@ public class BetterFleaLoad(
     ModSupport modSupport,
     GlobalTable globalTable,
     TemplateTable templates,
+#if SPT41
     NotifierHelper notifierHelper,
     NotificationSendHelper notificationSendHelper,
+#endif
     ItemHelper itemHelper) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
@@ -41,14 +43,25 @@ public class BetterFleaLoad(
         // stops the server or another mod loading.
         Step("mod check", modSupport.Check);
         Step("flea bans", categoryFilter.Apply);
+#if SPT5
+        Step("unlock levels", () => UnlockLevels.ApplyLevels(configManager, templates));
+#endif
         Step("flea price multipliers", fleaPriceMultipliers.Apply);
         Step("condition pricing", () => UsedListingsGate.PriceUsedItemsByCondition(templates.Items));
         Step("found in raid only", () => ApplyFoundInRaidOnly(configManager, globalTable));
         Step("flea access", () =>
         {
             FleaAccess.Apply(configManager, globalTable);
+#if SPT41
             FleaAccess.Bind(notifierHelper, notificationSendHelper);
+#endif
             new RepGainPatch().Enable();
+            if (configManager.Mod.PlayerSelling.FleaAccess.ListingFeeMultiplier != 1)
+            {
+                var ragfair = globalTable.Configuration.RagFair;
+                logger.Info($"[BetterFlea] Listing fee x{configManager.Mod.PlayerSelling.FleaAccess.ListingFeeMultiplier:0.##}: "
+                    + $"{ragfair.CommunityItemTax:0.##}% of the item's worth + {ragfair.CommunityRequirementTax:0.##}% of the price asked.");
+            }
         });
         Step("listing limits", () => ListingLimits.Apply(configManager, globalTable, itemHelper));
         return Task.CompletedTask;

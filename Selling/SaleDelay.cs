@@ -119,11 +119,11 @@ internal static class SaleDelayGate
         // A gun goes by the trader-based value the flea's guns use; with that off, by its parts like anything else.
         if (BetterFlea.Prices.GunPricing.Applies(listed))
         {
-            _gunValue = GunNormal(listed);
+            _gunValue = TraderResale.Cap(listed, GunNormal(listed));
             return;
         }
 
-        _contentsValue = ContentsValue(listed);
+        _contentsValue = ContentsValue(listed) is { } contents ? TraderResale.Cap(listed, contents) : null;
     }
 
     // Gear, which gets more room over normal (gearOverpricePercent): a gun, anything with durability (armour, a
@@ -143,19 +143,16 @@ internal static class SaleDelayGate
 
     // What one of this item (with everything in it) normally sells for in roubles: the price SellChance measures a
     // listing against. Price Check shows it. Null when there's nothing to go by.
-    public static double? NormalPrice(List<Item> listed)
+    // raw: before TraderResale (what was paid for something bought from a trader).
+    public static double? NormalPrice(List<Item> listed, bool raw = false)
     {
         if (listed is not { Count: > 0 } || _itemHelper is null)
         {
             return null;
         }
 
-        if (BetterFlea.Prices.GunPricing.Applies(listed))
-        {
-            return GunNormal(listed);
-        }
-
-        return ContentsValue(listed);
+        var value = BetterFlea.Prices.GunPricing.Applies(listed) ? GunNormal(listed) : ContentsValue(listed);
+        return raw || value is not { } v ? value : TraderResale.Cap(listed, v);
     }
 
     // A gun's normal price: its value for its condition, moved by the market multiplier and the wipe as other

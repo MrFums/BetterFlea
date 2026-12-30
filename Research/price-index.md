@@ -1,5 +1,14 @@
 # Better Flea price index
 
+**Replaced on 12 December 2026.** The shipped index now comes from the live PvE flea (`tools/live_index.py`). This page is
+about the index before it, which still fills in for items with few live offers (`price-index-2026-11.json`).
+
+- Live price of an item = the average of its offers in good condition, each counted by its chance to sell within the hour:
+  65% for the cheapest tenth, then 40, 29, 17, 8, 6, 3, 1, 1, 1%. Joke prices hardly count.
+- With `n` offers the live price weighs `n / (n + 4)`; the rest is the old index, moved by how much that kind of item changed.
+- A gun is its factory build's live price less its parts, at least 15% of the build.
+- Never under the best trader's buy price. Every item: [price-index-live.tsv](price-index-live.tsv).
+
 One fixed price for every base-game item, used as its base price when **Use Better Flea pricing** is on (Economy tab,
 `configs/economy.jsonc` → `betterFleaPricing`). Think of it as a more reliable handbook: it doesn't move. Better Flea's
 own pricing goes on top as it does with SPT's prices: unlock levels, the price multiplier, demand, drift, the Wipe

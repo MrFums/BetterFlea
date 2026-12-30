@@ -44,6 +44,9 @@ public class LevelLockLoad(ConfigManager configManager, ProfileHelper profileHel
 // named "Unlock level: X" for that player alone, so other players in co-op see their own).
 internal static class LevelLock
 {
+    // The live prices' download carries the levels too.
+    public const bool UsesLiveLevels = true;
+
     private static ConfigManager? _config;
     private static ProfileHelper? _profiles;
     private static TemplateTable? _templates;
@@ -395,25 +398,6 @@ internal static class LevelLock
             }
 
             offers[i] = offer with { Locked = true, User = offer.User with { Nickname = $"Unlock level: {level}" } };
-        }
-    }
-}
-
-// SPT hides player offers from anyone under the flea's level only when the seller has no badge (MemberType
-// Default). Badged sellers (ours, or real players with Edge of Darkness) stay hidden too.
-public class LevelGatePatch : AbstractPatch
-{
-    internal static GlobalTable? Globals;
-
-    protected override MethodBase GetTargetMethod() =>
-        typeof(RagfairOfferHelper).GetMethod("PassesSearchFilterCriteria", BindingFlags.Instance | BindingFlags.NonPublic)!;
-
-    [PatchPostfix]
-    public static void Postfix(RagfairOffer offer, PmcData pmcData, ref bool __result)
-    {
-        if (__result && !offer.IsTraderOffer() && pmcData.Info?.Level < Globals?.Configuration?.RagFair?.MinUserLevel)
-        {
-            __result = false;
         }
     }
 }

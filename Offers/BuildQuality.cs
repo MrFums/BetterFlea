@@ -140,7 +140,7 @@ internal static class BuildQuality
             foreach (var item in assort.Items.Where(item => string.Equals(item.ParentId, "hideout", StringComparison.OrdinalIgnoreCase)))
             {
                 var schemes = assort.BarterScheme is not null && assort.BarterScheme.TryGetValue(item.Id, out var found) ? found : [];
-                var cash = schemes.Any(scheme => scheme.All(cost => _itemHelper!.IsOfBaseclass(cost.Template, BaseClasses.MONEY)));
+                var cash = schemes.Any(scheme => scheme.All(cost => BetterFlea.Prices.PriceGate.IsCash(cost.Template)));
                 var source = questLocked.Contains(item.Id) ? Source.QuestLocked : cash ? Source.TraderCash : Source.TraderBarter;
                 var level = assort.LoyalLevelItems is not null && assort.LoyalLevelItems.TryGetValue(item.Id, out var loyalty) ? loyalty : 1;
                 if (!result.TryGetValue(item.Template, out var known) || (source, level).CompareTo((known.Source, known.Level)) < 0)

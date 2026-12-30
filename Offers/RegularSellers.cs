@@ -199,8 +199,9 @@ internal static class RegularSellers
             }
 
             var roll = Random.Shared;
-            // Mostly a few hundred, now and then far more: they've sold on the flea for years.
-            var rating = Math.Round(Math.Exp(Math.Log(150) + Math.Pow(roll.NextDouble(), 1.6) * (Math.Log(2500) - Math.Log(150))), 2);
+            // Mostly 120 to 500, now and then far more: they've sold on the flea for years. Live, only 4% of offers come
+            // from sellers above 500.
+            var rating = Math.Round(Math.Exp(Math.Log(120) + Math.Pow(roll.NextDouble(), 2) * (Math.Log(2000) - Math.Log(120))), 2);
             var badgeRoll = roll.NextDouble();
             var deals = new List<string> { PickTrade(roll) };
             if (roll.NextDouble() < 0.35)

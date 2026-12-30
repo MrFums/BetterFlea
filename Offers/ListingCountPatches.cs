@@ -17,7 +17,8 @@ namespace BetterFlea.Offers;
 [Injectable(TypePriority = OnLoadOrder.Preload)]
 public class ListingCountPatchesLoad(
     ConfigManager configManager,
-    ItemHelper itemHelper) : IOnLoad
+    ItemHelper itemHelper,
+    SPTarkov.Server.Core.Models.Spt.Config.RagfairConfig ragfairConfig) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -27,6 +28,8 @@ public class ListingCountPatchesLoad(
         }
 
         ListingCountGate.Bind(configManager, itemHelper);
+        ListingCountGate.BindRagfairConfig(ragfairConfig);
+        ItemPatterns.Enabled = () => configManager.Mod.GeneratedOffers.Listings.ItemPatterns;
         new TrackAssortItemPatch().Enable();
         new ListingCountPatch().Enable();
         new AddOfferCapPatch().Enable();
@@ -47,7 +50,19 @@ internal static class ListingCountGate
         MultiplierCache.Clear();
         GroupMultiplierCache.Clear();
         MinimumCache.Clear();
+        NoneThisTime.Clear();
     }
+
+    // Live, about a third of the items that can go on the flea had no offer at all (most of them gun parts). Each such
+    // item mostly has none here too, rolled again each time the flea is made, so which ones turn up changes. A minimum
+    // over 1 (minimumOffers) still wins.
+    private const double NoneLiveChance = 0.75;
+
+    private static readonly ConcurrentDictionary<MongoId, bool> NoneThisTime = new();
+
+    private static bool NoOffers(MongoId tpl) =>
+        ItemPatterns.For(tpl)?.NoneLive is > 0 && MinimumCache.GetOrAdd(tpl, MinimumFor) <= 1
+        && NoneThisTime.GetOrAdd(tpl, _ => Random.Shared.NextDouble() < NoneLiveChance);
 
     [ThreadStatic]
     private static MongoId? _currentTpl;
@@ -60,6 +75,29 @@ internal static class ListingCountGate
     {
         _config = configManager;
         _itemHelper = itemHelper;
+    }
+
+    private static SPTarkov.Server.Core.Models.Spt.Config.RagfairConfig? _ragfairConfig;
+
+    public static void BindRagfairConfig(SPTarkov.Server.Core.Models.Spt.Config.RagfairConfig ragfairConfig) => _ragfairConfig = ragfairConfig;
+
+    // SPT rolls an item's count anew each time it asks (7 to 30 for most items), and asks again for the cap in AddOffer.
+    // An item with a live pattern already says how listed it is, so it takes the middle of SPT's range every time: a
+    // popular gun no longer swings from 55 offers one restart to 144 the next, or gets cut by a lower second roll.
+    private static int? SteadyCount(MongoId tpl)
+    {
+        if (ItemPatterns.For(tpl)?.Popularity is null || _ragfairConfig?.Dynamic.OfferItemCount is not { } counts
+            || _itemHelper!.GetItem(tpl).Value?.Parent is not { } parent)
+        {
+            return null;
+        }
+
+        if (!counts.TryGetValue(parent.ToString(), out var range) && !counts.TryGetValue("default", out range))
+        {
+            return null;
+        }
+
+        return range is null ? null : (int)Math.Round((range.Min + range.Max) / 2.0);
     }
 
     public static void Enter(MongoId? tpl) => _currentTpl = tpl;
@@ -98,6 +136,16 @@ internal static class ListingCountGate
             return currency == 1.0 ? count : (int)Math.Round(count * currency);
         }
 
+        if (NoOffers(tpl))
+        {
+            return 0;
+        }
+
+        if (SteadyCount(tpl) is { } steady)
+        {
+            count = steady;
+        }
+
         var full = OnDemandOffers.FullCount(tpl, FullCount(tpl, count));
         return _inAddOffer ? full : OnDemandOffers.CountToMake(tpl, full);
     }
@@ -110,11 +158,12 @@ internal static class ListingCountGate
         }
 
         // Group multiplier goes on last so 3.0 really means three times as many.
-        var multiplier = MultiplierCache.GetOrAdd(tpl, MultiplierFor);
+        var multiplier = MultiplierCache.GetOrAdd(tpl, MultiplierFor) * Popularity(tpl);
         var scaled = multiplier == 1.0 ? count : (int)Math.Round(count * multiplier);
-        var floored = AtLeastMinimum(scaled, MinimumCache.GetOrAdd(tpl, MinimumFor));
         var group = GroupMultiplierCache.GetOrAdd(tpl, GroupMultiplierFor);
-        var total = group == 1.0 ? floored : (int)Math.Round(floored * group);
+        var grouped = group is 1.0 or <= 0 ? (int)(scaled * group) : Math.Max(1, (int)Math.Round(scaled * group));
+        // The minimum goes on after the group multiplier, so it means what it says. A group set to 0 still means none.
+        var total = group <= 0 ? 0 : AtLeastMinimum(grouped, MinimumCache.GetOrAdd(tpl, MinimumFor));
 
         // Guns get some near-stock offers on top: the factory gun, cheap.
         if (_itemHelper!.IsOfBaseclass(tpl, BaseClasses.WEAPON) && total > 0)
@@ -134,6 +183,31 @@ internal static class ListingCountGate
         }
 
         return total;
+    }
+
+    // Some items have piles of offers and others one or two, and it's the same items every time. Normally spread on a log
+    // scale, from the item's id.
+    private static double Popularity(MongoId tpl)
+    {
+        var spread = Math.Clamp(_config!.Mod.GeneratedOffers.Listings.PopularitySpread, 0, 2);
+        var known = ItemPatterns.For(tpl)?.Popularity;
+        if (spread <= 0 && known is null)
+        {
+            return 1;
+        }
+
+        var hash = 2166136261u;
+        foreach (var letter in tpl.ToString())
+        {
+            hash = (hash ^ letter) * 16777619;
+        }
+
+        var roll = new Random((int)hash);
+        var normal = Math.Sqrt(-2 * Math.Log(1 - roll.NextDouble())) * Math.Cos(2 * Math.PI * roll.NextDouble());
+        // An item the live flea showed: about as listed as there, give or take a little.
+        return known is { } p
+            ? Math.Clamp(p, 0.05, 16) * Math.Exp(0.2 * Math.Clamp(normal, -2, 2))
+            : Math.Exp(spread * Math.Clamp(normal, -2.5, 2.5));
     }
 
     private static readonly ConcurrentDictionary<MongoId, int> NearStockExtra = new();
@@ -176,7 +250,9 @@ internal static class ListingCountGate
         }
 
         // A superrare item is rare on the flea too, so its own minimum replaces the others.
-        if (item.Properties?.RarityPvE == "Superrare" && listings.SuperrareMinimumOffers.TryGetValue(category.Name, out var superrare))
+        if (item.Properties?.RarityPvE == "Superrare"
+            && (listings.SuperrareMinimumOffers.TryGetValue(category.Name, out var superrare)
+                || listings.SuperrareMinimumOffers.TryGetValue("all", out superrare)))
         {
             return superrare;
         }
@@ -195,7 +271,8 @@ internal static class ListingCountGate
         }
 
         var multiplier = listings.Multiplier;
-        if (item?.Properties?.RarityPvE is { } rarity
+        // An item the live flea showed already has its own popularity, rarity and all.
+        if (item?.Properties?.RarityPvE is { } rarity && ItemPatterns.For(tpl)?.Popularity is null
             && listings.RarityMultipliers.TryGetValue(rarity, out var rarityMultiplier))
         {
             multiplier *= rarityMultiplier;

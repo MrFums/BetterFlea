@@ -56,25 +56,23 @@ internal static class LivePrices
     // can't be (money, secure containers, prestige and Arena rewards, the developer's balaclava).
     public static bool IndexPrices(MongoId tpl) => Index.Value?.Prices.ContainsKey(tpl.ToString()) == true;
 
-    // A built-in insert on an armour whose price Better Flea set (its own, live or estimated): that price is for the
-    // whole armour, inserts included. An armour still at SPT's price is only the carrier, so its inserts count.
-    public static bool PricesWholeArmour(MongoId? armour, MongoId part) =>
-        armour is { } root && root != part && _sptPrices is not null && _templates is not null
-        && _templates.Items.GetValueOrDefault(part)?.Parent == BaseClasses.BUILT_IN_INSERTS
-        && _templates.Prices.TryGetValue(root, out var now) && (!_sptPrices.TryGetValue(root, out var spt) || now != spt);
-
     private static readonly Lazy<HashSet<string>> BackportItems = new(() => Index.Value?.Backport?.ToHashSet() ?? []);
 
     // One of the base-game items only WTT ContentBackport adds, known without reading any mod's files.
     public static bool IsBackport(MongoId tpl) => BackportItems.Value.Contains(tpl.ToString());
 
     // Known: every item tarkov.dev has, priced or not (base-game items, wherever they come from).
-    // Levels: the level each item can be bought from on the real flea, where it needs one (LevelLock).
+    // Levels (SPT 4.1): the level each item can be bought from on the real flea, where it needs one (LevelLock).
     // Backport: the price index's items that only WTT ContentBackport adds (SPT 4.1.6 doesn't have them yet).
     // TraderCuts: each trader's cut when buying from a player in the live game (SPT's buy_price_coef), by trader id.
     // TraderLevelCuts: the same by loyalty level, for a trader whose cut changes with it (Ref).
     public record Cache(string[] Modes, long Fetched, Dictionary<string, double> Prices, string[]? Known = null, Dictionary<string, int>? Levels = null,
-        string[]? Backport = null, Dictionary<string, double>? TraderCuts = null, Dictionary<string, double[]>? TraderLevelCuts = null);
+        string[]? Backport = null, Dictionary<string, double>? TraderCuts = null, Dictionary<string, double[]>? TraderLevelCuts = null,
+        Dictionary<string, double>? FactoryParts = null, Dictionary<string, int>? Offers = null);
+
+    // What a gun's factory parts count at on it, where they cost more one by one than the whole gun sells for.
+    public static double FactoryPartShare(MongoId gun) =>
+        UsesIndexPrice(gun) ? Index.Value?.FactoryParts?.GetValueOrDefault(gun.ToString(), 1) ?? 1 : 1;
 
     private static LivePricesConfig Settings => _config!.Mod.Economy.LivePrices;
 
@@ -86,6 +84,11 @@ internal static class LivePrices
     private static bool IndexWanted => IndexOn || _fallback;
 
     // The item's price is Better Flea's own (the index), not SPT's or tarkov.dev's.
+    // A built-in insert on an armour whose own price already covers it (Better Flea's, or estimated on its scale).
+    public static bool PricesWholeArmour(MongoId? armour, MongoId part) =>
+        armour is { } root && root != part && _templates?.Items.GetValueOrDefault(part)?.Parent == BaseClasses.BUILT_IN_INSERTS
+        && (UsesIndexPrice(root) || IndexWanted && !IsBaseGame(root));
+
     public static bool UsesIndexPrice(MongoId tpl) => _config is not null && _sptPrices is not null && IndexWanted && IndexPrices(tpl);
 
     private static string[] WantedModes => [Settings.Endpoint()];
@@ -99,9 +102,20 @@ internal static class LivePrices
     }
 
     private static TradersTable? _traders;
-    private static Dictionary<MongoId, double?[]>? _sptCuts;
+    private static Dictionary<MongoId, CutPercent[]>? _sptCuts;
     private static HashSet<MongoId> _cutsSetByMod = [];
 
+#if SPT5
+    // SPT 5.0's own cuts (database traders/*/base.json, buy_price_coef by loyalty level; 4.1's were lower, Therapist 37).
+    // A trader whose cut is something else was changed by another mod (SVM's trader markup, say),
+    // and keeps that mod's cut.
+    private static readonly Dictionary<string, double[]> SptDefaultCuts = new()
+    {
+        ["54cb50c76803fa8b248b4571"] = [60], ["54cb57776803fa99248b456e"] = [49], ["579dc571d53a0658a154fbec"] = [76],
+        ["58330581ace78e27b8b10cee"] = [61], ["5935c25fb3acc3127c3d8cd9"] = [64], ["5a7c2eca46aef81a7ca2145d"] = [55],
+        ["5ac3b934156ae10c4430e83c"] = [50], ["5c0647fdd443bc2504c2d371"] = [52], ["6617beeaa9cfa777ca915b7c"] = [60, 55, 55, 50]
+    };
+#else
     // SPT 4.1's own cuts. A trader whose cut is something else was changed by another mod (SVM's trader markup, say),
     // and keeps that mod's cut.
     private static readonly Dictionary<string, double[]> SptDefaultCuts = new()
@@ -110,6 +124,7 @@ internal static class LivePrices
         ["58330581ace78e27b8b10cee"] = [51], ["5935c25fb3acc3127c3d8cd9"] = [55], ["5a7c2eca46aef81a7ca2145d"] = [44],
         ["5ac3b934156ae10c4430e83c"] = [38], ["5c0647fdd443bc2504c2d371"] = [40], ["6617beeaa9cfa777ca915b7c"] = [50, 44, 44, 38]
     };
+#endif
 
     // SVM writes one cut for every loyalty level, so its default for Ref (56% at every level) isn't a change anyone made.
     private static readonly Dictionary<string, double[]> SvmDefaultCuts = new() { ["6617beeaa9cfa777ca915b7c"] = [44] };
@@ -117,13 +132,14 @@ internal static class LivePrices
     // A cut by loyalty level: the last one given covers the levels after it.
     private static double AtLevel(double[] cuts, int level) => cuts[Math.Min(level, cuts.Length - 1)];
 
-    private static bool Matches(double?[] levels, double[] cuts) => levels.Select((level, i) => level == AtLevel(cuts, i)).All(same => same);
+    private static bool Matches(CutPercent[] levels, double[] cuts) => levels.Select((level, i) => level == AtLevel(cuts, i)).All(same => same);
 
     // Traders whose cut another mod changed: their cut is left alone. For the settings page.
     public static IReadOnlyList<string> CutsSetByMod =>
         _traders is null ? [] : _cutsSetByMod.Select(id => _traders.GetValueOrDefault(id)?.Base?.Nickname ?? id.ToString()).ToList();
 
-    // Live trader prices: what traders pay a player, with each trader's live cut (Therapist keeps 49%, not SPT's 37%).
+    // Live trader prices: what traders pay a player, with each trader's live cut (SPT 5.0's are close to live
+    // already; on 4.1 Therapist keeps 49%, not SPT's 37%).
     // Null puts SPT's back. Players pick it up when they next log in.
     private static void UseTraderCuts(Dictionary<string, double>? cuts, Dictionary<string, double[]>? levelCuts = null)
     {
@@ -181,6 +197,15 @@ internal static class LivePrices
         _refresh ??= new Timer(_ => RefreshIfOld(), null, TimeSpan.FromMinutes(10), TimeSpan.FromMinutes(10));
     }
 
+    // The prices in use set again from the same source: after TraderFlip can work out unlocks (quests load later).
+    public static void Reapply()
+    {
+        if (_applied)
+        {
+            Use(_indexApplied ? Index.Value : _cache, _indexApplied);
+        }
+    }
+
     public static void SettingsChanged()
     {
         if (_sptPrices is null)
@@ -202,8 +227,8 @@ internal static class LivePrices
         }
 
         _cache ??= DataFiles.Read<Cache>(CacheFile);
-        // A 2.1.1 file has no levels and averaged guns' builds: fetched again once.
-        var usable = _cache is { Known: not null, Levels: not null } && _cache.Modes.Order().SequenceEqual(WantedModes.Order());
+        // An older file without the known items or the offer counts (or, on SPT 4.1, the levels): fetched again once.
+        var usable = _cache is { Known: not null, Offers: not null } && (!Flea.LevelLock.UsesLiveLevels || _cache.Levels is not null) && _cache.Modes.Order().SequenceEqual(WantedModes.Order());
         if (!usable)
         {
             // Nothing for these game modes yet: wait for it, so the first offers already use it.
@@ -255,8 +280,9 @@ internal static class LivePrices
         {
             var modes = WantedModes;
             var sums = new Dictionary<string, (double Sum, int Count)>();
+            var offers = new Dictionary<string, int>();
             var known = new HashSet<string>();
-            var levels = new Dictionary<string, int>();
+            var levels = Flea.LevelLock.UsesLiveLevels ? new Dictionary<string, int>() : null;
             foreach (var mode in modes)
             {
                 using var stream = Http.GetStreamAsync(string.Format(Source, mode)).GetAwaiter().GetResult();
@@ -264,9 +290,14 @@ internal static class LivePrices
                 foreach (var item in json.RootElement.GetProperty("data").GetProperty("items").EnumerateObject())
                 {
                     known.Add(item.Name);
-                    if (item.Value.TryGetProperty("minLevelForFlea", out var level) && level.ValueKind == JsonValueKind.Number && level.GetInt32() > 0)
+                    if (levels is not null && item.Value.TryGetProperty("minLevelForFlea", out var level) && level.ValueKind == JsonValueKind.Number && level.GetInt32() > 0)
                     {
                         levels[item.Name] = level.GetInt32();
+                    }
+
+                    if (item.Value.TryGetProperty("lastOfferCount", out var listed) && listed.ValueKind == JsonValueKind.Number)
+                    {
+                        offers[item.Name] = offers.GetValueOrDefault(item.Name) + listed.GetInt32();
                     }
 
                     if (PriceOf(item.Value) is var value and > 0)
@@ -283,7 +314,7 @@ internal static class LivePrices
             }
 
             _cache = new Cache(modes, DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
-                sums.ToDictionary(entry => entry.Key, entry => Math.Round(entry.Value.Sum / entry.Value.Count)), known.ToArray(), levels);
+                sums.ToDictionary(entry => entry.Key, entry => Math.Round(entry.Value.Sum / entry.Value.Count)), known.ToArray(), levels, Offers: offers);
             DataFiles.Write(CacheFile, _cache);
             Flea.LevelLock.UseLive(levels);
             _error = null;
@@ -340,14 +371,62 @@ internal static class LivePrices
             var live = new Dictionary<MongoId, double>();
             // ContentBackport's items keep their own price unless its option is on.
             var skip = index && !IndexSettings.ContentBackport ? cache.Backport?.ToHashSet() : null;
+            var checkedPrices = new HashSet<MongoId>();
+            var replaced = 0;
             foreach (var (id, price) in cache.Prices)
             {
-                if (MongoId.IsValidMongoId(id) && skip?.Contains(id) != true && !MoneyIds.Contains(id) && new MongoId(id) is var tpl && _sptPrices!.TryGetValue(tpl, out var spt)
-                    && (index || Plausible(tpl, spt, price)))
+                if (!MongoId.IsValidMongoId(id) || skip?.Contains(id) == true || MoneyIds.Contains(id))
+                {
+                    continue;
+                }
+
+                var tpl = new MongoId(id);
+                if (!_sptPrices!.TryGetValue(tpl, out var spt))
+                {
+                    continue;
+                }
+
+                if (index)
                 {
                     prices[tpl] = price;
                     live[tpl] = price;
+                    continue;
                 }
+
+                // A live 24 hour average from a handful of offers, or far from what the item sells for, can be a
+                // silly listing (the T-7 thermal's PvE average was one 36M offer, a 26k handguard averaged 5M):
+                // Better Flea's own price is used then, where it has one. Not with useEveryPrice: the admin wants them all.
+                if (Settings.UseEveryPrice && price > 0)
+                {
+                    prices[tpl] = price;
+                    live[tpl] = price;
+                    checkedPrices.Add(tpl);
+                    continue;
+                }
+
+                var ours = Index.Value?.Prices.GetValueOrDefault(id) ?? 0;
+                var thin = cache.Offers is { } counts && counts.GetValueOrDefault(id) < MinLiveOffers;
+                var far = ours > 0 && (price > ours * 4 || price < ours / 4);
+                var plausible = Plausible(tpl, spt, price);
+                if (ours > 0 && (thin || far || !plausible))
+                {
+                    prices[tpl] = ours;
+                    live[tpl] = ours;
+                    checkedPrices.Add(tpl);
+                    replaced++;
+                }
+                else if (plausible)
+                {
+                    prices[tpl] = price;
+                    live[tpl] = price;
+                    checkedPrices.Add(tpl);
+                }
+            }
+
+            _checkedLive = checkedPrices;
+            if (!index)
+            {
+                DebugLog.Summary(() => $"Live prices: {replaced} thin or odd live price(s) replaced by Better Flea's own.");
             }
 
             // Everything without a live price starts from SPT's own price again, then modded items are estimated.
@@ -361,6 +440,7 @@ internal static class LivePrices
 
             var baseGame = cache.Known?.ToHashSet() ?? [];
             _estimated = (index ? IndexSettings.EstimateModdedItems : Settings.EstimateModdedItems) ? MatchModdedItems(live, baseGame) : 0;
+            TraderFlip.Apply(prices);
             UseOverrides();
             _applied = true;
             _indexApplied = index;
@@ -379,7 +459,7 @@ internal static class LivePrices
     // own price, the live price is ignored and the item keeps its own, unless the handbook agrees with it: SPT's own
     // price is the odd one out for some items (44k Glock sights, a 275k X-17 that sells for 17k).
     private static bool Plausible(MongoId tpl, double spt, double live) =>
-        spt < 1000 || (live >= spt * 0.15 && live <= spt * 40)
+        Settings.UseEveryPrice || spt < 1000 || (live >= spt * 0.15 && live <= spt * 40)
         || (Handbook.Value.GetValueOrDefault(tpl) is > 0 and var book && live >= book * 0.2 && live <= book * 10);
 
     private static readonly Lazy<Dictionary<MongoId, double>> Handbook = new(() =>
@@ -668,8 +748,19 @@ internal static class LivePrices
         Flea.LevelLock.Forget();
     }
 
+    // A live price from fewer offers than this (all game modes picked, together) isn't trusted.
+    private const int MinLiveOffers = 5;
+
+    // Live-priced items whose price passed the checks (enough offers, near Better Flea's own) or is Better Flea's own.
+    // Every live-priced item with useEveryPrice.
+    private static volatile HashSet<MongoId> _checkedLive = [];
+
+    // The item's base price is a checked live price, so SPT's cap for prices it can't trust doesn't apply.
+    public static bool UsesCheckedLivePrice(MongoId tpl) => _applied && !_indexApplied && _checkedLive.Contains(tpl);
+
     // Items with the admin's own base price (Economy tab, Your prices). Inside Gate, last, so nothing else changes them.
     private static readonly HashSet<MongoId> Overridden = new();
+
 
     // The admin set this item's base price (Your prices).
     public static bool HasOwnPrice(MongoId tpl)
@@ -749,10 +840,11 @@ internal static class LivePrices
         Overridden.Clear();
     }
 
-    // For the settings page: SPT's own price, the live price (null if the real flea doesn't sell it, or it was too
+    // For the settings page: SPT's own price, the live price (null if the real flea doesn't sell it, no
+    // live prices were ever downloaded: LiveLoaded false, or it was too
     // far from SPT's price and the handbook's to trust: LiveIgnored), Better Flea's price, and whether the real game
     // has the item at all. Override: the admin's own base price, if set.
-    public record PriceLookup(double? Spt, double? Live, bool LiveIgnored, double? Index, bool BaseGame, double? Override);
+    public record PriceLookup(double? Spt, double? Live, bool LiveIgnored, double? Index, bool BaseGame, double? Override, bool LiveLoaded);
 
     public static PriceLookup Lookup(MongoId tpl)
     {
@@ -765,7 +857,7 @@ internal static class LivePrices
             && (IndexSettings.ContentBackport || Index.Value.Backport?.Contains(id) != true) ? fixedPrice : null;
         var baseGame = _cache?.Known?.Contains(id) == true || Index.Value?.Known?.Contains(id) == true;
         double? own = _config?.Mod.Economy.PriceOverrides.TryGetValue(id, out var set) == true && set > 0 ? set : null;
-        return new PriceLookup(spt, ignored ? null : live, ignored, index, baseGame, own);
+        return new PriceLookup(spt, ignored ? null : live, ignored, index, baseGame, own, _cache is { Prices.Count: > 0 });
     }
 
     // The items whose live price (or Better Flea's, with index) is furthest from SPT's, each way: (item, SPT price,

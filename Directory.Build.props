@@ -1,0 +1,28 @@
+<Project>
+
+  <!-- One codebase for two versions of SPT. Which one is built: -p:Spt=5.0 (when nothing is said) or -p:Spt=4.1.
+       build.ps1 builds both. In the code that's #if SPT5 / #if SPT41; a file for one version only has it in its name
+       (ClientWire.Spt5.cs, ClientWire.Spt41.cs) and Directory.Build.targets leaves the other one's out. -->
+  <PropertyGroup>
+    <Spt Condition="'$(Spt)' == ''">5.0</Spt>
+    <SptIs5 Condition="'$(Spt)' == '5.0'">true</SptIs5>
+    <SptIs41 Condition="'$(Spt)' == '4.1'">true</SptIs41>
+
+    <!-- The mod's version on each. ModMetadata.cs and Client/Plugin.cs have it too, build.ps1 checks they're the same. -->
+    <Version Condition="'$(SptIs5)' == 'true'">3.1.0</Version>
+    <Version Condition="'$(SptIs41)' == 'true'">3.1.0</Version>
+
+    <!-- Each version's build in a folder of its own, so neither is ever made from the other's leftovers. -->
+    <BaseIntermediateOutputPath>$(MSBuildProjectDirectory)/obj/$(Spt)/</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+    <OutputPath>$(MSBuildProjectDirectory)/bin/$(Spt)/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DefaultItemExcludes>$(DefaultItemExcludes);obj/**;bin/**;dist/**</DefaultItemExcludes>
+
+    <!-- Your SPT folders: spt-path.txt (5.0) and spt41-path.txt (4.1), both gitignored, or -p:SPTPath=D:\SPT -->
+    <SptPathFile Condition="'$(SptIs5)' == 'true'">$(MSBuildThisFileDirectory)spt-path.txt</SptPathFile>
+    <SptPathFile Condition="'$(SptIs41)' == 'true'">$(MSBuildThisFileDirectory)spt41-path.txt</SptPathFile>
+    <SPTPath Condition="'$(SPTPath)' == '' And Exists('$(SptPathFile)')">$([System.IO.File]::ReadAllText('$(SptPathFile)').Trim())</SPTPath>
+  </PropertyGroup>
+
+</Project>

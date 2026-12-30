@@ -293,15 +293,17 @@ public class LockPurchasePatch : AbstractPatch
     }
 }
 
-// GET /betterflea/client-data for the client plugin: flea-banned types, the caller's trader-bought items and level.
-// GET /betterflea/item-levels: the level each item unlocks at, asked for only when LevelsVersion changes.
+// GET /betterflea/client-data for the client plugin: flea-banned types and the caller's trader-bought items.
+// SPT 4.1, for Better Flea's own unlock levels: the caller's level too, and GET /betterflea/item-levels has the level
+// each item unlocks at, asked for only when LevelsVersion changes. (5.0's game knows its own.)
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload)]
 public class ClientDataRoute(
     TemplateTable templates,
     ItemHelper itemHelper,
     RagfairServerHelper ragfairServerHelper,
     ConfigManager configManager,
-    JsonUtil jsonUtil) : IHttpListener
+    JsonUtil jsonUtil,
+    ClientWire wire) : IHttpListener
 {
     public const string Path = "/betterflea/client-data";
     public const string LevelsPath = "/betterflea/item-levels";
@@ -320,29 +322,42 @@ public class ClientDataRoute(
 
     public bool CanHandle(HttpContext context)
     {
-        return context.Request.Path.Equals(Path, StringComparison.OrdinalIgnoreCase)
-            || context.Request.Path.Equals(LevelsPath, StringComparison.OrdinalIgnoreCase);
+#if SPT41
+        if (context.Request.Path.Equals(LevelsPath, StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+#endif
+        return context.Request.Path.Equals(Path, StringComparison.OrdinalIgnoreCase);
     }
 
     public async Task HandleAsync(MongoId sessionId, HttpContext context, CancellationToken cancellationToken)
     {
-        var body = context.Request.Path.Equals(LevelsPath, StringComparison.OrdinalIgnoreCase)
-            ? jsonUtil.Serialize(Flea.LevelLock.ForClient())
-            : jsonUtil.Serialize(new ClientData
-            {
-                FleaBanned = FleaBanned(),
-                BoughtFromTrader = PurchaseLock.LockedIds(sessionId),
-                PurchaseLockOn = PurchaseLock.IsOn,
-                SellingOff = !configManager.Mod.PlayerSelling.Enabled,
-                LevelLockOn = Flea.LevelLock.On,
-                LevelLockSelling = Flea.LevelLock.LockSelling,
-                LevelsVersion = Flea.LevelLock.Version,
-                PlayerLevel = Flea.LevelLock.PlayerLevel(sessionId),
-                NotificationsOff = !configManager.Mod.PlayerSelling.Notifications
-            });
+#if SPT41
+        if (context.Request.Path.Equals(LevelsPath, StringComparison.OrdinalIgnoreCase))
+        {
+            await wire.WriteJsonAsync(context, jsonUtil.Serialize(Flea.LevelLock.ForClient()), cancellationToken);
+            return;
+        }
 
-        context.Response.ContentType = "application/json";
-        await context.Response.WriteAsync(body ?? "{}", cancellationToken);
+#endif
+        var body = jsonUtil.Serialize(new ClientData
+        {
+            FleaBanned = FleaBanned(),
+            BoughtFromTrader = PurchaseLock.LockedIds(sessionId),
+            PurchaseLockOn = PurchaseLock.IsOn,
+            SellingOff = !configManager.Mod.PlayerSelling.Enabled,
+#if SPT41
+            LevelLockOn = Flea.LevelLock.On,
+            LevelLockSelling = Flea.LevelLock.LockSelling,
+            LevelsVersion = Flea.LevelLock.Version,
+            PlayerLevel = Flea.LevelLock.PlayerLevel(sessionId),
+#endif
+            NotificationsOff = !configManager.Mod.PlayerSelling.Notifications
+        });
+
+        await wire.WriteJsonAsync(context, body, cancellationToken);
     }
 
     private List<string> FleaBanned()
@@ -383,6 +398,7 @@ public class ClientDataRoute(
 
         public bool SellingOff { get; set; }
 
+#if SPT41
         public bool LevelLockOn { get; set; }
 
         public bool LevelLockSelling { get; set; }
@@ -391,6 +407,7 @@ public class ClientDataRoute(
 
         public int PlayerLevel { get; set; }
 
+#endif
         // True = the plugin shows no pop-ups (selling.jsonc notifications false). Older servers leave it out: shown.
         public bool NotificationsOff { get; set; }
     }

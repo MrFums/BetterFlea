@@ -58,6 +58,63 @@ internal static class UsedListingsGate
         _ragfairConfig = ragfairConfig;
     }
 
+    public static bool FullCondition => _config?.Mod.GeneratedOffers.UsedItems.FullCondition == true;
+
+    // fullCondition: undoes SPT's own roll too, on every piece of the offer. Which parts it has is left alone.
+    public static void MakeFull(IEnumerable<Item> itemWithMods)
+    {
+        foreach (var item in itemWithMods)
+        {
+            if (_itemHelper?.GetItem(item.Template).Value?.Properties is not { } props)
+            {
+                continue;
+            }
+
+            if (props.MaxDurability is > 0 and var durability && (item.Upd?.Repairable is not null || props.ArmorClass > 0))
+            {
+                item.Upd ??= new Upd();
+                item.Upd.Repairable = new UpdRepairable { Durability = durability, MaxDurability = durability };
+            }
+
+            if (item.Upd is not { } upd)
+            {
+                continue;
+            }
+
+            upd.Buff = null;
+            if (upd.FaceShield is not null)
+            {
+                upd.FaceShield.Hits = 0;
+            }
+
+            if (upd.Key is not null)
+            {
+                upd.Key.NumberOfUsages = 0;
+                GeneratedKeyMaxUses[item.Template] = props.MaximumNumberOfUsage ?? 0;
+            }
+
+            if (upd.MedKit is not null)
+            {
+                upd.MedKit.HpResource = props.MaxHpResource;
+            }
+
+            if (upd.FoodDrink is not null)
+            {
+                upd.FoodDrink.HpPercent = props.MaxResource;
+            }
+
+            if (upd.RepairKit is not null)
+            {
+                upd.RepairKit.Resource = props.MaxRepairResource;
+            }
+
+            if (props.MaxResource is > 0 and var resource && (upd.Resource is not null || _itemHelper.IsOfBaseclass(item.Template, FleaCategories.Fuel)))
+            {
+                upd.Resource = new UpdResource { Value = resource, UnitsConsumed = 0 };
+            }
+        }
+    }
+
     public static void RollCondition(IEnumerable<Item> itemWithMods, TemplateItem itemDetails)
     {
         var used = _config?.Mod.GeneratedOffers.UsedItems;
@@ -68,6 +125,8 @@ internal static class UsedListingsGate
             return;
         }
 
+        // Consumables (keys, meds, food, fuel, repair kits) roll from the settings only, never from the live capture's
+        // shares: the capture left nearly every key and med near full (user, 15 Dec 2026).
         if (upd.Key is not null)
         {
             var max = props.MaximumNumberOfUsage ?? 0;
@@ -112,7 +171,6 @@ internal static class UsedListingsGate
                 upd.RepairKit.Resource = left;
             }
         }
-        // SPT only adds the Resource when it rolls the fuel as worn.
         else if (_itemHelper?.IsOfBaseclass(itemDetails.Id, FleaCategories.Fuel) == true)
         {
             var max = props.MaxResource ?? 0;
@@ -281,9 +339,9 @@ internal static class UsedListingsGate
         return oneUse + (1.0 - oneUse) * (Math.Max(1, left) - 1) / (max - 1);
     }
 
-    // SPT scales the price by the amount left. Live sellers price a used one at about the same whatever is left: a
-    // YMXC water at 18/60 and at 55/60 both sit about a third under a full one, a part-full fuel can near a full one.
-    // Empty fuel is priced on its own (EmptyFuelPricing).
+    // SPT scales the price by the amount left. The curves are fitted to the live listings: an empty fuel can asks about
+    // a quarter of a full one and a half-full one about half, meds go by what's left, food hardly drops.
+    // Generated empty fuel offers are priced on their own (EmptyFuelPricing).
     public static double ResourcePriceFactor(MongoId tpl, Item? item)
     {
         if (item?.Upd is not { } upd || _itemHelper is null || _config is null || IgnoresCondition(tpl)
@@ -299,7 +357,8 @@ internal static class UsedListingsGate
             : upd.RepairKit is { Resource: { } kit } ? (kit, props.MaxRepairResource ?? 0, used.RepairKits)
             : upd.Resource is { Value: { } fuel } && _itemHelper.IsOfBaseclass(tpl, FleaCategories.Fuel) ? (fuel, props.MaxResource ?? 0, used.Fuel)
             : null;
-        if (resource is not { } found || !found.Settings.Enabled || found.Max <= 0 || found.Left <= 0 || found.Left >= found.Max)
+        if (resource is not { } found || !found.Settings.Enabled || found.Max <= 0 || found.Left >= found.Max
+            || found.Left <= 0 && found.Settings != used.Fuel)
         {
             return 1.0;
         }
@@ -472,7 +531,7 @@ internal static class UsedListingsGate
     // null = leave it, max = new, otherwise 1..max-1. A key that opens nothing (unusableKeys) is always new.
     internal static int? RollKeyUsesLeft(int max, KeyListingSettings settings, string? rarity = null, MongoId? tpl = null)
     {
-        if (tpl is { } id && _config?.Mod.Prices.UnusableKeys.Has(id.ToString()) == true)
+        if (FullCondition || tpl is { } id && _config?.Mod.Prices.UnusableKeys.Has(id.ToString()) == true)
         {
             return max >= 2 ? max : null;
         }
@@ -593,6 +652,13 @@ public class UsedListingsPatch : AbstractPatch
     {
         if (offerCreator != OfferCreator.FakePlayer)
         {
+            return;
+        }
+
+        if (UsedListingsGate.FullCondition)
+        {
+            UsedListingsGate.MakeFull(itemWithMods);
+            ArmorOffers.ForgetBestKit(itemWithMods);
             return;
         }
 

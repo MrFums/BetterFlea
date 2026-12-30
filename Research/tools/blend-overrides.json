@@ -1,0 +1,9 @@
+{
+  "_how": "Item id to price in roubles, set by hand after a review. blend_index.py applies these last, over every rule (barter floor included), only never under what a trader pays.",
+  "5c1267ee86f77416ec610f72": 100000,
+  "_5c1267ee86f77416ec610f72": "Chain with Prokill medallion: user, 2026-12-13. Live PvE 60k, PvP 85k; a TKPD it barters for sells to a trader for 117k (limit 2). 100k holds that loop to about 30k per restock, the traderFlip rule.",
+  "6ad9cdece1f879d17605ca4c": 227000,
+  "_6ad9cdece1f879d17605ca4c": "Valkyrie poster: user, 2026-12-13 review, 'pve'. PvE 24h average (scrape days 111k and 210k); PvP's 595k was far over.",
+  "5bc9bdb8d4351e003562b8a1": 160000,
+  "_5bc9bdb8d4351e003562b8a1": "Silver Badge: 2026-12-13. 25 buy the Dorm 314 key (5.32M here). On live PvE and PvP alike 25 badges cost about 75% of the key (PvE 165k vs 5.62M, PvP 78k vs 2.57M), so 160k."
+}

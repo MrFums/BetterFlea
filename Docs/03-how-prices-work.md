@@ -93,12 +93,13 @@ VO = the item's worth: its flea price (the base price above), plus its parts', l
 VR = the price you ask (times the count, unless sold as one pack)
 PO = log10(VO / VR)      PR = log10(VR / VO)
      whichever of the two is positive is raised to the power 1.08
-fee = (VO x 0.03 x 4^PO + VR x 0.03 x 4^PR) x (1 - your hideout and skill discount)
+fee = (VO x 0.05 x 4^PO + VR x 0.05 x 4^PR) x (1 - your hideout and skill discount)
 ```
 
 Asking more than an item is worth makes the second half grow fast, which is why overpricing costs real money. For an
-item worth 47k listed at 66k the fee is about 3,500; listed at 47k, about 2,800. The 3% rates are `communityItemTax` and `communityRequirementTax` in
-`globals.json`. With Better Flea pricing on, the item's worth is Better Flea's base price.
+item worth 47k listed at 66k the fee is about 5,800; listed at 47k, about 4,700. The 5% rates (SPT 5.0's; 4.1 has 3%) are
+`communityItemTax` and `communityRequirementTax` in `globals.json`. To make the fee bigger or smaller, set `listingFeeMultiplier`
+(Selling tab, Flea access): it multiplies both rates. Left at 1, the game's rates (or another mod's) are kept. With Better Flea pricing on, the item's worth is Better Flea's base price.
 
 ## What Better Flea does instead
 
@@ -119,9 +120,9 @@ steps:
 
 ### The price index
 
-Better Flea ships one fixed price for every base-game item, built from years of real flea price history (PvP, with
-PvE where PvP has none; keys get a value between the two), with bait listings, thin markets and junk worked out. It
-doesn't move from day to day; drift and demand do that on top. Think of it as a more reliable handbook. It's built
+Better Flea ships one fixed price for every base-game item, built from the live PvE flea of 12 December
+2026. Every offer's price counts by how likely it was to sell: cheap ones went fast, so they count most, and joke prices
+hardly count. An item with few offers leans on the older index, made from years of price history. It doesn't move from day to day; drift and demand do that on top. Think of it as a more reliable handbook. It's built
 once by a script and shipped inside the mod, so your server never needs the internet for it.
 [How it's built](../Research/price-index.md)
 
@@ -139,6 +140,11 @@ The other option: every item starts from tarkov.dev's 24-hour average for PvP, P
 so an outage uses the last ones. One day's prices are noisy (on one day, one item in five was 3x apart between PvP and
 PvE; over a year, 53 of 2,868), which is why the index is the default.
 
+Some live prices are one silly listing. So when fewer than 5 of an item are listed, or its live price is over 4x or under
+a quarter of the index's, the index price is used instead. To use every live price anyway, turn on **Use every live
+price** (`livePrices.useEveryPrice`). Expect a few items to cost millions, or next to nothing.
+Items a trader sells for money still stay near the trader's price. That's `traderFlip`, a switch of its own on the Prices tab.
+
 ![Live prices](../imageExamples/web-liveprices.png)
 
 *Live prices on the Economy tab.*
@@ -149,6 +155,21 @@ Economy tab, **Your prices**: set any item's base price yourself. It replaces th
 so drift, condition and multipliers still apply. A gun's price is the gun on its own; its parts are priced
 separately. Not sure what number to use? Look up a similar base-game item in Item lookup and start from its base
 price.
+
+### Event prices
+
+While SPT has a seasonal event running (Christmas, Halloween, the Scourge), prices follow it the way live ones do,
+and go straight back to normal when it ends. Setting: `eventPrices` on the Economy tab. Experimental, off by default.
+
+| While the event runs | Price | Which items |
+|---|--:|---|
+| The event's quests or crafts use it | x1.4 | hand-overs in SPT's event quests (Halloween: medkits, vaccines, samples; the Scourge's items), and what the Christmas tree's crafts use (ornaments, tangerines, SHYSHKA) |
+| It makes one of those | x1.15 | what goes into a trader barter or a hideout craft whose result is in the row above (Halloween: splints, bandages, tourniquets, the Gas analyzer and UV lamp of Therapist's Grizzly barter) |
+| It only drops during the event | x0.75 | SPT's own Christmas and Halloween item lists (Santa hats, ornaments, Olivier salad, Halloween masks). An item in two rows gets both: an ornament ends up at about x1.05 |
+| Warm hats at Christmas | x1.5 | `winterWearItems`: ushankas, beanies, the Pompon hat, ski hat, plain balaclavas |
+
+A rise stops at what a trader sells the item for, like every other rise, so buying from a trader to list on the flea
+never pays.
 
 ### The floor
 

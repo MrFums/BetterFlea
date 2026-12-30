@@ -28,6 +28,11 @@ public class FleaCategoryFilter(
         var config = configManager.Mod.Flea;
         var items = templates.Items;
         HandbookTree.Bind(templates);
+#if SPT5
+        // SPT 5.0 bans every loose round by type (customItemCategoryList), and that list beats any allow. The live flea
+        // sells them, and the game marks the few it bans on the item itself, like everything else.
+        ragfairConfig.Dynamic.Blacklist.CustomItemCategoryList.Remove(BaseClasses.AMMO);
+#endif
         RememberFleaBanned(items);
         var allowed = ToMongoIdSet(config.AllowedItems, "allowedItems");
         var banned = ToMongoIdSet(config.BannedItems, "bannedItems");
@@ -135,8 +140,28 @@ public class FleaCategoryFilter(
             }
         }
 
+        // Taken off SPT's own offers too: unlike the ones above, SPT doesn't know these shouldn't be sold.
+        foreach (var tpl in FlareRounds)
+        {
+            if (!allowed.Contains(tpl) && items.TryGetValue(tpl, out var item) && item.Properties is { CanSellOnRagfair: true } props)
+            {
+                props.CanSellOnRagfair = false;
+                ragfairConfig.Dynamic.Blacklist.Custom.Add(tpl);
+                count++;
+            }
+        }
+
         return count;
     }
+
+    // The round inside a signal flare, which is no use on its own. SPT's item blacklist has the green, red, white and
+    // yellow ones and misses these.
+    private static readonly MongoId[] FlareRounds =
+    [
+        new("66d97834d2985e11480d5c1e"), // blue
+        new("66d9f3047b82b9a9aa055d81"), // special yellow
+        new("675ea4891b2579e8fe0250aa") // New Year
+    ];
 
     // Turning off BSG's bans is for what the real flea bans (the Blackjack 50, M995), not for what can't be sold at all:
     // money, dogtags (only kills supply the dogtag barters), secure containers and armbands, or anything the real

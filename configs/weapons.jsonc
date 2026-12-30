@@ -28,20 +28,20 @@
     // per listing, the best one for its style is kept. goodMagazineChance = chance the mag is a premium high-capacity
     // one (MAG5-100, AK 45s/60s, RPK and SKS drums, X-5 50s...) instead of the gun's cheap factory mag. The PMAG D-60
     // and MAG5-60 are flea-banned in this game version, so guns carrying them can't be listed.
-    "stripped": { "weight": 0.3,  "dearWeight": 0.06, "magazine": 0.2,  "scope": 0,    "muzzle": 0.05, "suppressor": 0.02, "stock": 0.3, "grip": 0.3, "other": 0.2, "factory": 0.7,  "barrelSwap": 0.1,  "stripMin": 4, "stripMax": 5, "statFocus": 0,   "colourMatch": 0,    "bestOf": 1, "goodMagazineChance": 0.02 },
-    "stock":    { "weight": 0.35, "dearWeight": 0.15, "magazine": 0.5,  "scope": 0.1,  "muzzle": 0.2,  "suppressor": 0.1,  "stock": 0.9, "grip": 0.8, "other": 0.6, "factory": 0.85, "barrelSwap": 0.05, "stripMin": 0, "stripMax": 1, "statFocus": 0.5, "colourMatch": 0.2,  "bestOf": 1, "goodMagazineChance": 0.03 },
-    "found":    { "weight": 0.3,                      "magazine": 0.6,  "scope": 0.85, "muzzle": 0.45, "suppressor": 0.4,  "stock": 0.8, "grip": 0.75, "other": 0.8, "factory": 0.2, "barrelSwap": 0.4,  "stripMin": 0, "stripMax": 2, "statFocus": 1.5, "colourMatch": 0.6,  "bestOf": 1, "goodMagazineChance": 0.15 },
-    "modded":   { "weight": 0.12, "dearWeight": 0.35, "magazine": 0.85, "scope": 0.9,  "muzzle": 0.6,  "suppressor": 0.8,  "stock": 0.9, "grip": 0.9, "other": 0.8, "factory": 0.1,  "barrelSwap": 0.9,  "stripMin": 0, "stripMax": 0, "statFocus": 4,   "colourMatch": 0.95, "bestOf": 3, "goodMagazineChance": 0.4 },
-    "broken":   { "weight": 0.25,                     "magazine": 0,    "scope": 0,    "muzzle": 0.1,  "suppressor": 0.05, "stock": 0.5, "grip": 0.5, "other": 0.4, "factory": 0.7,  "barrelSwap": 0.15, "stripMin": 1, "stripMax": 4, "statFocus": 0,   "colourMatch": 0,    "bestOf": 1 }, // broken-down gun, main parts taken off
-    "gutted":   { "weight": 0.06,                     "magazine": 0,    "scope": 0,    "muzzle": 0,    "suppressor": 0,    "stock": 0.5, "grip": 0.3, "other": 0.2, "factory": 0.8,  "barrelSwap": 0.1,  "stripMin": 0, "stripMax": 0, "statFocus": 0,   "colourMatch": 0,    "bestOf": 1 }, // parts sold off: just the upper, just the lower, or the bare gun
+    "stripped": { "weight": 0.21,  "dearWeight": 0.06, "magazine": 0.2,  "scope": 0,    "muzzle": 0.05, "suppressor": 0.02, "stock": 0.3, "grip": 0.3, "other": 0.2, "factory": 0.7,  "barrelSwap": 0.1,  "stripMin": 4, "stripMax": 5, "statFocus": 0,   "colourMatch": 0,    "bestOf": 1, "goodMagazineChance": 0.02 },
+    "stock":    { "weight": 0.22, "dearWeight": 0.12, "magazine": 0.5,  "scope": 0.1,  "muzzle": 0.2,  "suppressor": 0.1,  "stock": 0.9, "grip": 0.8, "other": 0.6, "factory": 0.85, "barrelSwap": 0.05, "stripMin": 0, "stripMax": 1, "statFocus": 0.5, "colourMatch": 0.2,  "bestOf": 1, "goodMagazineChance": 0.03 },
+    "found":    { "weight": 0.3,                      "magazine": 0.6,  "scope": 0.85, "muzzle": 0.45, "suppressor": 0.4,  "stock": 0.8, "grip": 0.85, "other": 0.85, "factory": 0.16, "barrelSwap": 0.4,  "stripMin": 0, "stripMax": 2, "statFocus": 1.5, "colourMatch": 0.6,  "bestOf": 1, "goodMagazineChance": 0.22 },
+    "modded":   { "weight": 0.28, "dearWeight": 0.52, "magazine": 0.85, "scope": 0.9,  "muzzle": 0.6,  "suppressor": 0.8,  "stock": 0.9, "grip": 0.95, "other": 0.88, "factory": 0.1,  "barrelSwap": 0.9,  "stripMin": 0, "stripMax": 0, "statFocus": 4,   "colourMatch": 0.95, "bestOf": 3, "goodMagazineChance": 0.5 },
+    "broken":   { "weight": 0.16,                     "magazine": 0,    "scope": 0,    "muzzle": 0.1,  "suppressor": 0.05, "stock": 0.5, "grip": 0.5, "other": 0.4, "factory": 0.7,  "barrelSwap": 0.15, "stripMin": 1, "stripMax": 4, "statFocus": 0,   "colourMatch": 0,    "bestOf": 1 }, // broken-down gun, main parts taken off
+    "gutted":   { "weight": 0.04,                     "magazine": 0,    "scope": 0,    "muzzle": 0,    "suppressor": 0,    "stock": 0.5, "grip": 0.3, "other": 0.2, "factory": 0.8,  "barrelSwap": 0.1,  "stripMin": 0, "stripMax": 0, "statFocus": 0,   "colourMatch": 0,    "bestOf": 1 }, // parts sold off: just the upper, just the lower, or the bare gun
     // Budget build: complete, from the cheap end of each slot by handbook price (cheap trader parts first) and a
     // cheap optic (PK-06, MRS, OKP-7, 553, EXPS3...), the most for the money.
-    "budget":   { "weight": 0.3,  "dearWeight": 0.25, "magazine": 0.7,  "scope": 0.9,  "muzzle": 0.4,  "suppressor": 0.25, "stock": 0.9, "grip": 0.8, "other": 0.7, "factory": 0.15, "barrelSwap": 0.3,  "stripMin": 0, "stripMax": 0, "statFocus": 2.5, "colourMatch": 0.3,  "bestOf": 2, "goodMagazineChance": 0 },
+    "budget":   { "weight": 0.32,  "dearWeight": 0.25, "magazine": 0.7,  "scope": 0.9,  "muzzle": 0.4,  "suppressor": 0.25, "stock": 0.9, "grip": 0.8, "other": 0.7, "factory": 0.15, "barrelSwap": 0.3,  "stripMin": 0, "stripMax": 0, "statFocus": 2.5, "colourMatch": 0.3,  "bestOf": 2, "goodMagazineChance": 0 },
     // Ground loot: a gun picked up and sold as found. Exactly the factory gun, nothing added, 100/100 (or a point or
     // three under if it was fired). magazine = chance the factory mag is still in it. Only weight, dearWeight and magazine count.
-    "ground":   { "weight": 0.45, "dearWeight": 0.25, "magazine": 0.85 },
+    "ground":   { "weight": 0.65, "dearWeight": 0.55, "magazine": 0.91 },
 
-    "loadedMagazineChance": 0.3,  // chance a listed gun has some rounds in its mag (never full, always rounds the gun fires). A mag sold on its own gets half this chance
+    "loadedMagazineChance": 0.38,  // chance a listed gun has some rounds in its mag (never full, always rounds the gun fires). A mag sold on its own gets half this chance
     // How often each build style comes up (budget builds have their own). Ergonomics and balanced builds are what most players run.
     "buildStyles": { "ergo": 0.45, "hybrid": 0.4, "recoil": 0.15 },
     // Share of modded listings that are the gun's meta build, copied part for part, so the same build shows up again
@@ -58,13 +58,13 @@
     "buildStealChance": 0.01,
     "buildStealMinDiscount": 0.4,
     "buildStealMaxDiscount": 0.6,
-    "nearStockMin": 5,              // near-stock offers on top of each gun's others: the factory gun, now and then with a cheap red dot or
-    "nearStockMax": 15,             // holo added or no magazine, nothing else. Listed cheaper (prices.jsonc guns.stockOfferMinPercent)
+    "nearStockMin": 3,              // near-stock offers on top of each gun's others: the factory gun, now and then with a cheap red dot or
+    "nearStockMax": 10,             // holo added or no magazine, nothing else. Listed cheaper (prices.jsonc guns.stockOfferMinPercent)
     "forgotScopeChance": 0.007,    // chance a scoped build is listed as if the scope weren't on it (someone forgot it was there). Never below the floor
     "brokenMaxParts": 3,        // most main parts taken off a broken-down gun
     "brokenPriceBias": 2,       // broken-down guns lean to cheap ones: higher = cheaper guns only, 0 = every gun the same. Gutted guns lean half as hard
     "maxTacticalDevices": 2,    // most lasers, lights and combo units on one build (on the side rails; almost never on top, in front of the scope)
-    "comboTacticalWeight": 3,   // how much more likely a combo unit (light and laser in one) is for the first tactical device
+    "comboTacticalWeight": 2,   // how much more likely a combo unit (light and laser in one) is for the first tactical device
     "laserLightChance": 0.35,   // chance a build with only a laser also gets a flashlight
     "extraTacticalChance": 0.05, // chance a build that already has a light gets a laser too (never a second light)
     "emptyMountChance": 0.3,    // chance scope rings stay on after the scope was sold off (never on modded builds)

@@ -8,7 +8,7 @@ style's value.
 
 ## Live-like (the default)
 
-Flea style **Better Flea (recommended)**. Nothing to change. Add item unlock levels and the Wipe Cycle with **Live progression**.
+Flea style **Better Flea (recommended)**. Nothing to change. Add the Wipe Cycle (and on SPT 4.1 item unlock levels) with **Live progression**.
 
 ## Hardcore
 

@@ -8,7 +8,10 @@ show and sell matches the flea.
 ## The basics
 
 - The routes are on the SPT server, at the server's address (`https://127.0.0.1:6969` locally).
-- They need no login, and answer plain JSON (not zlib-compressed like SPT's own routes).
+- They need no login.
+- **On SPT 5.0** they answer the way SPT 5.0's own routes do, as the game client expects: zlib JSON, framed and shuffled. SPTushonka's `RequestHandler` (`SPTushonka.Common.Http`) undoes that for you. Request bodies can be plain JSON, zlib, or what `RequestHandler.PostJson` sends.
+- For a plain JSON answer (curl, a browser tool, tests), send the header `responsecompressed: 0`, as with SPT's own routes.
+- **On SPT 4.1** they answer plain JSON, and take plain JSON.
 - From a BepInEx plugin, use SPT's `RequestHandler`, which sends the player's session for you.
 - **These routes and their shapes won't change without a note in the changelog.**
 - If a route isn't there (Better Flea not installed, or too old), the server answers with an error or a 404. Fall back
@@ -44,6 +47,11 @@ item doesn't have to be in anyone's stash.
 a reply of `{"Price":0}` tells you the route is there.
 
 ```csharp
+// SPT 5.0 (SPTushonka.Common.Http, System.Text.Json)
+var json = RequestHandler.PostJson("/betterflea/item-price", JsonSerializer.Serialize(items));
+var price = JsonDocument.Parse(json).RootElement.GetProperty("Price").GetDouble();
+
+// SPT 4.1 (SPT.Common.Http, Newtonsoft)
 var json = RequestHandler.PostJson("/betterflea/item-price", JsonConvert.SerializeObject(items));
 var price = JsonConvert.DeserializeObject<JObject>(json)?["Price"]?.Value<double>() ?? 0;
 ```
@@ -86,16 +94,17 @@ What the flea allows for the player making the request:
 | `BoughtFromTrader` | Item ids this player bought from a trader that the trader item lock keeps off the flea |
 | `PurchaseLockOn` | The trader item lock is on |
 | `SellingOff` | Players can't sell on the flea at all |
-| `LevelLockOn` | Item unlock levels are on |
-| `LevelLockSelling` | Unlock levels also stop players selling the item |
-| `LevelsVersion` | Changes whenever the unlock levels change. Fetch `/betterflea/item-levels` again when it does |
-| `PlayerLevel` | The player's level |
 | `NotificationsOff` | Better Flea's pop-ups and Messenger messages are turned off (2.5.1) |
+| `LevelLockOn` | SPT 4.1 only. Item unlock levels are on |
+| `LevelLockSelling` | SPT 4.1 only. Unlock levels also stop players selling the item |
+| `LevelsVersion` | SPT 4.1 only. Changes whenever the unlock levels change. Fetch `/betterflea/item-levels` again when it does |
+| `PlayerLevel` | SPT 4.1 only. The player's level |
 
-A quick-sell mod should check `FleaBanned`, `BoughtFromTrader`, `SellingOff` and the unlock levels before trying the
-flea, and go to a trader instead.
+A quick-sell mod should check `FleaBanned`, `BoughtFromTrader`, `SellingOff` and, on SPT 4.1, the unlock levels before
+trying the flea, and go to a trader instead. On SPT 5.0 the levels are the game's own:
+`RagFair.CanBeSelectedAtRagfair` says no to a locked item.
 
-## Item unlock levels
+## Item unlock levels (SPT 4.1)
 
 `GET /betterflea/item-levels`
 
@@ -105,7 +114,7 @@ The level each item unlocks at on the flea, by template id:
 { "5780cf7f2459777de4559322": 40 }
 ```
 
-Items with no unlock level aren't listed, and the list is empty when unlock levels are off.
+Items with no unlock level aren't listed, and the list is empty when unlock levels are off. SPT 5.0 has no such route.
 
 ## Flip notice
 

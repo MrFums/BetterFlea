@@ -641,7 +641,6 @@ if os.path.exists(OVERRIDES):
 # Output.
 prices ={tpl: row["price"] for tpl, row in sorted(rows.items()) if row["price"] > 0}
 known = sorted(tpl for tpl in set(PVP) | set(PVE) if not is_preset(PVP.get(tpl) or PVE.get(tpl)))
-levels = {tpl: e["minLevelForFlea"] for tpl, e in sorted(PVP.items()) if (e.get("minLevelForFlea") or 0) > 0 and not is_preset(e)}
 backport = sorted(tpl for tpl in prices if tpl in BACKPORT)
 # What each trader keeps of an item's base price when buying it from a player, in the live game (tarkov.dev's sell
 # prices over base prices, median over every item). SPT's traders pay 10 to 16 points more (Therapist 63%, live 51%).
@@ -661,7 +660,7 @@ trader_level_cuts = {}
 if REF in trader_cuts:
     trader_level_cuts[REF] = [trader_cuts[REF], trader_cuts[REF] - 5, trader_cuts[REF] - 5, trader_cuts[REF] - 10]
 
-index = {"Modes": ["betterflea"], "Fetched": int(time.time()), "Prices": prices, "Known": known, "Levels": levels,
+index = {"Modes": ["betterflea"], "Fetched": int(time.time()), "Prices": prices, "Known": known,
          "Backport": backport, "TraderCuts": trader_cuts, "TraderLevelCuts": trader_level_cuts}
 print("trader cuts", trader_cuts, "by level", trader_level_cuts)
 with open(os.path.join(ROOT, "Prices", "price-index.json"), "w", encoding="utf-8", newline="\n") as f:

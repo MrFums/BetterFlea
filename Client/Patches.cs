@@ -2,7 +2,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System;
+#if SPT5
+using SPTushonka.Reflection.Patching;
+#else
 using SPT.Reflection.Patching;
+#endif
 using Comfort.Common;
 using EFT.Communications;
 using EFT.InventoryLogic;
@@ -18,7 +22,8 @@ internal class RagfairSelectPatch : ModulePatch
 {
     protected override MethodBase GetTargetMethod()
     {
-        return typeof(RagFair).GetMethod(nameof(RagFair.CanBeSelectedAtRagfair), BindingFlags.Static | BindingFlags.Public);
+        // Static on SPT 4.1, an instance method on 5.0.
+        return typeof(RagFair).GetMethod(nameof(RagFair.CanBeSelectedAtRagfair), BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public);
     }
 
     [PatchPostfix]
@@ -39,24 +44,61 @@ internal class RagfairSelectPatch : ModulePatch
             error = Tags.BoughtFromTraderWarning;
             __result = false;
         }
+#if SPT41
         else if (FleaStatus.SellLockLevel(item) is var level && level > 0)
         {
             error = Tags.LevelLockWarning(level);
             __result = false;
         }
+#endif
         // The game's own "can't be sold" for items its data bans, worded like ours.
         else if (!__result && error == CannotBePlaced)
         {
             error = Tags.FleaBannedWarning;
         }
-        else if (!__result && !item.CanSellOnRagfair && item is CompoundItem compound && compound.TryGetLastForbiddenItem(out var inside))
+        else if (!__result && !item.CanSellOnRagfair && item.TryCast<CompoundItem>() is { } compound && LastForbidden(compound) is { } inside)
         {
             error = Tags.ContainsWarning(inside.Name.Localized());
         }
     }
 
     private static string CannotBePlaced => "ragfair/This item cannot be placed at ragfair".Localized();
+
+    private static Item LastForbidden(CompoundItem compound)
+    {
+        Item inside = null;
+        return compound.TryGetLastForbiddenItem(out inside) ? inside : null;
+    }
 }
+
+#if SPT5
+// SPT 5.0: hovering a greyed item in the add-offer window shows the game's one generic text for all of them, not the
+// reason above, so the reason is put in its place.
+internal class AddOfferHoverPatch : ModulePatch
+{
+    protected override MethodBase GetTargetMethod()
+    {
+        return typeof(RagfairNewOfferItemView).GetMethod(nameof(RagfairNewOfferItemView.OnPointerEnter), BindingFlags.Instance | BindingFlags.Public);
+    }
+
+    [PatchPostfix]
+    public static void Postfix(RagfairNewOfferItemView __instance)
+    {
+        var context = __instance._offerContext;
+        var item = __instance.Item;
+        if (item == null || context?._ragfair == null || context._itemController == null)
+        {
+            return;
+        }
+
+        string error = null;
+        if (!context._ragfair.CanBeSelectedAtRagfair(item, context._itemController, out error) && !string.IsNullOrEmpty(error))
+        {
+            ItemUiContext.Instance?.Tooltip?.Show(error);
+        }
+    }
+}
+#endif
 
 // Every listing goes through here, quick-sell mods included. A bought item is stopped with a warning
 // instead of a server error; the callback still runs so the caller can tidy up.
@@ -68,7 +110,7 @@ internal class AddOfferPatch : ModulePatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(RagFair __instance, bool sellInOnePiece, ref string[] items, ref Action callback)
+    public static bool Prefix(RagFair __instance, bool sellInOnePiece, ref GameStrings items, ref GameAction callback)
     {
         if (FleaStatus.SellingOff)
         {
@@ -83,7 +125,7 @@ internal class AddOfferPatch : ModulePatch
             return false;
         }
 
-        if (items == null || !items.Any(FleaStatus.IsBoughtFromTrader))
+        if (items == null || !items.Any(id => FleaStatus.IsBoughtFromTrader(id)))
         {
             // Once listed, say if it waits longer for buyers (the flip penalty).
             callback = FlipNotice.After(callback);
@@ -107,7 +149,7 @@ internal class AddOfferPatch : ModulePatch
 // The server empties the table when its listing limits are off, so nothing is checked then.
 internal static class ListingLimitCheck
 {
-    public static bool Fit(RagFair ragFair, bool sellInOnePiece, ref string[] items)
+    public static bool Fit(RagFair ragFair, bool sellInOnePiece, ref GameStrings items)
     {
         try
         {
@@ -119,8 +161,15 @@ internal static class ListingLimitCheck
             }
 
             var wanted = new HashSet<string>(items);
-            var found = profile.Inventory.GetPlayerItems().Where(item => wanted.Contains(item.Id.ToString()))
-                .GroupBy(item => item.Id.ToString()).ToDictionary(group => group.Key, group => group.First());
+            var found = new Dictionary<string, Item>();
+            foreach (var item in Interop.Items(profile.Inventory.GetPlayerItems()))
+            {
+                if (item != null && wanted.Contains(item.Id))
+                {
+                    found.TryAdd(item.Id, item);
+                }
+            }
+
             var kept = new List<string>();
             Item over = null;
             RagfairItemRestrictions overLimit = null;
@@ -133,7 +182,7 @@ internal static class ListingLimitCheck
                     continue;
                 }
 
-                var tpl = item.TemplateId.ToString();
+                var tpl = item.StringTemplateId;
                 if (!room.TryGetValue(tpl, out var left))
                 {
                     left = int.MaxValue;
@@ -169,7 +218,7 @@ internal static class ListingLimitCheck
             }
 
             NotificationManager.DisplayWarningNotification(string.Format("ragfair/restrictionLimits{0}{1}{2}".Localized(),
-                over.LocalizedName(), overLimit.MaxFlea, overLimit.MaxFleaStacked));
+                (over.StringTemplateId + " Name").Localized(), overLimit.MaxFlea, overLimit.MaxFleaStacked));
             if (kept.Count == 0 || sellInOnePiece)
             {
                 return false;
@@ -188,15 +237,17 @@ internal static class ListingLimitCheck
     }
 
     // The item's own entry, else the nearest one up its parent chain.
-    private static RagfairItemRestrictions Limit(RagfairItemRestrictions[] limits, Item item)
+    private static RagfairItemRestrictions Limit(ItemLimits limits, Item item)
     {
         for (var template = item.Template; template != null; template = template.Parent)
         {
             var id = template._id.ToString();
-            var limit = limits.FirstOrDefault(entry => entry.TemplateId == id);
-            if (limit != null)
+            for (var i = 0; i < limits.Length; i++)
             {
-                return limit;
+                if (limits[i]?.TemplateId == id)
+                {
+                    return limits[i];
+                }
             }
         }
 
@@ -206,10 +257,27 @@ internal static class ListingLimitCheck
     // Items of this exact kind already up: the higher of the flea screen's list and the profile's.
     private static int Listed(RagFair ragFair, Profile profile, string tpl)
     {
-        int Count(IEnumerable<Offer> offers) => offers?.Where(offer => offer?.Item != null && offer.Item.TemplateId.ToString() == tpl)
-            .Sum(offer => offer.TotalItemCount) ?? 0;
+        int Units(Offer offer) => offer?.Item != null && offer.Item.StringTemplateId == tpl ? offer.TotalItemCount : 0;
 
-        return Math.Max(Count(ragFair.MyOffers), Count(profile.RagfairInfo?.Offers));
+        var onScreen = 0;
+        if (ragFair.MyOffers is { } mine)
+        {
+            foreach (var offer in mine)
+            {
+                onScreen += Units(offer);
+            }
+        }
+
+        var inProfile = 0;
+        if (profile.RagfairInfo?.Offers is { } saved)
+        {
+            foreach (var offer in saved)
+            {
+                inProfile += Units(offer);
+            }
+        }
+
+        return Math.Max(onScreen, inProfile);
     }
 }
 
@@ -275,10 +343,16 @@ internal static class CanSellOnRagfair
 
     public static void Apply(Item item, ref bool result)
     {
-        if (result && (FleaStatus.SellingOff || FleaStatus.IsFleaBanned(item) || FleaStatus.IsBoughtFromTrader(item) || FleaStatus.SellLockLevel(item) > 0))
+        if (result && (FleaStatus.SellingOff || FleaStatus.IsFleaBanned(item) || FleaStatus.IsBoughtFromTrader(item)))
         {
             result = false;
         }
+#if SPT41
+        else if (result && FleaStatus.SellLockLevel(item) > 0)
+        {
+            result = false;
+        }
+#endif
     }
 }
 
@@ -319,7 +393,8 @@ internal class MedPricePatch : ModulePatch
     public static void Prefix(Item item, out float? __state)
     {
         __state = null;
-        if (item == null || !item.TryGetItemComponent<MedKitComponent>(out var medKit))
+        MedKitComponent medKit = null;
+        if (item == null || !item.TryGetItemComponent(out medKit) || medKit == null)
         {
             return;
         }
@@ -335,7 +410,8 @@ internal class MedPricePatch : ModulePatch
     [PatchFinalizer]
     public static void Finalizer(Item item, float? __state)
     {
-        if (__state is { } original && item.TryGetItemComponent<MedKitComponent>(out var medKit))
+        MedKitComponent medKit = null;
+        if (__state is { } original && item.TryGetItemComponent(out medKit) && medKit != null)
         {
             medKit.HpResource = original;
         }

@@ -1,0 +1,99 @@
+// BetterFlea - FLEA: what players can buy on the Flea Market
+// Please change these on the settings page (https://127.0.0.1:6969/betterflea), not in this file.
+// true = on. false = off. Delete this file and restart the server to get the default settings back.
+{
+  // true = also use BSG's own list of banned items (for example M993 ammo).
+  "enableBsgBlacklist": true,
+
+  // true = remove this whole type of item from the Flea Market.
+  // Each item is in only one of these groups.
+  "bannedCategories": {
+    "weapons": {
+      "guns": false,
+      "throwables": false,
+      "melee": false            // knives, axes, hammers, crowbar and other melee weapons
+    },
+    "ammo": {
+      "rounds": false,
+      "ammoBoxes": false
+    },
+    "weaponParts": {
+      "magazines": false,
+      "sights": false,
+      "suppressors": false,
+      "otherParts": false            // all other weapon parts: barrels, stocks, grips and more
+    },
+    "gear": {
+      "bodyArmor": false,
+      "armoredRigs": false,          // rigs that have armor
+      "chestRigs": false,            // rigs that have no armor
+      "backpacks": false,
+      "armorPlates": false,
+      "headwear": false,
+      "helmetAttachments": false,
+      "faceCovers": false,
+      "eyewear": false,
+      "headphones": false,
+      "armbands": false,
+      "containers": false
+    },
+    "keys": {
+      "mechanicalKeys": false,       // normal keys, not marked keys
+      "markedKeys": false,
+      "keycards": false
+    },
+    "medical": {
+      "medkits": false,
+      "bandagesAndSplints": false,
+      "painkillers": false,
+      "stimulants": false
+    },
+    "other": {
+      "foodAndDrink": false,
+      "barterItems": false,
+      "info": false,
+      "maps": false,
+      "posters": false,
+      "specialEquipment": false
+    }
+  },
+
+  // Item IDs or category IDs. Example: ["5efb0c1bd79ff02a1f5e68d9"]
+  "bannedItems": [],                 // these are never on the Flea Market
+  "allowedItems": [],                // these are always on the Flea Market, even if banned above
+  // Item IDs or category IDs players can buy on the Flea Market but not sell there. Applies straight away.
+  // Beats allowedItems: put a game-banned item in both to make it buy-only.
+  "sellBannedItems": [],
+  // Item IDs or category IDs players can sell on the Flea Market but nobody can buy there (no offers show,
+  // except a seller's own). Applies straight away.
+  "buyBannedItems": [],
+
+  // Items added by other server mods, by mod name. ["all"] bans everything the mod adds, or list the types
+  // to ban from it, named as above. Example: { "Some Mod": ["weapons.guns", "gear.backpacks"] }
+  // "Vanilla" is the base game: { "Vanilla": ["ammo.rounds"] } bans every base-game round.
+  // Easiest to set on the settings page, which lists the base game and the mods that add items.
+  "bannedModItems": {},
+
+  // The other way round: items a mod itself keeps off the flea (marked as not sellable there), let on anyway.
+  // ["all"] allows everything that mod bans, or list the types, named as above. Example: { "Some Mod": ["gear.bodyArmor"] }
+  // For "Vanilla" this lifts the game's own flea bans, but never on quest items, money, dogtags or secure containers.
+  "allowedModItems": {},
+
+  // One item at a time, under the mod that adds it ("Vanilla" for the base game): "ban" or "allow".
+  // An item beats its category and the whole list; "allow" also beats the game's or the mod's own ban.
+  // Example: { "Vanilla": { "5c0e533786f7747fa23f4d47": "ban" } }
+  "modItemOverrides": {},
+
+  // Item unlock levels. Off by default; the Live progression flea style on the settings page turns them on.
+  // Like the real flea: some items can only be bought and sold from a certain level (the M4A1 from 25, a
+  // graphics card from 40). Uses the real game's levels, updated from tarkov.dev when live prices are on.
+  // With the client plugin, items show the level they unlock at and flea categories show a lock, like live.
+  "levelLock": {
+    "enabled": false,
+    "allowSellingBelowLevel": false, // let players list items they can't buy yet
+    "moddedItems": true,             // modded items unlock with the base-game items of their kind worth about the same
+    // Your own levels, by item or category ID, in place of the real game's. 0 = no level needed.
+    // Example: { "5c0e533786f7747fa23f4d47": 30 }. An item's own level beats its category's.
+    "levels": {}
+  }
+}

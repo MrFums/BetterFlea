@@ -2,7 +2,6 @@ using System;
 using EFT;
 using EFT.Communications;
 using EFT.UI;
-using Newtonsoft.Json;
 
 namespace BetterFlea.Client;
 
@@ -12,25 +11,27 @@ internal static class FlipNotice
 {
     private const string Route = "/betterflea/flip-notice";
 
+    // Properties, not fields: SPT 5.0's reader (System.Text.Json) skips fields.
     private sealed class Notice
     {
-        public string Tpl = "";
-        public double Minutes;
-        public double Bought;
-        public int ClearsIn;
+        public string Tpl { get; set; } = "";
+        public double Minutes { get; set; }
+        public double Bought { get; set; }
+        public int ClearsIn { get; set; }
     }
 
-    public static Action After(Action callback) => () =>
+    // On SPT 5.0 the game's callback is an IL2CPP delegate; the managed lambda is converted back into one.
+    public static GameAction After(GameAction callback) => (Action)(() =>
     {
         callback?.Invoke();
         Show();
-    };
+    });
 
     private static void Show()
     {
         try
         {
-            var notice = JsonConvert.DeserializeObject<Notice>(QuietRequest.GetJson(Route));
+            var notice = Interop.ReadJson<Notice>(QuietRequest.GetJson(Route));
             if (notice == null || notice.Minutes < 1 || FleaStatus.NotificationsOff)
             {
                 return;

@@ -10,6 +10,7 @@ using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Eft.ItemEvent;
 using SPTarkov.Server.Core.Models.Eft.Ragfair;
+using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Routers;
 using SPTarkov.Server.Core.Utils;
@@ -81,8 +82,14 @@ internal static class FleaSellingGate
 
     public static bool FoundInRaidOnly => _config?.Mod.PlayerSelling.FoundInRaidOnly == true;
 
-    // Children count too, so a FIR gun with non-FIR parts is refused.
-    public static bool AllFoundInRaid(List<Item> listed) => listed.All(item => item.Upd?.SpawnedInSession == true);
+    // Children count too, so a FIR gun with non-FIR parts is refused. Not rounds inside something (a pack, a magazine, a
+    // chamber): SPT never marks ammo as found in raid, and the game skips it in its own check. Loose rounds do count.
+    public static bool AllFoundInRaid(List<Item> listed, IEnumerable<MongoId> listedIds)
+    {
+        var roots = listedIds.Select(id => id.ToString()).ToHashSet();
+        return listed.All(item => item.Upd?.SpawnedInSession == true
+            || (!roots.Contains(item.Id.ToString()) && _itemHelper?.IsOfBaseclass(item.Template, BaseClasses.AMMO) == true));
+    }
 
     public static List<Item> WithChildren(PmcData pmcData, IEnumerable<MongoId> listedIds)
     {
@@ -232,7 +239,7 @@ public class DisableFleaSellingPatch : AbstractPatch
         }
 
         var listed = FleaSellingGate.WithChildren(pmcData, listedIds);
-        if (FleaSellingGate.FoundInRaidOnly && !FleaSellingGate.AllFoundInRaid(listed))
+        if (FleaSellingGate.FoundInRaidOnly && !FleaSellingGate.AllFoundInRaid(listed, listedIds))
         {
             __result = FleaSellingGate.Fail(sessionID, FleaSellingGate.NotFoundInRaidMessage);
             return false;

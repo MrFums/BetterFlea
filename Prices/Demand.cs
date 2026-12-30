@@ -51,7 +51,7 @@ internal static class Demand
     // Player and item: the lots sold lately, and when.
     private static readonly ConcurrentDictionary<(MongoId, MongoId), Shift> Listed = new();
 
-    [ThreadStatic] private static (MongoId Tpl, double Share, int Units)? _pending;
+    [ThreadStatic] private static (MongoId Offer, MongoId Tpl, double Share, int Units)? _pending;
 
     public static void Bind(ConfigManager configManager, ItemHelper itemHelper, RagfairOfferService offers)
     {
@@ -103,7 +103,7 @@ internal static class Demand
 
         // Buying a whole offer counts in full, part of a stack less.
         var share = offer.SellInOnePiece == true ? 1 : Math.Min(1, request.Count.Value / Math.Max(1, offer.Quantity));
-        _pending = (root.Template, 0.5 + 0.5 * share, offer.SellInOnePiece == true ? Math.Max(1, offer.Quantity) : request.Count.Value);
+        _pending = (offer.Id, root.Template, 0.5 + 0.5 * share, offer.SellInOnePiece == true ? Math.Max(1, offer.Quantity) : request.Count.Value);
     }
 
     public static void AfterPurchase(ItemEventRouterResponse output)

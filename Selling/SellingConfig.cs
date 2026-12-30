@@ -28,6 +28,9 @@ public record PlayerSellingConfig
     [JsonPropertyName("purchaseLock")]
     public PurchaseLockConfig PurchaseLock { get; set; } = new();
 
+    [JsonPropertyName("traderResale")]
+    public TraderResaleConfig TraderResale { get; set; } = new();
+
     [JsonPropertyName("undercut")]
     public UndercutConfig Undercut { get; set; } = new();
 
@@ -205,7 +208,8 @@ public record SaleTimeConfig
     public double SuperrareMaxMinutes { get; set; } = 8;
 }
 
-// The level the Flea Market opens at, how many offers a player can have up, and how fast their flea rep grows. The
+// The level the Flea Market opens at, how many offers a player can have up, how fast their flea rep grows and the
+// listing fee. The
 // defaults leave SPT's (or another mod's) values alone.
 public record FleaAccessConfig
 {
@@ -223,6 +227,10 @@ public record FleaAccessConfig
 
     [JsonPropertyName("offerSlotsMultiplier")]
     public double OfferSlotsMultiplier { get; set; } = 1;
+
+    // The game's listing fee rates (globals communityItemTax and communityRequirementTax, SPT 5.0: 5% each, 4.1: 3%) x this.
+    [JsonPropertyName("listingFeeMultiplier")]
+    public double ListingFeeMultiplier { get; set; } = 1;
 }
 
 // Another seller listing just under a player's offer, taking its buyers.
@@ -275,6 +283,12 @@ public record FlipPenaltyConfig
 
     [JsonPropertyName("fenceMultiplier")]
     public double FenceMultiplier { get; set; } = 3;
+}
+
+public record TraderResaleConfig
+{
+    [JsonPropertyName("enabled")]
+    public bool Enabled { get; set; }
 }
 
 public record PurchaseLockConfig

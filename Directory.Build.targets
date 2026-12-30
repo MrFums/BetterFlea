@@ -1,0 +1,22 @@
+<Project>
+
+  <PropertyGroup Condition="'$(SptIs5)' == 'true'">
+    <DefineConstants>$(DefineConstants);SPT5</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(SptIs41)' == 'true'">
+    <DefineConstants>$(DefineConstants);SPT41</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="**/*.Spt41.cs" Condition="'$(SptIs5)' == 'true'" />
+    <Compile Remove="**/*.Spt5.cs" Condition="'$(SptIs41)' == 'true'" />
+    <!-- Local reference and backup folders, not in the repo. -->
+    <Compile Remove="_References\**;BetterFlea Files\**" />
+    <None Remove="_References\**;BetterFlea Files\**" />
+    <Content Remove="_References\**;BetterFlea Files\**" />
+  </ItemGroup>
+
+  <Target Name="CheckSpt" BeforeTargets="BeforeBuild;CoreCompile">
+    <Error Condition="'$(SptIs5)' != 'true' And '$(SptIs41)' != 'true'" Text="-p:Spt takes 5.0 or 4.1, not '$(Spt)'." />
+  </Target>
+
+</Project>

@@ -44,6 +44,8 @@ public class DynamicPricePatchesLoad(
         BookPrice.Bind(itemHelper, handbookHelper, ragfairConfig, ragfairPriceService);
         SellerPricing.Bind(configManager, itemHelper, ragfairOfferService);
         QuestDifficulty.Bind(templateTable, tradersTable, questConfig, handbookHelper, itemHelper);
+        TraderFlip.Bind(configManager, itemHelper, handbookHelper, tradersTable);
+        LivePrices.Reapply();
         GunPricing.Bind(configManager, itemHelper, handbookHelper, tradersTable, ragfairPriceService, presetHelper);
         EmptyFuelPricing.Bind(configManager, itemHelper, handbookHelper, ragfairPriceService);
         new DynamicPricePatch().Enable();
@@ -97,7 +99,7 @@ internal static class BookPrice
 
         foreach (var (baseClass, cap) in dynamic?.UnreasonableModPrices ?? [])
         {
-            if (cap.Enabled && price > 1 && !LivePrices.UsesIndexPrice(tpl) && _itemHelper!.IsOfBaseclass(tpl, baseClass))
+            if (cap.Enabled && price > 1 && !Trusted(tpl) && _itemHelper!.IsOfBaseclass(tpl, baseClass))
             {
                 var handbook = _handbook!.GetTemplatePrice(tpl);
                 if (price > handbook * cap.HandbookPriceOverMultiplier)
@@ -109,6 +111,11 @@ internal static class BookPrice
 
         return price;
     }
+
+    // Better Flea's index, a checked live price (LivePrices.Use: enough offers, near Better Flea's own) or the admin's
+    // own price: SPT's cap for prices it can't trust (6x handbook for weapon mods, 11x for electronics) doesn't apply.
+    // It cut the T-7 thermal to 2.86M (GitHub issue 10).
+    public static bool Trusted(MongoId tpl) => LivePrices.UsesIndexPrice(tpl) || LivePrices.UsesCheckedLivePrice(tpl) || LivePrices.HasOwnPrice(tpl);
 }
 
 // Order: key curve and used price curve, then drift, then never below what a trader pays.
@@ -214,7 +221,7 @@ internal static class PriceGate
         }
 
         var bestBuy = buyOn && !(settings!.IgnoreForTraderLoops && TraderLoopItems().Contains(tpl)) ? BestTraderBuyPrice(tpl) : 0;
-        var traderSell = sellOn ? TraderSellPrice(tpl) : 0;
+        var traderSell = sellOn && !IsInsertOfUnsold(item, parts) ? TraderSellPrice(tpl) : 0;
         var top = Math.Max(
             bestBuy * (1.0 + (settings?.MarginPercent ?? 0) / 100.0),
             traderSell * (1.0 + Math.Max(0, sell?.MarginPercent ?? 0) / 100.0));
@@ -239,11 +246,22 @@ internal static class PriceGate
         return rate > 0 ? floor / rate : 0;
     }
 
+    // A built-in insert of armour no trader sells. It can't be bought or taken out on its own, and the same insert is in
+    // many vests, so what a trader charges for another vest with it says nothing about this one.
+    private static bool IsInsertOfUnsold(Item? item, IEnumerable<Item>? parts) =>
+        item?.ParentId is { } parent && parts is not null && _itemHelper!.IsOfBaseclass(item.Template, BaseClasses.BUILT_IN_INSERTS)
+        && parts.FirstOrDefault(part => part.Id.ToString() == parent) is { } armour && TraderSellPrice(armour.Template) <= 0;
+
+    // GP coins and TarCoins are in the game's money class too, but no trader sells them for roubles, and at their handbook
+    // price Ref's offers come out many times what the item is worth (a TacTec for 103 GP coins: 770k).
+    public static bool IsCash(MongoId tpl) => tpl == Money.ROUBLES || tpl == Money.DOLLARS || tpl == Money.EUROS;
+
     private static volatile Dictionary<MongoId, double>? _traderSellPrices;
 
     // The least any trader (modded ones too, not Fence) charges for one of the item in roubles, at any loyalty level,
-    // money offers only. 0 = no trader sells it. An offer that comes with parts (a gun, armour with plates) is split
-    // over them by handbook price, so a gun's floor is the sum of its parts' and a part on its own gets its share.
+    // rouble, dollar and euro offers only. 0 = no trader sells it for those. An offer that comes with parts (a gun, armour
+    // with plates) is split over them by handbook price, so a gun's floor is the sum of its parts' and a part on its own
+    // gets its share.
     public static double TraderSellPrice(MongoId tpl)
     {
         if (_traderSellPrices is not { } prices)
@@ -271,7 +289,7 @@ internal static class PriceGate
             foreach (var root in assort.Where(entry => entry.ParentId == "hideout"))
             {
                 if (!schemes.TryGetValue(root.Id, out var options) || options.FirstOrDefault() is not [{ Count: > 0 } payment]
-                    || !_itemHelper!.IsOfBaseclass(payment.Template, BaseClasses.MONEY))
+                    || !IsCash(payment.Template))
                 {
                     continue;
                 }
@@ -321,7 +339,7 @@ internal static class PriceGate
                     continue;
                 }
 
-                var lowestCut = levels.Min(level => level.BuyPriceCoefficient ?? 100.0);
+                var lowestCut = levels.Min(level => (double?)level.BuyPriceCoefficient ?? 100.0);
                 best = Math.Max(best, handbookPrice * (100.0 - lowestCut) / 100.0);
             }
 
@@ -397,7 +415,7 @@ internal static class PriceGate
             foreach (var root in assort.Where(entry => entry.ParentId == "hideout"))
             {
                 if (!schemes.TryGetValue(root.Id, out var options) || options.FirstOrDefault() is not [{ Count: > 0 } payment]
-                    || !_itemHelper!.IsOfBaseclass(payment.Template, BaseClasses.MONEY))
+                    || !IsCash(payment.Template))
                 {
                     continue;
                 }
@@ -423,12 +441,12 @@ internal static class PriceGate
     // Where the market has an item right now: drift, demand, market events and players' needs. 1 = normal.
     public static double MarketFactor(MongoId tpl) => DriftFactor(tpl) * Demand.Factor(tpl) * Rise(tpl);
 
-    // Market events and players' needs together. A rise stops at what a trader sells the item for (any trader, any
+    // Market events, players' needs and seasonal events together. A rise stops at what a trader sells the item for (any trader, any
     // loyalty level, money offers): past that, buying it from the trader and listing it on the flea would pay. The
     // Wipe Cycle caps the same way. A fall is never held back, and items no trader sells for money rise in full.
     public static double Rise(MongoId tpl)
     {
-        var rise = MarketEvents.Factor(tpl) * WipeEconomy.NeedFactor(tpl);
+        var rise = MarketEvents.Factor(tpl) * WipeEconomy.NeedFactor(tpl) * SeasonPrices.Factor(tpl);
         if (rise <= 1)
         {
             return rise;
@@ -515,7 +533,8 @@ internal static class PriceGate
     // Random walk that leans back to normal.
     private sealed class Drift
     {
-        private const double PullBack = 0.15;
+        // Slow: a move lasts hours, so a price is often 10-15% off yesterday's, as on live, but hardly moves in an hour.
+        private const double PullBack = 0.03;
         private const int MaxCatchUpSteps = 5;
 
         private readonly object _lock = new();
@@ -596,8 +615,8 @@ public class DynamicPricePatch : AbstractPatch
             return;
         }
 
-        // SPT 4.1.7 adds an armour's built-in soft inserts to its price, on top of the armour itself. Better Flea's
-        // armour prices are for the whole thing, so they'd count twice.
+        // SPT 4.1.7 and 5.0 (since December 2026) add an armour's built-in soft inserts to its price, on top of the armour itself. Better
+        // Flea's armour prices are for the whole thing, so they'd count twice (a 35k TacTec asked 460k).
         if (LivePrices.PricesWholeArmour(offerItems?.FirstOrDefault()?.Template, itemTemplateId))
         {
             __result = 0;
@@ -609,8 +628,8 @@ public class DynamicPricePatch : AbstractPatch
 }
 
 // SPT caps a weapon mod's flea price at 6x its handbook price and electronics at 11x (ragfair.json
-// unreasonableModPrices), for prices it can't trust. Better Flea's own prices are the real game's and already checked,
-// so they aren't capped: the T-7 thermal (12M) sold for 2.88M. SPT's and live prices, and modded items, still are.
+// unreasonableModPrices), for prices it can't trust. Better Flea's own prices, checked live prices and the admin's own
+// prices aren't capped: the T-7 thermal (12M) sold for 2.88M. SPT's own prices and modded items' estimates still are.
 public class IndexPriceCapPatch : AbstractPatch
 {
     protected override MethodBase GetTargetMethod() =>
@@ -619,7 +638,7 @@ public class IndexPriceCapPatch : AbstractPatch
     [PatchPrefix]
     public static bool Prefix(MongoId itemTpl, double price, ref double __result)
     {
-        if (!LivePrices.UsesIndexPrice(itemTpl))
+        if (!BookPrice.Trusted(itemTpl))
         {
             return true;
         }
@@ -662,7 +681,6 @@ internal static class SellerPricing
     private static RagfairOfferService? _offers;
     private static int _logged;
 
-    private const double MostOverprice = 1.8;
     private static int _packsLogged;
 
     public static void Bind(ConfigManager configManager, ItemHelper itemHelper, RagfairOfferService offers)
@@ -745,19 +763,25 @@ internal static class SellerPricing
         if (!details.SellInOnePiece && items.Count == 1 && Random.Shared.NextDouble() < UndercutChance && _offers is not null)
         {
             var near = new List<double>();
+            var cheapest = double.MaxValue;
             foreach (var offer in _offers.GetOffersOfType(items[0].Template) ?? [])
             {
                 if (offer.CreatedBy == OfferCreator.FakePlayer && offer.SellInOnePiece != true
-                    && offer.Requirements?.ToList() is [{ } only] && only.TemplateId == scheme[0].Template
-                    && only.Count is { } count && Math.Abs(count / price - 1) < 0.04)
+                    && offer.Requirements?.ToList() is [{ } only] && only.TemplateId == scheme[0].Template && only.Count is { } count)
                 {
-                    near.Add(count);
+                    cheapest = Math.Min(cheapest, count);
+                    if (Math.Abs(count / price - 1) < 0.04)
+                    {
+                        near.Add(count);
+                    }
                 }
             }
 
             // People undercut the offers that catch the eye: an easy number like 74 444 or 45 000 more than 45 117.
+            // Most of all the cheapest one, when they meant to ask about that: live, the cheapest few sit close together.
             var eyeCatching = near.Where(count => count >= 1000 && (count % 100 == 0 || count % 1000 >= 998 || SameDigits(count) == count)).ToList();
-            var target = eyeCatching.Count > 0 && Random.Shared.NextDouble() < 0.7 ? eyeCatching[Random.Shared.Next(eyeCatching.Count)]
+            var target = cheapest < double.MaxValue && price <= cheapest * 1.2 && Random.Shared.NextDouble() < 0.5 ? cheapest
+                : eyeCatching.Count > 0 && Random.Shared.NextDouble() < 0.7 ? eyeCatching[Random.Shared.Next(eyeCatching.Count)]
                 : near.Count > 0 ? near[Random.Shared.Next(near.Count)] : 0;
             if (target > 0 && Undercut(target) is { } under && under >= Math.Max(1, floor) && !near.Contains(under))
             {
@@ -782,15 +806,15 @@ internal static class SellerPricing
     private static double? Undercut(double price)
     {
         var roll = Random.Shared.NextDouble();
-        var under = roll < 0.4 ? price - 1
-            : roll < 0.6 ? price - Random.Shared.Next(2, 10)
-            : roll < 0.75 ? Math.Floor((price - 1) / 10) * 10
-            : roll < 0.88 ? price - 11
+        var under = roll < 0.65 ? price - 1
+            : roll < 0.75 ? price - Random.Shared.Next(2, 10)
+            : roll < 0.85 ? Math.Floor((price - 1) / 10) * 10
+            : roll < 0.9 ? price - 11
             : price - 10;
         return under >= 1 && under < price ? under : null;
     }
 
-    // 79412 as 79000, 79500, 79400, 79250, 79999 or 79998; 81372 as 81111; 43900 as 44444; 8247 as 8250. Live, a list
+    // 79412 as 79000, 79500, 79400, 79250, 79999 or 78888; 81372 as 81111; 43900 as 44444; 8247 as 8250. Live, a list
     // reads 44 444, 44 900, 45 000, 45 000, 45 998, 45 999, 46 000: easy to type. Repeated digits (13 333, 44 444,
     // 211 111) are about as common as round numbers. Null when nothing easy is within 4%.
     private static double? EasyNumber(double wanted)
@@ -803,23 +827,32 @@ internal static class SellerPricing
         var step = Math.Pow(10, Math.Floor(Math.Log10(wanted)) - 1);
         var roll = Random.Shared.NextDouble();
         double easy;
-        if (roll < 0.3)
+        if (roll < 0.66)
         {
             easy = Math.Round(wanted / step) * step;
         }
-        else if (roll < 0.42)
+        else if (roll < 0.7)
         {
             easy = Math.Round(wanted / (step / 2)) * (step / 2);
         }
-        else if (roll < 0.52)
+        else if (roll < 0.74)
         {
             // 29 750, 44 900: a quarter or a tenth of the step.
             var fine = Random.Shared.NextDouble() < 0.5 ? step / 4 : step / 10;
             easy = Math.Round(wanted / fine) * fine;
         }
-        else if (roll < 0.7)
+        else if (roll < 0.86)
         {
-            easy = Math.Ceiling(wanted / step) * step - (Random.Shared.NextDouble() < 0.75 ? 1 : 2);
+            easy = Math.Ceiling(wanted / step) * step - 1;
+        }
+        else if (roll < 0.9 && wanted >= 2000)
+        {
+            // The lucky ending: 44 888, 129 888.
+            easy = Math.Floor(wanted / 1000) * 1000 + 888;
+            if (easy > wanted * 1.04)
+            {
+                easy -= 1000;
+            }
         }
         else
         {
@@ -967,12 +1000,14 @@ internal static class SellerPricing
         // the end of the list. Live, gun lists have the most.
         else if (roll < quickSell + troll)
         {
-            factor = Between(settings.TrollMinMultiplier, settings.TrollMaxMultiplier);
+            factor = settings.TrollMinMultiplier * Math.Pow(Math.Max(1, settings.TrollMaxMultiplier / Math.Max(0.1, settings.TrollMinMultiplier)), Random.Shared.NextDouble());
         }
         else if (roll < quickSell + troll + overprice)
         {
-            factor = 1 + Between(settings.OverpriceMinPercent, settings.OverpriceMaxPercent) / 100 + (1 - quality) * Between(0.2, 0.5);
-            factor = Math.Min(factor, MostOverprice);
+            // Most ask a bit too much, a few far too much.
+            var most = _itemHelper.IsOfBaseclass(items[0].Template, BaseClasses.WEAPON) ? settings.OverpriceGunMaxPercent : settings.OverpriceMaxPercent;
+            factor = 1 + (settings.OverpriceMinPercent + Math.Pow(Random.Shared.NextDouble(), 2) * Math.Max(0, most - settings.OverpriceMinPercent)) / 100
+                + (1 - quality) * Between(0.2, 0.5);
         }
         else
         {
@@ -1032,7 +1067,7 @@ internal static class GunPricing
 
     private static GunPricingConfig? Settings => _config?.Mod.Prices.Guns;
 
-    // Any trader (not Fence) sells it, at any loyalty level or behind a quest SPT gives.
+    // Any trader (not Fence) sells it for cash, at any loyalty level or behind a quest SPT gives.
     public static bool TraderSells(MongoId tpl) => _traders is not null && _traderValues.Value.ContainsKey(tpl);
 
     public static bool Applies(List<Item> items) =>
@@ -1052,6 +1087,7 @@ internal static class GunPricing
         // The parts the gun comes with (its default build) are part of what the gun is worth; only what's been added
         // or swapped in counts at attachedPartPercent.
         var stock = list.Count > 0 && settings.PartsAtFleaPrice && attached < 1 ? StockParts(list[0].Template) : null;
+        var factoryShare = list.Count > 0 ? LivePrices.FactoryPartShare(list[0].Template) : 1;
         var worth = list.Select((item, index) => (item, index)).Sum(entry =>
         {
             var item = entry.item;
@@ -1061,14 +1097,15 @@ internal static class GunPricing
                 if (stock is not null && stock.GetValueOrDefault(item.Template) > 0)
                 {
                     stock[item.Template]--;
-                    return flea;
+                    return flea * factoryShare;
                 }
 
                 return KeepsFullPrice(item.Template) ? flea : flea * attached;
             }
 
             // A price the admin set (Your prices) is the price, whatever traders sell it for.
-            if (LivePrices.HasOwnPrice(item.Template) || !values.TryGetValue(item.Template, out var offers))
+            // So is one worked out from what the gun really sells for.
+            if (LivePrices.HasOwnPrice(item.Template) || LivePrices.UsesIndexPrice(item.Template) || !values.TryGetValue(item.Template, out var offers))
             {
                 return flea;
             }
@@ -1221,7 +1258,7 @@ internal static class GunPricing
             foreach (var root in assortItems.Where(item => item.ParentId == "hideout"))
             {
                 if (!schemes.TryGetValue(root.Id, out var options) || options.FirstOrDefault() is not { Count: 1 } payment
-                    || payment[0].Count is not { } cost || !_itemHelper!.IsOfBaseclass(payment[0].Template, BaseClasses.MONEY))
+                    || payment[0].Count is not { } cost || !PriceGate.IsCash(payment[0].Template))
                 {
                     continue;
                 }
@@ -1315,8 +1352,13 @@ internal static class EmptyFuelPricing
             full = _handbook!.FromRoubles(full, currency);
         }
 
-        var scam = Random.Shared.NextDouble() < _config!.Mod.GeneratedOffers.UsedItems.Fuel.EmptyScamChance;
-        var share = scam ? 0.85 + Random.Shared.NextDouble() * 0.2 : 0.04 + Random.Shared.NextDouble() * 0.08;
+        // The rest go by the used price curve, like any other fuel.
+        if (Random.Shared.NextDouble() >= _config!.Mod.GeneratedOffers.UsedItems.Fuel.EmptyScamChance)
+        {
+            return false;
+        }
+
+        var share = 0.85 + Random.Shared.NextDouble() * 0.2;
         var floor = PriceGate.FloorFor(items[0].Template, items[0], currency);
         scheme[0].Count = Math.Max(1, Math.Max(Math.Round(full * share), Math.Ceiling(floor)));
         return true;
@@ -1492,8 +1534,7 @@ public class TraderProfitAudit(
     ConfigManager configManager,
     TradersTable tradersTable,
     ItemHelper itemHelper,
-    HandbookHelper handbookHelper,
-    PaymentHelper paymentHelper)
+    HandbookHelper handbookHelper)
 {
     private const int ShownInLog = 15;
 
@@ -1521,7 +1562,7 @@ public class TraderProfitAudit(
             {
                 if (!roots.TryGetValue(assortId, out var root)
                     || schemes.FirstOrDefault() is not [{ } cost]
-                    || !paymentHelper.IsMoneyTpl(cost.Template)
+                    || !PriceGate.IsCash(cost.Template)
                     || cost.Count is not > 0)
                 {
                     continue;
